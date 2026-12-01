@@ -1033,7 +1033,6 @@ code{background:var(--card2);color:var(--azul);padding:.1rem .45rem;border-radiu
 <hr class="divider">
 
 <!-- ══ RAG ══ -->
-<!-- ══ RAG ══ -->
 <section id="rag" class="fade-in">
   <div class="sec-tag">10 · Faro RAG</div>
   <h2>O analista pergunta.<br><span style="background:linear-gradient(135deg,var(--rosa),var(--azul));-webkit-background-clip:text;-webkit-text-fill-color:transparent">O Faro já sabe onde está.</span></h2>
@@ -1063,8 +1062,8 @@ code{background:var(--card2);color:var(--azul);padding:.1rem .45rem;border-radiu
       <div>
         <p style="font-size:.92rem;line-height:1.9;color:var(--cz)">
           Com o Faro: digita a pergunta em linguagem natural.
-          O sistema farejar os documentos, encontra os trechos exatos e entrega uma resposta em
-          <strong style="color:var(--verde)">menos de 10 segundos</strong> — com a fonte de cada informação citada.
+          O sistema fareja os documentos, encontra os trechos exatos e entrega uma resposta em
+          <strong style="color:var(--verde)">menos de 10 segundos</strong> — com a fonte de cada informação citada (após o primeiro carregamento do modelo).
         </p>
         <p style="font-size:.92rem;line-height:1.9;color:var(--cz);margin-top:.8rem">
           Sem alucinação: o LLM só pode usar o que foi recuperado.
@@ -1117,7 +1116,7 @@ code{background:var(--card2);color:var(--azul);padding:.1rem .45rem;border-radiu
   <!-- ── Como funciona (diagrama) ── -->
   <div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.6rem;margin-bottom:1.5rem;overflow-x:auto">
     <div class="card-accent" style="background:linear-gradient(90deg,var(--rosa),#7c3aed);margin:-1.6rem -1.6rem 1.4rem"></div>
-    <h3 style="margin-bottom:1.2rem">Como o Faro farejar e responde</h3>
+    <h3 style="margin-bottom:1.2rem">Como o Faro fareja e responde</h3>
     <div style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.6rem;font-size:.82rem">
       <div style="background:#0d1b2a;border:1px solid var(--line);border-radius:10px;padding:.8rem 1rem;text-align:center;min-width:100px">
         <div style="font-size:1.3rem">📂</div>
@@ -1166,8 +1165,8 @@ code{background:var(--card2);color:var(--azul);padding:.1rem .45rem;border-radiu
         <span style="font-size:1.2rem;flex-shrink:0">🔍</span>
         <div>
           <div style="color:var(--amar);font-weight:700;font-size:.82rem;margin-bottom:.2rem">INVESTIGAÇÃO DE INCIDENTE</div>
-          <p style="font-size:.9rem;color:var(--branco);margin:0">"Quais IPs geraram alertas do CVE-2021-35394 e foram bloqueados pelo firewall?"</p>
-          <p style="font-size:.82rem;color:var(--cz);margin-top:.3rem">→ Faro recupera a tabela de correlação do relatório e lista os 5 IPs com Δt e UUID da regra.</p>
+          <p style="font-size:.9rem;color:var(--branco);margin:0">"O que é o CVE-2021-35394 e como o projeto lidou com ele?"</p>
+          <p style="font-size:.82rem;color:var(--cz);margin-top:.3rem">→ Faro encontra no relatório da entrega 5: Realtek SDK RCE via UDP 9034, 8 alertas, 5 bloqueados, trilha comportamento.</p>
         </div>
       </div>
 
@@ -1176,7 +1175,7 @@ code{background:var(--card2);color:var(--azul);padding:.1rem .45rem;border-radiu
         <div>
           <div style="color:var(--azul);font-weight:700;font-size:.82rem;margin-bottom:.2rem">DOCUMENTAÇÃO / AUDITORIA</div>
           <p style="font-size:.9rem;color:var(--branco);margin:0">"Qual a justificativa técnica para a regra que bloqueia a porta 9034 UDP?"</p>
-          <p style="font-size:.82rem;color:var(--cz);margin-top:.3rem">→ Faro cita o trecho do relatório com assinatura, CVE, vetor de ataque e critérios de seleção.</p>
+          <p style="font-size:.82rem;color:var(--cz);margin-top:.3rem">→ Faro cita o trecho do relatório: assinatura SID 2044008, CVE, vetor UDP sem autenticação e critérios de seleção do correlacionador.</p>
         </div>
       </div>
 
@@ -1184,17 +1183,17 @@ code{background:var(--card2);color:var(--azul);padding:.1rem .45rem;border-radiu
         <span style="font-size:1.2rem;flex-shrink:0">📊</span>
         <div>
           <div style="color:var(--verde);font-weight:700;font-size:.82rem;margin-bottom:.2rem">RELATÓRIO GERENCIAL</div>
-          <p style="font-size:.9rem;color:var(--branco);margin:0">"Quantos alertas foram analisados, quantos bloqueados e qual foi a taxa de falso positivo?"</p>
-          <p style="font-size:.82rem;color:var(--cz);margin-top:.3rem">→ Faro monta a resposta a partir das métricas dos documentos: 48.915 alertas, 87,3% tratados, 0% FP.</p>
+          <p style="font-size:.9rem;color:var(--branco);margin:0">"Qual foi o resultado das hipóteses do projeto?"</p>
+          <p style="font-size:.82rem;color:var(--cz);margin-top:.3rem">→ Faro recupera dos documentos: H1 confirmada (87,3%), H3/H4 inconclusivas (0% cobertura incremental em todas as famílias).</p>
         </div>
       </div>
 
       <div style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem 1.2rem;display:flex;align-items:flex-start;gap:1rem">
         <span style="font-size:1.2rem;flex-shrink:0">🛠</span>
         <div>
-          <div style="color:var(--rosa);font-weight:700;font-size:.82rem;margin-bottom:.2rem">OPERAÇÃO / ROLLBACK</div>
-          <p style="font-size:.9rem;color:var(--branco);margin:0">"Como reverter uma regra criada pelo Faro no OPNsense?"</p>
-          <p style="font-size:.82rem;color:var(--cz);margin-top:.3rem">→ Faro recupera o comando exato de rollback com UUID da regra, direto do relatório de propostas.</p>
+          <div style="color:var(--rosa);font-weight:700;font-size:.82rem;margin-bottom:.2rem">ENTENDIMENTO DO SISTEMA</div>
+          <p style="font-size:.9rem;color:var(--branco);margin:0">"O Suricata roda em modo IDS ou IPS? Em qual interface?"</p>
+          <p style="font-size:.82rem;color:var(--cz);margin-top:.3rem">→ Faro encontra na ficha do dataset: IDS (wire/pcap), interface igb0 (WAN física), versão 8.0.8.</p>
         </div>
       </div>
 
@@ -1204,7 +1203,7 @@ code{background:var(--card2);color:var(--azul);padding:.1rem .45rem;border-radiu
   <!-- ── Terminal ── -->
   <div style="background:rgba(3,11,23,.95);border:1px solid var(--line);border-radius:12px;padding:1.4rem;margin-bottom:1.5rem;font-family:monospace;font-size:.82rem;overflow-x:auto">
     <div style="color:var(--cz);margin-bottom:.8rem;font-family:'Segoe UI',sans-serif;font-size:.85rem;font-weight:700">Terminal — como usar</div>
-    <div><span style="color:var(--cz)"># 1. Indexar uma vez (Faro farejar tudo)</span></div>
+    <div><span style="color:var(--cz)"># 1. Indexar uma vez (Faro fareja tudo)</span></div>
     <div style="color:var(--branco);margin:.25rem 0 .8rem">python3 faro_rag/faro_rag.py index</div>
     <div><span style="color:var(--cz)"># 2. Perguntar qualquer coisa sobre o projeto</span></div>
     <div style="color:var(--branco);margin:.25rem 0 .8rem">python3 faro_rag/faro_rag.py ask <span style="color:var(--amar)">"Quais IPs foram bloqueados pelo CVE Realtek?"</span></div>
@@ -1218,7 +1217,7 @@ code{background:var(--card2);color:var(--azul);padding:.1rem .45rem;border-radiu
   <div class="grid-2">
     <div class="card">
       <div class="card-accent" style="background:linear-gradient(90deg,var(--azul),var(--azul2))"></div>
-      <h3>Índice atual</h3>
+      <h3>Índice atual <span style="font-size:.78rem;color:var(--cz);font-weight:400">(documentos da entrega 5)</span></h3>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:1rem">
         <div style="background:var(--card2);border-radius:8px;padding:.8rem;text-align:center">
           <div style="font-size:1.6rem;font-weight:900;color:var(--azul)">54</div>
