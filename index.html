@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Aparecido-IA · Regras de Firewall com IA · LIAA 2026</title>
+<title>Faro · Regras de Firewall com IA · LIAA 2026</title>
 <style>
 /* ══════════════════════════════════════════════
    RESET & VARIÁVEIS
@@ -322,7 +322,7 @@ code{background:var(--card2);color:var(--azul);padding:.1rem .45rem;border-radiu
 
 <!-- ══ NAV ══ -->
 <nav>
-  <div class="nav-brand">🛡️ <span>Aparecido-IA</span></div>
+  <div class="nav-brand">🐕 <span>Faro</span></div>
   <ul>
     <li><a href="#contexto">Contexto</a></li>
     <li><a href="#solucao">Solução</a></li>
@@ -330,6 +330,7 @@ code{background:var(--card2);color:var(--azul);padding:.1rem .45rem;border-radiu
     <li><a href="#resultados">Resultados</a></li>
     <li><a href="#detalhamento">Componentes</a></li>
     <li><a href="#evolucao">Evolução</a></li>
+    <li><a href="#rag" style="color:var(--rosa);font-weight:700">🔍 RAG</a></li>
     <li><a href="#video" style="color:var(--verde);font-weight:700">▶ Vídeo</a></li>
     <li><a href="https://github.com/liaa-aparecido/firewall-ia" target="_blank" class="nav-gh">GitHub ↗</a></li>
   </ul>
@@ -520,7 +521,7 @@ code{background:var(--card2);color:var(--azul);padding:.1rem .45rem;border-radiu
       <span class="badge" style="background:rgba(240,77,77,.12);color:var(--verm)">Trilha comportamento</span>
       <h3>20 alertas — exploit real</h3>
       <p>8 alertas do Realtek CVE-2021-35394 (exploit ativo). 5 IPs bloqueados via API REST do OPNsense. 12 são STUN/Jabber (legítimo).</p>
-      <p style="margin-top:.8rem;color:var(--verde)"><strong>→ 5 regras IA-aparecido ativas no PF</strong></p>
+      <p style="margin-top:.8rem;color:var(--verde)"><strong>→ 5 regras faro ativas no PF</strong></p>
     </div>
   </div>
 </section>
@@ -1028,6 +1029,172 @@ code{background:var(--card2);color:var(--azul);padding:.1rem .45rem;border-radiu
   </div>
 </section>
 
+
+<hr class="divider">
+
+<!-- ══ RAG ══ -->
+<section id="rag" class="fade-in">
+  <div class="sec-tag">10 · Pipeline RAG</div>
+  <h2>Faro fareja os documentos</h2>
+  <p class="sec-desc">
+    RAG (Retrieval-Augmented Generation) permite fazer perguntas sobre os documentos do projeto
+    e receber respostas fundamentadas no que realmente está escrito — sem o LLM inventar fatos.
+  </p>
+
+  <!-- Diagrama do fluxo -->
+  <div style="
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:1.6rem;margin-bottom:1.5rem;overflow-x:auto;
+  ">
+    <div class="card-accent" style="background:linear-gradient(90deg,var(--rosa),#7c3aed);margin:-1.6rem -1.6rem 1.4rem"></div>
+    <h3 style="margin-bottom:1.2rem">Como o Faro fareja</h3>
+    <div style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.6rem;font-size:.85rem">
+
+      <div style="background:#0d1b2a;border:1px solid var(--line);border-radius:10px;padding:.8rem 1rem;text-align:center;min-width:110px">
+        <div style="font-size:1.4rem">📄</div>
+        <div style="color:var(--branco);font-weight:700;margin:.3rem 0 .2rem">.md .txt .pdf</div>
+        <div style="color:var(--cz);font-size:.75rem">corpus</div>
+      </div>
+      <div style="color:var(--azul);font-size:1.2rem">⟶</div>
+
+      <div style="background:rgba(232,121,249,.08);border:1px solid rgba(232,121,249,.3);border-radius:10px;padding:.8rem 1rem;text-align:center;min-width:110px">
+        <div style="font-size:1.4rem">✂️</div>
+        <div style="color:var(--branco);font-weight:700;margin:.3rem 0 .2rem">Picar</div>
+        <div style="color:var(--cz);font-size:.75rem">chunks ~500 tokens<br>overlap 80</div>
+      </div>
+      <div style="color:var(--azul);font-size:1.2rem">⟶</div>
+
+      <div style="background:rgba(79,145,255,.08);border:1px solid rgba(79,145,255,.3);border-radius:10px;padding:.8rem 1rem;text-align:center;min-width:110px">
+        <div style="font-size:1.4rem">🧠</div>
+        <div style="color:var(--branco);font-weight:700;margin:.3rem 0 .2rem">Embeddings</div>
+        <div style="color:var(--cz);font-size:.75rem">MiniLM-L6-v2<br>384 dims</div>
+      </div>
+      <div style="color:var(--azul);font-size:1.2rem">⟶</div>
+
+      <div style="background:rgba(34,214,122,.08);border:1px solid rgba(34,214,122,.3);border-radius:10px;padding:.8rem 1rem;text-align:center;min-width:110px">
+        <div style="font-size:1.4rem">📦</div>
+        <div style="color:var(--branco);font-weight:700;margin:.3rem 0 .2rem">FAISS</div>
+        <div style="color:var(--cz);font-size:.75rem">índice vetorial<br>cosine sim</div>
+      </div>
+      <div style="color:var(--azul);font-size:1.2rem">⟶</div>
+
+      <div style="background:rgba(245,197,24,.08);border:1px solid rgba(245,197,24,.3);border-radius:10px;padding:.8rem 1rem;text-align:center;min-width:110px">
+        <div style="font-size:1.4rem">🔍</div>
+        <div style="color:var(--branco);font-weight:700;margin:.3rem 0 .2rem">Top-k chunks</div>
+        <div style="color:var(--cz);font-size:.75rem">pergunta → vetor<br>→ k mais próximos</div>
+      </div>
+      <div style="color:var(--azul);font-size:1.2rem">⟶</div>
+
+      <div style="background:rgba(232,121,249,.08);border:1px solid rgba(232,121,249,.3);border-radius:10px;padding:.8rem 1rem;text-align:center;min-width:110px">
+        <div style="font-size:1.4rem">🤖</div>
+        <div style="color:var(--branco);font-weight:700;margin:.3rem 0 .2rem">LLM</div>
+        <div style="color:var(--cz);font-size:.75rem">resposta<br>fundamentada</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Cards das 5 fases -->
+  <div class="grid-3" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+    <div class="card">
+      <div class="card-accent" style="background:linear-gradient(90deg,var(--azul),var(--azul2))"></div>
+      <span class="badge" style="background:rgba(79,145,255,.12);color:var(--azul)">Fase 1</span>
+      <h3>Farejar</h3>
+      <p>Percorre recursivamente <code>.md</code>, <code>.txt</code> e <code>.pdf</code> no corpus. Extrai texto, ignora diretórios de mídia e artefatos binários.</p>
+    </div>
+    <div class="card">
+      <div class="card-accent" style="background:linear-gradient(90deg,var(--rosa),#7c3aed)"></div>
+      <span class="badge" style="background:rgba(232,121,249,.12);color:var(--rosa)">Fase 2</span>
+      <h3>Picar</h3>
+      <p>Divide cada documento em chunks de ~500 tokens com sobreposição de 80 tokens entre janelas consecutivas para não perder contexto nas bordas.</p>
+    </div>
+    <div class="card">
+      <div class="card-accent" style="background:linear-gradient(90deg,var(--verde),#065f46)"></div>
+      <span class="badge" style="background:rgba(34,214,122,.12);color:var(--verde)">Fase 3</span>
+      <h3>Indexar</h3>
+      <p>Gera embeddings com <code>all-MiniLM-L6-v2</code> (384 dim, multilíngue) e persiste em FAISS <code>IndexFlatIP</code> — produto interno com vetores normalizados = cosine similarity.</p>
+    </div>
+    <div class="card">
+      <div class="card-accent" style="background:linear-gradient(90deg,var(--amar),#92400e)"></div>
+      <span class="badge" style="background:rgba(245,197,24,.12);color:var(--amar)">Fase 4</span>
+      <h3>Recuperar</h3>
+      <p>A pergunta vira embedding. FAISS retorna os k chunks mais próximos por similaridade cosine — sem percorrer todo o corpus a cada busca.</p>
+    </div>
+    <div class="card">
+      <div class="card-accent" style="background:linear-gradient(90deg,var(--verm),#7f1d1d)"></div>
+      <span class="badge" style="background:rgba(240,77,77,.12);color:var(--verm)">Fase 5</span>
+      <h3>Gerar</h3>
+      <p>Monta o prompt com os chunks recuperados e envia ao LLM. O modelo só pode responder com base no que foi recuperado — não inventa fatos fora do corpus.</p>
+    </div>
+  </div>
+
+  <!-- Exemplo de uso -->
+  <div style="
+    background:rgba(3,11,23,.95);border:1px solid var(--line);border-radius:12px;
+    padding:1.4rem;margin-top:1.5rem;font-family:monospace;font-size:.82rem;
+    overflow-x:auto;
+  ">
+    <div style="color:var(--cz);margin-bottom:.8rem;font-family:'Segoe UI',sans-serif;font-size:.85rem;font-weight:700">
+      Uso (linha de comando)
+    </div>
+    <div><span style="color:var(--verde)"># Indexar todos os documentos do mestrado</span></div>
+    <div style="color:var(--branco);margin:.3rem 0">python3 faro_rag/faro_rag.py index</div>
+    <br>
+    <div><span style="color:var(--verde)"># Consultar (mostra trechos + resposta do LLM)</span></div>
+    <div style="color:var(--branco);margin:.3rem 0">python3 faro_rag/faro_rag.py ask <span style="color:var(--amar)">"O que é correlação Suricata × PF?"</span></div>
+    <br>
+    <div><span style="color:var(--verde)"># Só os trechos recuperados, sem LLM</span></div>
+    <div style="color:var(--branco);margin:.3rem 0">python3 faro_rag/faro_rag.py ask <span style="color:var(--amar)">"CVE-2021-35394"</span> --sem-llm</div>
+  </div>
+
+  <!-- Métricas do índice -->
+  <div class="grid-2" style="margin-top:1.5rem">
+    <div class="card">
+      <div class="card-accent" style="background:linear-gradient(90deg,var(--azul),var(--azul2))"></div>
+      <h3>Índice atual (entrega 5)</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:1rem">
+        <div style="background:var(--card2);border-radius:8px;padding:.8rem;text-align:center">
+          <div style="font-size:1.6rem;font-weight:900;color:var(--azul)">54</div>
+          <div style="font-size:.75rem;color:var(--cz)">chunks indexados</div>
+        </div>
+        <div style="background:var(--card2);border-radius:8px;padding:.8rem;text-align:center">
+          <div style="font-size:1.6rem;font-weight:900;color:var(--verde)">384</div>
+          <div style="font-size:.75rem;color:var(--cz)">dimensões do vetor</div>
+        </div>
+        <div style="background:var(--card2);border-radius:8px;padding:.8rem;text-align:center">
+          <div style="font-size:1.6rem;font-weight:900;color:var(--amar)">10</div>
+          <div style="font-size:.75rem;color:var(--cz)">documentos farejados</div>
+        </div>
+        <div style="background:var(--card2);border-radius:8px;padding:.8rem;text-align:center">
+          <div style="font-size:1.6rem;font-weight:900;color:var(--rosa)">0,59</div>
+          <div style="font-size:.75rem;color:var(--cz)">relevância top-1 (Suricata)</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-accent" style="background:linear-gradient(90deg,var(--verde),#065f46)"></div>
+      <h3>LLMs suportados</h3>
+      <ul style="margin-top:.8rem;padding-left:1.1rem;font-size:.9rem;line-height:2">
+        <li><code>OPENAI_API_KEY</code> → <strong style="color:var(--branco)">gpt-4o-mini</strong></li>
+        <li><code>ANTHROPIC_API_KEY</code> → <strong style="color:var(--branco)">claude-3-haiku</strong></li>
+        <li><code>OLLAMA_URL</code> → <strong style="color:var(--branco)">llama3 / qualquer modelo local</strong></li>
+        <li>Sem chave → só trechos recuperados (<code>--sem-llm</code>)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="resultado-box" style="margin-top:1.5rem">
+    <h3>Por que "Faro"?</h3>
+    <p>
+      Faro é o nome do projeto de firewall inteligente e também o do módulo RAG.
+      A metáfora é direta: um cão bem treinado não lê todos os documentos de uma vez —
+      ele <strong style="color:var(--branco)">fareja</strong>, identifica a trilha certa e traz exatamente o que o analista precisa,
+      sem inventar nada que não esteja no rastro.
+    </p>
+  </div>
+</section>
+
+<hr class="divider">
 
 <footer>
   <p><strong>Aparecido de Souza Vieira Junior</strong> · Mestrado 2026 · UNIPAMPA · Disciplina LIAA · Prof. Diego Kreutz</p>
