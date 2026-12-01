@@ -1033,163 +1033,232 @@ code{background:var(--card2);color:var(--azul);padding:.1rem .45rem;border-radiu
 <hr class="divider">
 
 <!-- ══ RAG ══ -->
+<!-- ══ RAG ══ -->
 <section id="rag" class="fade-in">
-  <div class="sec-tag">10 · Pipeline RAG</div>
-  <h2>Faro fareja os documentos</h2>
+  <div class="sec-tag">10 · Faro RAG</div>
+  <h2>O analista pergunta.<br><span style="background:linear-gradient(135deg,var(--rosa),var(--azul));-webkit-background-clip:text;-webkit-text-fill-color:transparent">O Faro já sabe onde está.</span></h2>
   <p class="sec-desc">
-    RAG (Retrieval-Augmented Generation) permite fazer perguntas sobre os documentos do projeto
-    e receber respostas fundamentadas no que realmente está escrito — sem o LLM inventar fatos.
+    Com 48.915 alertas, 10 documentos técnicos e logs espalhados em múltiplos arquivos,
+    o analista de TI não tem tempo de ler tudo para responder uma pergunta simples.
+    O Faro faz isso em segundos.
   </p>
 
-  <!-- Diagrama do fluxo -->
-  <div style="
-    background:var(--card);border:1px solid var(--line);border-radius:14px;
-    padding:1.6rem;margin-bottom:1.5rem;overflow-x:auto;
-  ">
+  <!-- ── Problema concreto ── -->
+  <div style="background:rgba(240,77,77,.07);border:1px solid rgba(240,77,77,.3);border-radius:14px;padding:1.6rem;margin-bottom:1.8rem">
+    <div style="display:flex;align-items:center;gap:.7rem;margin-bottom:1rem">
+      <span style="font-size:1.5rem">🔥</span>
+      <h3 style="color:var(--verm);margin:0">O problema que o Faro RAG resolve</h3>
+    </div>
+    <div class="grid-2" style="gap:1rem">
+      <div>
+        <p style="font-size:.92rem;line-height:1.9;color:var(--cz)">
+          Um alerta entra às 2h da manhã. O analista precisa decidir em minutos:
+          <strong style="color:var(--branco)">esse IP já apareceu antes? Qual regra cobre isso? Esse CVE foi documentado aqui?</strong>
+        </p>
+        <p style="font-size:.92rem;line-height:1.9;color:var(--cz);margin-top:.8rem">
+          Sem o Faro: ele abre 10 arquivos, usa Ctrl+F em cada um, cruza manualmente.
+          Leva <strong style="color:var(--verm)">15–30 minutos</strong> para uma resposta que pode estar em 3 linhas de um relatório.
+        </p>
+      </div>
+      <div>
+        <p style="font-size:.92rem;line-height:1.9;color:var(--cz)">
+          Com o Faro: digita a pergunta em linguagem natural.
+          O sistema farejar os documentos, encontra os trechos exatos e entrega uma resposta em
+          <strong style="color:var(--verde)">menos de 10 segundos</strong> — com a fonte de cada informação citada.
+        </p>
+        <p style="font-size:.92rem;line-height:1.9;color:var(--cz);margin-top:.8rem">
+          Sem alucinação: o LLM só pode usar o que foi recuperado.
+          <strong style="color:var(--branco)">Se não está nos documentos, o Faro diz que não está.</strong>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Comparativo antes / depois ── -->
+  <div class="comp-wrap" style="margin-bottom:1.8rem">
+    <table>
+      <thead>
+        <tr>
+          <th>Situação do analista de TI</th>
+          <th>Sem o Faro</th>
+          <th>Com o Faro</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong style="color:var(--branco)">Alerta novo — já visto antes?</strong></td>
+          <td style="color:var(--verm)">Grep manual em 6 arquivos de log</td>
+          <td class="td-ok">Pergunta em linguagem natural → resposta em &lt;10s</td>
+        </tr>
+        <tr>
+          <td><strong style="color:var(--branco)">CVE novo — afeta o ambiente?</strong></td>
+          <td style="color:var(--verm)">Lê relatório inteiro para achar o trecho</td>
+          <td class="td-ok">Faro cita o trecho exato com número da seção</td>
+        </tr>
+        <tr>
+          <td><strong style="color:var(--branco)">IP bloqueado — qual a justificativa?</strong></td>
+          <td style="color:var(--verm)">Abre CSV, filtra, cruza com doc de regras</td>
+          <td class="td-ok">Pergunta direta → retorna alerta + regra + Δt correlação</td>
+        </tr>
+        <tr>
+          <td><strong style="color:var(--branco)">Relatório para o gestor</strong></td>
+          <td style="color:var(--verm)">Redige manualmente compilando vários arquivos</td>
+          <td class="td-ok">Faro recupera os dados; analista valida e assina</td>
+        </tr>
+        <tr>
+          <td><strong style="color:var(--branco)">Novo analista na equipe</strong></td>
+          <td style="color:var(--verm)">Semanas para absorver a base de documentos</td>
+          <td class="td-ok">Pergunta o que precisa saber; Faro explica com contexto</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── Como funciona (diagrama) ── -->
+  <div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.6rem;margin-bottom:1.5rem;overflow-x:auto">
     <div class="card-accent" style="background:linear-gradient(90deg,var(--rosa),#7c3aed);margin:-1.6rem -1.6rem 1.4rem"></div>
-    <h3 style="margin-bottom:1.2rem">Como o Faro fareja</h3>
-    <div style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.6rem;font-size:.85rem">
-
-      <div style="background:#0d1b2a;border:1px solid var(--line);border-radius:10px;padding:.8rem 1rem;text-align:center;min-width:110px">
-        <div style="font-size:1.4rem">📄</div>
-        <div style="color:var(--branco);font-weight:700;margin:.3rem 0 .2rem">.md .txt .pdf</div>
-        <div style="color:var(--cz);font-size:.75rem">corpus</div>
+    <h3 style="margin-bottom:1.2rem">Como o Faro farejar e responde</h3>
+    <div style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.6rem;font-size:.82rem">
+      <div style="background:#0d1b2a;border:1px solid var(--line);border-radius:10px;padding:.8rem 1rem;text-align:center;min-width:100px">
+        <div style="font-size:1.3rem">📂</div>
+        <div style="color:var(--branco);font-weight:700;margin:.3rem 0 .2rem">Documentos</div>
+        <div style="color:var(--cz);font-size:.72rem">.md .txt .pdf<br>corpus do projeto</div>
       </div>
-      <div style="color:var(--azul);font-size:1.2rem">⟶</div>
-
-      <div style="background:rgba(232,121,249,.08);border:1px solid rgba(232,121,249,.3);border-radius:10px;padding:.8rem 1rem;text-align:center;min-width:110px">
-        <div style="font-size:1.4rem">✂️</div>
+      <div style="color:var(--azul)">⟶</div>
+      <div style="background:rgba(232,121,249,.08);border:1px solid rgba(232,121,249,.3);border-radius:10px;padding:.8rem 1rem;text-align:center;min-width:100px">
+        <div style="font-size:1.3rem">✂️</div>
         <div style="color:var(--branco);font-weight:700;margin:.3rem 0 .2rem">Picar</div>
-        <div style="color:var(--cz);font-size:.75rem">chunks ~500 tokens<br>overlap 80</div>
+        <div style="color:var(--cz);font-size:.72rem">chunks ~500 tokens<br>overlap 80</div>
       </div>
-      <div style="color:var(--azul);font-size:1.2rem">⟶</div>
-
-      <div style="background:rgba(79,145,255,.08);border:1px solid rgba(79,145,255,.3);border-radius:10px;padding:.8rem 1rem;text-align:center;min-width:110px">
-        <div style="font-size:1.4rem">🧠</div>
+      <div style="color:var(--azul)">⟶</div>
+      <div style="background:rgba(79,145,255,.08);border:1px solid rgba(79,145,255,.3);border-radius:10px;padding:.8rem 1rem;text-align:center;min-width:100px">
+        <div style="font-size:1.3rem">🧠</div>
         <div style="color:var(--branco);font-weight:700;margin:.3rem 0 .2rem">Embeddings</div>
-        <div style="color:var(--cz);font-size:.75rem">MiniLM-L6-v2<br>384 dims</div>
+        <div style="color:var(--cz);font-size:.72rem">MiniLM-L6-v2<br>384 dimensões</div>
       </div>
-      <div style="color:var(--azul);font-size:1.2rem">⟶</div>
-
-      <div style="background:rgba(34,214,122,.08);border:1px solid rgba(34,214,122,.3);border-radius:10px;padding:.8rem 1rem;text-align:center;min-width:110px">
-        <div style="font-size:1.4rem">📦</div>
+      <div style="color:var(--azul)">⟶</div>
+      <div style="background:rgba(34,214,122,.08);border:1px solid rgba(34,214,122,.3);border-radius:10px;padding:.8rem 1rem;text-align:center;min-width:100px">
+        <div style="font-size:1.3rem">📦</div>
         <div style="color:var(--branco);font-weight:700;margin:.3rem 0 .2rem">FAISS</div>
-        <div style="color:var(--cz);font-size:.75rem">índice vetorial<br>cosine sim</div>
+        <div style="color:var(--cz);font-size:.72rem">índice vetorial<br>cosine sim</div>
       </div>
-      <div style="color:var(--azul);font-size:1.2rem">⟶</div>
-
-      <div style="background:rgba(245,197,24,.08);border:1px solid rgba(245,197,24,.3);border-radius:10px;padding:.8rem 1rem;text-align:center;min-width:110px">
-        <div style="font-size:1.4rem">🔍</div>
-        <div style="color:var(--branco);font-weight:700;margin:.3rem 0 .2rem">Top-k chunks</div>
-        <div style="color:var(--cz);font-size:.75rem">pergunta → vetor<br>→ k mais próximos</div>
+      <div style="color:var(--azul)">⟶</div>
+      <div style="background:rgba(245,197,24,.08);border:1px solid rgba(245,197,24,.3);border-radius:10px;padding:.8rem 1rem;text-align:center;min-width:100px">
+        <div style="font-size:1.3rem">🐕</div>
+        <div style="color:var(--branco);font-weight:700;margin:.3rem 0 .2rem">Farejar</div>
+        <div style="color:var(--cz);font-size:.72rem">pergunta → vetor<br>top-k trechos</div>
       </div>
-      <div style="color:var(--azul);font-size:1.2rem">⟶</div>
-
-      <div style="background:rgba(232,121,249,.08);border:1px solid rgba(232,121,249,.3);border-radius:10px;padding:.8rem 1rem;text-align:center;min-width:110px">
-        <div style="font-size:1.4rem">🤖</div>
+      <div style="color:var(--azul)">⟶</div>
+      <div style="background:rgba(232,121,249,.08);border:1px solid rgba(232,121,249,.3);border-radius:10px;padding:.8rem 1rem;text-align:center;min-width:100px">
+        <div style="font-size:1.3rem">🤖</div>
         <div style="color:var(--branco);font-weight:700;margin:.3rem 0 .2rem">LLM</div>
-        <div style="color:var(--cz);font-size:.75rem">resposta<br>fundamentada</div>
+        <div style="color:var(--cz);font-size:.72rem">resposta só com<br>o que foi achado</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Perguntas reais que o TI faria ── -->
+  <div style="margin-bottom:1.8rem">
+    <h3 style="color:var(--branco);margin-bottom:1rem">Perguntas que o analista pode fazer agora</h3>
+    <div style="display:flex;flex-direction:column;gap:.6rem">
+
+      <div style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem 1.2rem;display:flex;align-items:flex-start;gap:1rem">
+        <span style="font-size:1.2rem;flex-shrink:0">🔍</span>
+        <div>
+          <div style="color:var(--amar);font-weight:700;font-size:.82rem;margin-bottom:.2rem">INVESTIGAÇÃO DE INCIDENTE</div>
+          <p style="font-size:.9rem;color:var(--branco);margin:0">"Quais IPs geraram alertas do CVE-2021-35394 e foram bloqueados pelo firewall?"</p>
+          <p style="font-size:.82rem;color:var(--cz);margin-top:.3rem">→ Faro recupera a tabela de correlação do relatório e lista os 5 IPs com Δt e UUID da regra.</p>
+        </div>
+      </div>
+
+      <div style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem 1.2rem;display:flex;align-items:flex-start;gap:1rem">
+        <span style="font-size:1.2rem;flex-shrink:0">📋</span>
+        <div>
+          <div style="color:var(--azul);font-weight:700;font-size:.82rem;margin-bottom:.2rem">DOCUMENTAÇÃO / AUDITORIA</div>
+          <p style="font-size:.9rem;color:var(--branco);margin:0">"Qual a justificativa técnica para a regra que bloqueia a porta 9034 UDP?"</p>
+          <p style="font-size:.82rem;color:var(--cz);margin-top:.3rem">→ Faro cita o trecho do relatório com assinatura, CVE, vetor de ataque e critérios de seleção.</p>
+        </div>
+      </div>
+
+      <div style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem 1.2rem;display:flex;align-items:flex-start;gap:1rem">
+        <span style="font-size:1.2rem;flex-shrink:0">📊</span>
+        <div>
+          <div style="color:var(--verde);font-weight:700;font-size:.82rem;margin-bottom:.2rem">RELATÓRIO GERENCIAL</div>
+          <p style="font-size:.9rem;color:var(--branco);margin:0">"Quantos alertas foram analisados, quantos bloqueados e qual foi a taxa de falso positivo?"</p>
+          <p style="font-size:.82rem;color:var(--cz);margin-top:.3rem">→ Faro monta a resposta a partir das métricas dos documentos: 48.915 alertas, 87,3% tratados, 0% FP.</p>
+        </div>
+      </div>
+
+      <div style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem 1.2rem;display:flex;align-items:flex-start;gap:1rem">
+        <span style="font-size:1.2rem;flex-shrink:0">🛠</span>
+        <div>
+          <div style="color:var(--rosa);font-weight:700;font-size:.82rem;margin-bottom:.2rem">OPERAÇÃO / ROLLBACK</div>
+          <p style="font-size:.9rem;color:var(--branco);margin:0">"Como reverter uma regra criada pelo Faro no OPNsense?"</p>
+          <p style="font-size:.82rem;color:var(--cz);margin-top:.3rem">→ Faro recupera o comando exato de rollback com UUID da regra, direto do relatório de propostas.</p>
+        </div>
       </div>
 
     </div>
   </div>
 
-  <!-- Cards das 5 fases -->
-  <div class="grid-3" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
-    <div class="card">
-      <div class="card-accent" style="background:linear-gradient(90deg,var(--azul),var(--azul2))"></div>
-      <span class="badge" style="background:rgba(79,145,255,.12);color:var(--azul)">Fase 1</span>
-      <h3>Farejar</h3>
-      <p>Percorre recursivamente <code>.md</code>, <code>.txt</code> e <code>.pdf</code> no corpus. Extrai texto, ignora diretórios de mídia e artefatos binários.</p>
-    </div>
-    <div class="card">
-      <div class="card-accent" style="background:linear-gradient(90deg,var(--rosa),#7c3aed)"></div>
-      <span class="badge" style="background:rgba(232,121,249,.12);color:var(--rosa)">Fase 2</span>
-      <h3>Picar</h3>
-      <p>Divide cada documento em chunks de ~500 tokens com sobreposição de 80 tokens entre janelas consecutivas para não perder contexto nas bordas.</p>
-    </div>
-    <div class="card">
-      <div class="card-accent" style="background:linear-gradient(90deg,var(--verde),#065f46)"></div>
-      <span class="badge" style="background:rgba(34,214,122,.12);color:var(--verde)">Fase 3</span>
-      <h3>Indexar</h3>
-      <p>Gera embeddings com <code>all-MiniLM-L6-v2</code> (384 dim, multilíngue) e persiste em FAISS <code>IndexFlatIP</code> — produto interno com vetores normalizados = cosine similarity.</p>
-    </div>
-    <div class="card">
-      <div class="card-accent" style="background:linear-gradient(90deg,var(--amar),#92400e)"></div>
-      <span class="badge" style="background:rgba(245,197,24,.12);color:var(--amar)">Fase 4</span>
-      <h3>Recuperar</h3>
-      <p>A pergunta vira embedding. FAISS retorna os k chunks mais próximos por similaridade cosine — sem percorrer todo o corpus a cada busca.</p>
-    </div>
-    <div class="card">
-      <div class="card-accent" style="background:linear-gradient(90deg,var(--verm),#7f1d1d)"></div>
-      <span class="badge" style="background:rgba(240,77,77,.12);color:var(--verm)">Fase 5</span>
-      <h3>Gerar</h3>
-      <p>Monta o prompt com os chunks recuperados e envia ao LLM. O modelo só pode responder com base no que foi recuperado — não inventa fatos fora do corpus.</p>
-    </div>
+  <!-- ── Terminal ── -->
+  <div style="background:rgba(3,11,23,.95);border:1px solid var(--line);border-radius:12px;padding:1.4rem;margin-bottom:1.5rem;font-family:monospace;font-size:.82rem;overflow-x:auto">
+    <div style="color:var(--cz);margin-bottom:.8rem;font-family:'Segoe UI',sans-serif;font-size:.85rem;font-weight:700">Terminal — como usar</div>
+    <div><span style="color:var(--cz)"># 1. Indexar uma vez (Faro farejar tudo)</span></div>
+    <div style="color:var(--branco);margin:.25rem 0 .8rem">python3 faro_rag/faro_rag.py index</div>
+    <div><span style="color:var(--cz)"># 2. Perguntar qualquer coisa sobre o projeto</span></div>
+    <div style="color:var(--branco);margin:.25rem 0 .8rem">python3 faro_rag/faro_rag.py ask <span style="color:var(--amar)">"Quais IPs foram bloqueados pelo CVE Realtek?"</span></div>
+    <div><span style="color:var(--cz)"># 3. Ver só os trechos encontrados, sem LLM</span></div>
+    <div style="color:var(--branco);margin:.25rem 0 .8rem">python3 faro_rag/faro_rag.py ask <span style="color:var(--amar)">"Como funciona a correlação Suricata × PF?"</span> --sem-llm</div>
+    <div><span style="color:var(--cz)"># 4. Ver estatísticas do índice</span></div>
+    <div style="color:var(--branco);margin:.25rem 0">python3 faro_rag/faro_rag.py stats</div>
   </div>
 
-  <!-- Exemplo de uso -->
-  <div style="
-    background:rgba(3,11,23,.95);border:1px solid var(--line);border-radius:12px;
-    padding:1.4rem;margin-top:1.5rem;font-family:monospace;font-size:.82rem;
-    overflow-x:auto;
-  ">
-    <div style="color:var(--cz);margin-bottom:.8rem;font-family:'Segoe UI',sans-serif;font-size:.85rem;font-weight:700">
-      Uso (linha de comando)
-    </div>
-    <div><span style="color:var(--verde)"># Indexar todos os documentos do mestrado</span></div>
-    <div style="color:var(--branco);margin:.3rem 0">python3 faro_rag/faro_rag.py index</div>
-    <br>
-    <div><span style="color:var(--verde)"># Consultar (mostra trechos + resposta do LLM)</span></div>
-    <div style="color:var(--branco);margin:.3rem 0">python3 faro_rag/faro_rag.py ask <span style="color:var(--amar)">"O que é correlação Suricata × PF?"</span></div>
-    <br>
-    <div><span style="color:var(--verde)"># Só os trechos recuperados, sem LLM</span></div>
-    <div style="color:var(--branco);margin:.3rem 0">python3 faro_rag/faro_rag.py ask <span style="color:var(--amar)">"CVE-2021-35394"</span> --sem-llm</div>
-  </div>
-
-  <!-- Métricas do índice -->
-  <div class="grid-2" style="margin-top:1.5rem">
+  <!-- ── Métricas + LLMs ── -->
+  <div class="grid-2">
     <div class="card">
       <div class="card-accent" style="background:linear-gradient(90deg,var(--azul),var(--azul2))"></div>
-      <h3>Índice atual (entrega 5)</h3>
+      <h3>Índice atual</h3>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:1rem">
         <div style="background:var(--card2);border-radius:8px;padding:.8rem;text-align:center">
           <div style="font-size:1.6rem;font-weight:900;color:var(--azul)">54</div>
           <div style="font-size:.75rem;color:var(--cz)">chunks indexados</div>
         </div>
         <div style="background:var(--card2);border-radius:8px;padding:.8rem;text-align:center">
-          <div style="font-size:1.6rem;font-weight:900;color:var(--verde)">384</div>
-          <div style="font-size:.75rem;color:var(--cz)">dimensões do vetor</div>
-        </div>
-        <div style="background:var(--card2);border-radius:8px;padding:.8rem;text-align:center">
-          <div style="font-size:1.6rem;font-weight:900;color:var(--amar)">10</div>
+          <div style="font-size:1.6rem;font-weight:900;color:var(--verde)">10</div>
           <div style="font-size:.75rem;color:var(--cz)">documentos farejados</div>
         </div>
         <div style="background:var(--card2);border-radius:8px;padding:.8rem;text-align:center">
-          <div style="font-size:1.6rem;font-weight:900;color:var(--rosa)">0,59</div>
-          <div style="font-size:.75rem;color:var(--cz)">relevância top-1 (Suricata)</div>
+          <div style="font-size:1.6rem;font-weight:900;color:var(--amar)">384</div>
+          <div style="font-size:.75rem;color:var(--cz)">dimensões do vetor</div>
+        </div>
+        <div style="background:var(--card2);border-radius:8px;padding:.8rem;text-align:center">
+          <div style="font-size:1.6rem;font-weight:900;color:var(--rosa)">&lt;10s</div>
+          <div style="font-size:.75rem;color:var(--cz)">por consulta (CPU)</div>
         </div>
       </div>
     </div>
     <div class="card">
       <div class="card-accent" style="background:linear-gradient(90deg,var(--verde),#065f46)"></div>
-      <h3>LLMs suportados</h3>
-      <ul style="margin-top:.8rem;padding-left:1.1rem;font-size:.9rem;line-height:2">
+      <h3>Funciona com qualquer LLM</h3>
+      <p style="font-size:.88rem;margin-bottom:.8rem;color:var(--cz)">Configure uma variável de ambiente e o Faro usa automaticamente:</p>
+      <ul style="padding-left:1.1rem;font-size:.88rem;line-height:2.1">
         <li><code>OPENAI_API_KEY</code> → <strong style="color:var(--branco)">gpt-4o-mini</strong></li>
         <li><code>ANTHROPIC_API_KEY</code> → <strong style="color:var(--branco)">claude-3-haiku</strong></li>
-        <li><code>OLLAMA_URL</code> → <strong style="color:var(--branco)">llama3 / qualquer modelo local</strong></li>
-        <li>Sem chave → só trechos recuperados (<code>--sem-llm</code>)</li>
+        <li><code>OLLAMA_URL</code> → <strong style="color:var(--branco)">llama3 (100% local, sem custo)</strong></li>
+        <li>Sem chave → só os trechos encontrados</li>
       </ul>
     </div>
   </div>
 
+  <!-- ── Resultado destaque ── -->
   <div class="resultado-box" style="margin-top:1.5rem">
-    <h3>Por que "Faro"?</h3>
+    <h3>O que isso muda para o analista de TI</h3>
     <p>
-      Faro é o nome do projeto de firewall inteligente e também o do módulo RAG.
-      A metáfora é direta: um cão bem treinado não lê todos os documentos de uma vez —
-      ele <strong style="color:var(--branco)">fareja</strong>, identifica a trilha certa e traz exatamente o que o analista precisa,
-      sem inventar nada que não esteja no rastro.
+      O tempo gasto pesquisando documentos é tempo que não foi gasto investigando a ameaça.
+      O Faro não substitui o analista — ele elimina a parte mecânica:
+      <strong style="color:var(--branco)">achar o trecho certo no documento certo na hora certa.</strong>
+      O analista faz o que só ele pode fazer: interpretar, decidir e agir.
     </p>
   </div>
 </section>
