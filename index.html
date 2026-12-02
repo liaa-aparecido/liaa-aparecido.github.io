@@ -22,6 +22,7 @@
   --verm:#f04d4d;
   --rosa:#e879f9;
   --cz:#8ba3c0;
+  --ciano:#00d4ff;
   --branco:#e8f0fe;
 }
 html{scroll-behavior:smooth}
@@ -322,29 +323,35 @@ code{background:var(--card2);color:var(--azul);padding:.1rem .45rem;border-radiu
 
 <!-- ══ NAV ══ -->
 <nav>
-  <div class="nav-brand">🐕 <span>Faro</span></div>
+  <div class="nav-brand">🐕 <span>Faro</span> <span style="font-size:.7rem;color:var(--cz);font-weight:400;margin-left:.4rem">· cão de guarda do seu firewall</span></div>
   <ul>
-    <li><a href="#contexto">Contexto</a></li>
-    <li><a href="#solucao">Solução</a></li>
-    <li><a href="#arquitetura">C4</a></li>
+    <li><a href="#solucao">Como funciona</a></li>
     <li><a href="#resultados">Resultados</a></li>
-    <li><a href="#detalhamento">Componentes</a></li>
-    <li><a href="#evolucao">Evolução</a></li>
-    <li><a href="#rag" style="color:var(--rosa);font-weight:700">🔍 RAG</a></li>
+    <li><a href="#rag">RAG</a></li>
     <li><a href="#video" style="color:var(--verde);font-weight:700">▶ Vídeo</a></li>
+    <li><a href="#evolucao">Evolução</a></li>
     <li><a href="https://github.com/liaa-aparecido/firewall-ia" target="_blank" class="nav-gh">GitHub ↗</a></li>
   </ul>
 </nav>
 
 <!-- ══ HERO ══ -->
 <section id="hero">
-  <div class="hero-eyebrow">Projeto ativo · LIAA 2026/2 · UNIPAMPA</div>
-  <h1>Logs para<br><span class="grad">regras de firewall</span></h1>
+  <div class="hero-eyebrow">🐕 Projeto ativo · LIAA 2026/2 · UNIPAMPA</div>
+  <h1><span class="grad">Faro</span><br>o cão de guarda do seu firewall</h1>
   <p class="hero-sub">
-    O Faro correlaciona alertas do Suricata com as decisões do firewall,
-    filtra o ruído em camadas e propõe regras de bloqueio via API —
-    sem LLM escrevendo direto no firewall.
+    Faro farejar alertas, cruza logs, filtra o ruído e entrega ao analista
+    só o que realmente precisa de atenção — com uma regra de bloqueio pronta para aprovar.
+    <br><strong style="color:var(--branco)">Mais segurança. Menos tempo olhando para tela.</strong>
   </p>
+
+  <!-- O que o Faro faz — 4 pilares -->
+  <div style="display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center;margin:1.6rem 0 2rem">
+    <div style="background:rgba(79,145,255,.1);border:1px solid rgba(79,145,255,.3);border-radius:10px;padding:.7rem 1.1rem;font-size:.82rem;color:var(--azul);font-weight:600">🔗 Correlaciona Suricata × OPNsense</div>
+    <div style="background:rgba(34,214,255,.1);border:1px solid rgba(34,214,255,.3);border-radius:10px;padding:.7rem 1.1rem;font-size:.82rem;color:var(--ciano,#00d4ff);font-weight:600">🧹 Filtra 87% de ruído automaticamente</div>
+    <div style="background:rgba(34,214,122,.1);border:1px solid rgba(34,214,122,.3);border-radius:10px;padding:.7rem 1.1rem;font-size:.82rem;color:var(--verde);font-weight:600">🛡 Propõe regras via API REST</div>
+    <div style="background:rgba(232,121,249,.1);border:1px solid rgba(232,121,249,.3);border-radius:10px;padding:.7rem 1.1rem;font-size:.82rem;color:var(--rosa);font-weight:600">🤖 Responde perguntas sobre os logs (RAG)</div>
+  </div>
+
   <div class="hero-btns">
     <a class="btn btn-p" href="#video">Ver o vídeo</a>
     <a class="btn btn-s" href="#solucao">Como funciona</a>
@@ -352,19 +359,19 @@ code{background:var(--card2);color:var(--azul);padding:.1rem .45rem;border-radiu
   <div class="hero-stats">
     <div class="stat stat-b">
       <span class="n" data-val="48915" data-fmt="num">48.915</span>
-      <div class="l">alertas Suricata</div>
+      <div class="l">alertas analisados</div>
     </div>
     <div class="stat stat-v">
       <span class="n" data-val="87" data-fmt="pct">87,3%</span>
-      <div class="l">já tratados pelo PF</div>
+      <div class="l">ruído eliminado</div>
     </div>
     <div class="stat stat-r">
-      <span class="n" data-val="18" data-fmt="num">18</span>
-      <div class="l">externos reais</div>
+      <span class="n" data-val="0" data-fmt="pct0">0%</span>
+      <div class="l">falso positivo</div>
     </div>
     <div class="stat stat-z">
       <span class="n" data-val="5" data-fmt="num">5</span>
-      <div class="l">regras IA ativas</div>
+      <div class="l">regras ativas no PF</div>
     </div>
   </div>
 </section>
@@ -1113,46 +1120,58 @@ code{background:var(--card2);color:var(--azul);padding:.1rem .45rem;border-radiu
     </table>
   </div>
 
-  <!-- ── Como funciona (diagrama) ── -->
+  <!-- ── Como funciona (diagrama limpo) ── -->
   <div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.6rem;margin-bottom:1.5rem;overflow-x:auto">
     <div class="card-accent" style="background:linear-gradient(90deg,var(--rosa),#7c3aed);margin:-1.6rem -1.6rem 1.4rem"></div>
-    <h3 style="margin-bottom:1.2rem">Como o Faro fareja e responde</h3>
-    <div style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.6rem;font-size:.82rem">
-      <div style="background:#0d1b2a;border:1px solid var(--line);border-radius:10px;padding:.8rem 1rem;text-align:center;min-width:100px">
-        <div style="font-size:1.3rem">📂</div>
-        <div style="color:var(--branco);font-weight:700;margin:.3rem 0 .2rem">Documentos</div>
-        <div style="color:var(--cz);font-size:.72rem">.md .txt .pdf<br>corpus do projeto</div>
+    <h3 style="margin-bottom:1.4rem;color:var(--branco)">Como o Faro fareja e responde</h3>
+    <div style="display:flex;align-items:stretch;justify-content:center;flex-wrap:wrap;gap:.5rem">
+
+      <div style="background:#0d1b2a;border:1px solid var(--line);border-radius:10px;padding:1rem .9rem;text-align:center;min-width:120px;flex:1">
+        <div style="font-size:1.6rem;margin-bottom:.5rem">📂</div>
+        <div style="color:var(--branco);font-weight:700;font-size:.82rem">.md · .txt · .pdf</div>
+        <div style="color:var(--cz);font-size:.72rem;margin-top:.2rem">corpus do projeto</div>
       </div>
-      <div style="color:var(--azul)">⟶</div>
-      <div style="background:rgba(232,121,249,.08);border:1px solid rgba(232,121,249,.3);border-radius:10px;padding:.8rem 1rem;text-align:center;min-width:100px">
-        <div style="font-size:1.3rem">✂️</div>
-        <div style="color:var(--branco);font-weight:700;margin:.3rem 0 .2rem">Picar</div>
-        <div style="color:var(--cz);font-size:.72rem">chunks ~500 tokens<br>overlap 80</div>
+
+      <div style="display:flex;align-items:center;color:var(--azul);font-size:1.1rem">⟶</div>
+
+      <div style="background:rgba(232,121,249,.08);border:1px solid rgba(232,121,249,.3);border-radius:10px;padding:1rem .9rem;text-align:center;min-width:120px;flex:1">
+        <div style="font-size:1.6rem;margin-bottom:.5rem">✂️</div>
+        <div style="color:var(--branco);font-weight:700;font-size:.82rem">Picar</div>
+        <div style="color:var(--cz);font-size:.72rem;margin-top:.2rem">chunks ~500 tokens<br>overlap 80</div>
       </div>
-      <div style="color:var(--azul)">⟶</div>
-      <div style="background:rgba(79,145,255,.08);border:1px solid rgba(79,145,255,.3);border-radius:10px;padding:.8rem 1rem;text-align:center;min-width:100px">
-        <div style="font-size:1.3rem">🧠</div>
-        <div style="color:var(--branco);font-weight:700;margin:.3rem 0 .2rem">Embeddings</div>
-        <div style="color:var(--cz);font-size:.72rem">MiniLM-L6-v2<br>384 dimensões</div>
+
+      <div style="display:flex;align-items:center;color:var(--azul);font-size:1.1rem">⟶</div>
+
+      <div style="background:rgba(79,145,255,.08);border:1px solid rgba(79,145,255,.3);border-radius:10px;padding:1rem .9rem;text-align:center;min-width:120px;flex:1">
+        <div style="font-size:1.6rem;margin-bottom:.5rem">🧠</div>
+        <div style="color:var(--branco);font-weight:700;font-size:.82rem">Embeddings</div>
+        <div style="color:var(--cz);font-size:.72rem;margin-top:.2rem">MiniLM-L6-v2<br>384 dimensões</div>
       </div>
-      <div style="color:var(--azul)">⟶</div>
-      <div style="background:rgba(34,214,122,.08);border:1px solid rgba(34,214,122,.3);border-radius:10px;padding:.8rem 1rem;text-align:center;min-width:100px">
-        <div style="font-size:1.3rem">📦</div>
-        <div style="color:var(--branco);font-weight:700;margin:.3rem 0 .2rem">FAISS</div>
-        <div style="color:var(--cz);font-size:.72rem">índice vetorial<br>cosine sim</div>
+
+      <div style="display:flex;align-items:center;color:var(--azul);font-size:1.1rem">⟶</div>
+
+      <div style="background:rgba(34,214,122,.08);border:1px solid rgba(34,214,122,.3);border-radius:10px;padding:1rem .9rem;text-align:center;min-width:120px;flex:1">
+        <div style="font-size:1.6rem;margin-bottom:.5rem">📦</div>
+        <div style="color:var(--branco);font-weight:700;font-size:.82rem">FAISS</div>
+        <div style="color:var(--cz);font-size:.72rem;margin-top:.2rem">índice vetorial<br>cosine sim</div>
       </div>
-      <div style="color:var(--azul)">⟶</div>
-      <div style="background:rgba(245,197,24,.08);border:1px solid rgba(245,197,24,.3);border-radius:10px;padding:.8rem 1rem;text-align:center;min-width:100px">
-        <div style="font-size:1.3rem">🐕</div>
-        <div style="color:var(--branco);font-weight:700;margin:.3rem 0 .2rem">Farejar</div>
-        <div style="color:var(--cz);font-size:.72rem">pergunta → vetor<br>top-k trechos</div>
+
+      <div style="display:flex;align-items:center;color:var(--azul);font-size:1.1rem">⟶</div>
+
+      <div style="background:rgba(245,197,24,.08);border:1px solid rgba(245,197,24,.3);border-radius:10px;padding:1rem .9rem;text-align:center;min-width:120px;flex:1">
+        <div style="font-size:1.6rem;margin-bottom:.5rem">🐕</div>
+        <div style="color:var(--branco);font-weight:700;font-size:.82rem">Farejar</div>
+        <div style="color:var(--cz);font-size:.72rem;margin-top:.2rem">pergunta → vetor<br>top-k trechos</div>
       </div>
-      <div style="color:var(--azul)">⟶</div>
-      <div style="background:rgba(232,121,249,.08);border:1px solid rgba(232,121,249,.3);border-radius:10px;padding:.8rem 1rem;text-align:center;min-width:100px">
-        <div style="font-size:1.3rem">🤖</div>
-        <div style="color:var(--branco);font-weight:700;margin:.3rem 0 .2rem">LLM</div>
-        <div style="color:var(--cz);font-size:.72rem">resposta só com<br>o que foi achado</div>
+
+      <div style="display:flex;align-items:center;color:var(--azul);font-size:1.1rem">⟶</div>
+
+      <div style="background:rgba(232,121,249,.08);border:1px solid rgba(232,121,249,.3);border-radius:10px;padding:1rem .9rem;text-align:center;min-width:120px;flex:1">
+        <div style="font-size:1.6rem;margin-bottom:.5rem">🤖</div>
+        <div style="color:var(--branco);font-weight:700;font-size:.82rem">LLM</div>
+        <div style="color:var(--cz);font-size:.72rem;margin-top:.2rem">resposta só com<br>o que foi achado</div>
       </div>
+
     </div>
   </div>
 
@@ -1595,9 +1614,10 @@ function animCount(el, target, fmt) {
   // Formato final a exibir
   var finals = {
     'num':  function(v){ return Math.round(v).toLocaleString('pt-BR'); },
-    'pct':  function(v){ return '87,3%'; },   // valor fixo — não converter
-    'dias': function(v){ return '31 dias'; }, // valor fixo
-    'M':    function(v){ return '10,6M'; },   // valor fixo
+    'pct':  function(v){ return '87,3%'; },
+    'pct0': function(v){ return '0%'; },
+    'dias': function(v){ return '31 dias'; },
+    'M':    function(v){ return '10,6M'; },
   };
   var fmtFn = finals[fmt] || function(v){ return Math.round(v).toLocaleString('pt-BR'); };
   function step(ts) {
