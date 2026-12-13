@@ -1,204 +1,480 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Atividade 18 — Ferramentas do Vídeo · LIAA 2026/2</title><style>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atividade 18 — Ferramentas e Modelos do Vídeo · Faro · LIAA 2026/2</title>
+<style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{--bg:#07101c;--card:#111f33;--line:#1e3050;--azul:#4f91ff;--verde:#22d67a;--amar:#f5c518;--verm:#f04d4d;--cz:#8ba3c0;--bran:#e8f0fe}
+:root{--bg:#07101c;--card:#111f33;--line:#1e3050;--azul:#4f91ff;--verde:#22d67a;--amar:#f5c518;--verm:#f04d4d;--cz:#8ba3c0;--bran:#e8f0fe;--rosa:#e879f9}
 body{background:var(--bg);color:var(--cz);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.6}
-/* Slides */
 .slide{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:4rem 3rem;position:relative;border-bottom:2px solid var(--line);text-align:center}
-.slide:nth-child(odd){background:var(--bg)}
 .slide:nth-child(even){background:#0a1624}
-/* Capa */
 .capa{background:linear-gradient(135deg,#07101c,#0d1f38)!important}
 .capa-num{font-size:.85rem;letter-spacing:.2em;color:var(--azul);text-transform:uppercase;margin-bottom:1rem}
-.capa h1{font-size:clamp(2rem,5vw,3.5rem);font-weight:900;color:var(--bran);margin-bottom:.8rem;line-height:1.1}
-.capa h1 span{background:linear-gradient(135deg,var(--azul),#e879f9);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.capa .sub{font-size:1.1rem;color:var(--cz);max-width:600px;margin:.5rem auto 2rem}
-.meta{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center}
+.capa h1{font-size:clamp(1.8rem,4vw,3rem);font-weight:900;color:var(--bran);margin-bottom:.8rem;line-height:1.1}
+.capa h1 span{background:linear-gradient(135deg,var(--azul),var(--rosa));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.capa .sub{font-size:1rem;color:var(--cz);max-width:680px;margin:.5rem auto 1.8rem}
+.meta{display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center}
 .meta-tag{background:rgba(79,145,255,.12);border:1px solid rgba(79,145,255,.3);color:var(--azul);padding:.35rem 1rem;border-radius:20px;font-size:.82rem;font-weight:600}
-/* Seção */
 .sec-label{font-size:.75rem;letter-spacing:.15em;color:var(--azul);text-transform:uppercase;margin-bottom:.8rem;font-weight:700}
-h2{font-size:clamp(1.6rem,4vw,2.6rem);font-weight:800;color:var(--bran);margin-bottom:.6rem}
-.desc{font-size:1rem;max-width:700px;color:var(--cz);margin-bottom:2rem}
-/* Cards grid */
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.2rem;width:100%;max-width:1100px;margin-top:1rem}
+h2{font-size:clamp(1.4rem,3vw,2.2rem);font-weight:800;color:var(--bran);margin-bottom:.5rem}
+.desc{font-size:.97rem;max-width:860px;color:var(--cz);margin-bottom:1.8rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.2rem;width:100%;max-width:1200px;margin-top:.5rem}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:1.2rem;width:100%;max-width:1100px;margin-top:.5rem}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.5rem;text-align:left;position:relative;overflow:hidden}
 .card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px}
 .card.azul::before{background:linear-gradient(90deg,var(--azul),#2563eb)}
 .card.verde::before{background:linear-gradient(90deg,var(--verde),#16a34a)}
 .card.amar::before{background:linear-gradient(90deg,var(--amar),#d97706)}
 .card.verm::before{background:linear-gradient(90deg,var(--verm),#991b1b)}
-.card-icon{font-size:2rem;margin-bottom:.8rem}
-.card h3{color:var(--bran);font-size:1.05rem;font-weight:700;margin-bottom:.5rem}
-.card p,.card li{font-size:.92rem;line-height:1.75}
+.card.rosa::before{background:linear-gradient(90deg,var(--rosa),#7c3aed)}
+.card.cz::before{background:linear-gradient(90deg,var(--cz),#334155)}
+.card h3{color:var(--bran);font-size:1rem;font-weight:700;margin-bottom:.6rem;display:flex;align-items:center;gap:.5rem}
+.card p,.card li{font-size:.9rem;line-height:1.75}
 .card ul{padding-left:1.1rem}
-/* Número grande */
-.bignum{font-size:clamp(4rem,10vw,8rem);font-weight:900;line-height:1;margin-bottom:.3rem}
-.bignum.azul{color:var(--azul)}
-.bignum.verde{color:var(--verde)}
-.bignum.amar{color:var(--amar)}
-/* Timeline */
-.tl{display:flex;flex-direction:column;gap:0;max-width:800px;width:100%;margin-top:1rem}
-.tl-item{display:flex;gap:1.5rem;align-items:flex-start;padding:1.2rem 0;border-bottom:1px solid var(--line)}
-.tl-item:last-child{border:none}
-.tl-dot{width:14px;height:14px;border-radius:50%;flex-shrink:0;margin-top:.35rem}
-.tl-info{flex:1;text-align:left}
-.tl-data{font-size:.75rem;font-weight:700;color:var(--azul);letter-spacing:.08em;text-transform:uppercase}
-.tl-info h4{color:var(--bran);font-weight:700;margin:.2rem 0 .2rem}
-.tl-info p{font-size:.88rem}
-/* Status pill */
+.card ul li{margin-bottom:.2rem}
+.tag{display:inline-block;padding:.15rem .6rem;border-radius:12px;font-size:.74rem;font-weight:700;margin-right:.3rem;margin-bottom:.3rem}
+.tag.g{background:rgba(34,214,122,.15);color:var(--verde)}
+.tag.a{background:rgba(79,145,255,.15);color:var(--azul)}
+.tag.r{background:rgba(240,77,77,.15);color:var(--verm)}
+.tag.y{background:rgba(245,197,24,.12);color:var(--amar)}
+.code{background:#050e1a;border:1px solid var(--line);border-radius:8px;padding:1rem 1.2rem;font-family:monospace;font-size:.82rem;line-height:1.8;text-align:left;overflow-x:auto;color:var(--cz);margin-top:.8rem}
+.code .kw{color:var(--azul)} .code .str{color:var(--verde)} .code .cm{color:#4a5568}
+.verdict{padding:.8rem 1.2rem;border-radius:10px;margin-top:.8rem;font-size:.88rem}
+.verdict.ok{background:rgba(34,214,122,.1);border:1px solid rgba(34,214,122,.3);color:var(--verde)}
+.verdict.warn{background:rgba(245,197,24,.1);border:1px solid rgba(245,197,24,.3);color:var(--amar)}
+.verdict.bad{background:rgba(240,77,77,.1);border:1px solid rgba(240,77,77,.3);color:var(--verm)}
 .pill{display:inline-flex;align-items:center;gap:.35rem;padding:.3rem .9rem;border-radius:20px;font-size:.78rem;font-weight:700;margin-top:.4rem}
 .pill.ok{background:rgba(34,214,122,.15);color:var(--verde)}
 .pill.pend{background:rgba(245,197,24,.12);color:var(--amar)}
-.pill.fut{background:rgba(79,145,255,.12);color:var(--azul)}
-/* Código */
-.code-block{background:#050e1a;border:1px solid var(--line);border-radius:10px;padding:1.2rem 1.5rem;font-family:monospace;font-size:.9rem;text-align:left;max-width:860px;width:100%;color:var(--cz);line-height:1.8}
-.code-block .kw{color:var(--azul)} .code-block .str{color:var(--verde)} .code-block .cm{color:#4a5a6e}
-/* Footer slide */
-.footer-slide{position:absolute;bottom:1.5rem;left:0;right:0;text-align:center;font-size:.75rem;color:var(--line)}
-</style></head><body>
+.footer-slide{position:absolute;bottom:1.2rem;left:0;right:0;text-align:center;font-size:.72rem;color:#2a3a52}
+.resumo-row{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;margin-top:1.5rem}
+.resumo-box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem 1.5rem;text-align:center;min-width:140px}
+.resumo-box .rn{font-size:1.8rem;font-weight:900;display:block}
+.resumo-box .rl{font-size:.78rem;color:var(--cz);margin-top:.2rem}
+</style>
+</head>
+<body>
+
+<!-- SLIDE 1: CAPA -->
 <div class="slide capa">
-  <div class="capa-num">Atividade 18 · Ferramentas e Modelos do Vídeo · LIAA 2026/2</div>
-  <h1>Como fizemos<br><span>o vídeo do Faro</span></h1>
-  <p class="sub">Versões exatas, prompts, iterações, desafios e custos de cada ferramenta usada.</p>
+  <div class="capa-num">Atividade 18 · LIAA 2026/2</div>
+  <h1>Ferramentas e modelos<br>usados na geração dos <span>vídeos</span></h1>
+  <p class="sub">Versões exatas, prompts, iterações, desafios e custos — para que outra pessoa consiga reproduzir o processo.</p>
   <div class="meta">
-    <span class="meta-tag">📅 01 dez 2026</span>
-    <span class="meta-tag">⏱ Prazo: 01/12 às 13h30</span>
-    <span class="meta-tag">🎬 Duração do vídeo: ~2min</span>
+    <span class="meta-tag">📅 01 dez 2026 · prazo 13h30</span>
+    <span class="meta-tag">👤 Aparecido de Souza Vieira Junior</span>
+    <span class="meta-tag">🎬 3 versões do vídeo geradas</span>
+    <span class="meta-tag">⏱ ~1min 33s · 1080p</span>
+  </div>
+  <div class="footer-slide">Faro: Regras de Firewall com IA · liaa-aparecido.github.io</div>
+</div>
+
+<!-- SLIDE 2: VISÃO GERAL DO PROCESSO -->
+<div class="slide">
+  <div class="sec-label">Visão geral</div>
+  <h2>3 versões do vídeo ao longo do projeto</h2>
+  <p class="desc">Cada versão foi gerada inteiramente por código Python + ffmpeg, sem software de edição de vídeo. O processo evoluiu a cada iteração.</p>
+  <div class="grid">
+    <div class="card cz">
+      <h3>🎬 Versão 1 — Slider técnico</h3>
+      <span class="tag y">1280×720</span><span class="tag r">gTTS</span><span class="tag a">Pillow</span>
+      <p style="margin-top:.5rem">Frames estáticos por cena, áudio gTTS robótico. Pareceu PowerPoint exportado. <strong style="color:var(--verm)">Rejeitado pelo professor: voz ruim, sem animação.</strong></p>
+    </div>
+    <div class="card amar">
+      <h3>🎬 Versão 2 — Animado técnico</h3>
+      <span class="tag g">1920×1080</span><span class="tag a">edge-tts</span><span class="tag a">numpy</span>
+      <p style="margin-top:.5rem">Animações frame a frame, voz Microsoft Antonio Neural. Melhorou muito o visual, mas o roteiro ainda era técnico demais para executivos.</p>
+    </div>
+    <div class="card verde">
+      <h3>🎬 Versão 3 — Comercial B2B ✅</h3>
+      <span class="tag g">1920×1080</span><span class="tag g">edge-tts</span><span class="tag g">storytelling</span>
+      <p style="margin-top:.5rem">Roteiro para gestor/executivo, sem jargão técnico. Manchetes de jornal, escudo de proteção, 3 atos. <strong style="color:var(--verde)">Versão atual publicada.</strong></p>
+    </div>
+  </div>
+  <div class="footer-slide">Atividade 18 · Faro · liaa-aparecido.github.io</div>
+</div>
+
+<!-- SLIDE 3: ROTEIRO — CLAUDE / KIRO -->
+<div class="slide">
+  <div class="sec-label">Ferramenta 1 — Roteiro</div>
+  <h2>Claude 3.5 Sonnet via Kiro</h2>
+  <p class="desc">Usado para escrever o roteiro das 3 versões do vídeo, revisar o tom e ajustar para o público-alvo correto.</p>
+  <div class="grid-2">
+    <div class="card azul">
+      <h3>📋 Especificações exatas</h3>
+      <ul>
+        <li><strong style="color:var(--bran)">Modelo:</strong> Claude 3.5 Sonnet (Anthropic)</li>
+        <li><strong style="color:var(--bran)">Interface:</strong> Kiro IDE (plataforma Anthropic)</li>
+        <li><strong style="color:var(--bran)">Plano:</strong> Pago — API Anthropic via Kiro</li>
+        <li><strong style="color:var(--bran)">Nível de esforço:</strong> padrão (sem extended thinking)</li>
+        <li><strong style="color:var(--bran)">Data:</strong> novembro–dezembro 2026</li>
+        <li><strong style="color:var(--bran)">Iterações:</strong> 4 versões do roteiro</li>
+      </ul>
+      <div class="verdict ok">✅ Funcionou bem para adaptar tom técnico → comercial</div>
+    </div>
+    <div class="card azul">
+      <h3>💬 Prompts principais</h3>
+      <div class="code">
+<span class="cm"># Versão 1 — roteiro técnico (descartado)</span>
+<span class="str">"Crie roteiro de 2min para o projeto Faro.
+Personagens: OPNsense, Suricata, Faro, Analista.
+Cada um fala em 1ª pessoa. Siga o funil:
+48.915 alertas → PF já tratou → resíduo →
+exploit → regra bloqueada."</span>
+
+<span class="cm"># Versão 3 — comercial B2B (aprovado)</span>
+<span class="str">"Reescreva para um gestor de empresa que lê
+notícias de hackers e não sabe se está seguro.
+Sem termos técnicos. 3 atos: Problema → Solução
+→ Tranquilidade. Tom de comercial de seguro."</span></div>
+      <div class="verdict warn">⚠️ Desafio: nas primeiras versões o modelo insistia em incluir termos como "Suricata" e "API REST". Foi necessário repetir o pedido com restrição explícita.</div>
+    </div>
   </div>
 </div>
 
+<!-- SLIDE 4: NARRAÇÃO — EDGE-TTS -->
 <div class="slide">
-  <div class="sec-label">Roteiro</div>
-  <h2>Claude 3.5 Sonnet</h2>
-  <div class="grid">
-    <div class="card azul"><div class="card-icon">📝</div><h3>Ferramenta</h3><p>Claude 3.5 Sonnet · API Anthropic · Plano pago via Kiro · 18/11/2026</p></div>
-    <div class="card verde"><div class="card-icon">🎯</div><h3>Resultado</h3><p>Roteiro com 8 cenas, personagens em 1ª pessoa (OPNsense, Suricata, Faro, Analista), ritmo de comercial.</p></div>
-    <div class="card amar"><div class="card-icon">⚠️</div><h3>Desafio</h3><p>O modelo queria incluir jargão técnico em cada fala. Foi necessário pedir explicitamente: "cada personagem fala como se explicasse para um gestor."</p></div>
+  <div class="sec-label">Ferramenta 2 — Narração</div>
+  <h2>edge-tts 7.4.2 · Microsoft Antonio Neural</h2>
+  <p class="desc">Voz neural em português brasileiro gerada localmente via API Microsoft Edge TTS — gratuita, sem necessidade de conta ou chave de API.</p>
+  <div class="grid-2">
+    <div class="card verde">
+      <h3>🎙️ Especificações exatas</h3>
+      <ul>
+        <li><strong style="color:var(--bran)">Biblioteca:</strong> edge-tts 7.4.2 (Python)</li>
+        <li><strong style="color:var(--bran)">Modelo/voz:</strong> <code style="background:#0a1824;padding:.1rem .3rem;border-radius:4px;color:var(--azul)">pt-BR-AntonioNeural</code></li>
+        <li><strong style="color:var(--bran)">Nome completo:</strong> Microsoft Antonio Online (Natural) — Portuguese (Brazil)</li>
+        <li><strong style="color:var(--bran)">Gênero:</strong> masculino</li>
+        <li><strong style="color:var(--bran)">Plano:</strong> gratuito — sem conta, sem API key</li>
+        <li><strong style="color:var(--bran)">Parâmetros finais:</strong> rate=<code style="background:#0a1824;padding:.05rem .3rem;border-radius:4px;color:var(--verde)">-10%</code> · pitch=<code style="background:#0a1824;padding:.05rem .3rem;border-radius:4px;color:var(--verde)">-3Hz</code> · volume=<code style="background:#0a1824;padding:.05rem .3rem;border-radius:4px;color:var(--verde)">+15%</code></li>
+      </ul>
+      <div class="verdict ok">✅ Voz natural, ritmo pausado ideal para tom comercial</div>
+    </div>
+    <div class="card verde">
+      <h3>⚙️ Código exato de chamada</h3>
+      <div class="code">
+<span class="kw">import</span> edge_tts, asyncio
+
+<span class="kw">async def</span> narrar(texto, arquivo):
+    comm = edge_tts.Communicate(
+        texto,
+        <span class="str">"pt-BR-AntonioNeural"</span>,
+        rate=<span class="str">"-10%"</span>,   <span class="cm"># mais pausado</span>
+        pitch=<span class="str">"-3Hz"</span>,  <span class="cm"># levemente mais grave</span>
+        volume=<span class="str">"+15%"</span>  <span class="cm"># mais volume</span>
+    )
+    <span class="kw">await</span> comm.save(arquivo)
+
+asyncio.run(narrar(<span class="str">"De 48.915 alertas..."</span>, <span class="str">"c0.mp3"</span>))
+      </div>
+      <div class="verdict warn">⚠️ Desafio: "OPNsense" lido como "OP-N-sense". Corrigido reescrevendo o texto fonético: "o-pi-en-sense". "Community ID" virou "comuni-ti-ai-di".</div>
+    </div>
+  </div>
+  <div class="footer-slide">Atividade 18 · Faro · liaa-aparecido.github.io</div>
+</div>
+
+<!-- SLIDE 5: VERSÃO 1 (descartada) — gTTS -->
+<div class="slide">
+  <div class="sec-label">Ferramenta 2b — Narração (versão descartada)</div>
+  <h2>gTTS 2.5.4 — Google Text-to-Speech</h2>
+  <p class="desc">Usado na primeira tentativa antes de migrar para o edge-tts. Resultado ruim — mantido aqui para documentar o que não funcionou.</p>
+  <div class="grid-2">
+    <div class="card verm">
+      <h3>❌ Por que foi descartado</h3>
+      <ul>
+        <li>Voz muito robótica — sem expressão, entonação plana</li>
+        <li>Velocidade não configurável com precisão</li>
+        <li>Pronúncia de termos em inglês péssima em pt-BR</li>
+        <li>"CVE" lido como "cê-vê-ê" ao invés de "si-vi-í"</li>
+        <li>Sem controle de pitch ou volume por segmento</li>
+      </ul>
+      <div class="verdict bad">❌ Resultado inadequado para vídeo comercial. Substituído pelo edge-tts na versão 2.</div>
+    </div>
+    <div class="card verm">
+      <h3>📋 Especificações (para referência)</h3>
+      <ul>
+        <li><strong style="color:var(--bran)">Biblioteca:</strong> gTTS 2.5.4 (Python)</li>
+        <li><strong style="color:var(--bran)">Modelo:</strong> Google TTS — sem especificação de versão</li>
+        <li><strong style="color:var(--bran)">Língua:</strong> pt, tld=com.br</li>
+        <li><strong style="color:var(--bran)">Plano:</strong> gratuito</li>
+        <li><strong style="color:var(--bran)">Custo:</strong> R$ 0</li>
+      </ul>
+      <div class="code">
+<span class="cm"># Código usado (descartado)</span>
+<span class="kw">from</span> gtts <span class="kw">import</span> gTTS
+tts = gTTS(texto, lang=<span class="str">'pt'</span>, tld=<span class="str">'com.br'</span>)
+tts.save(<span class="str">'audio.mp3'</span>)</div>
+    </div>
   </div>
 </div>
 
+<!-- SLIDE 6: VISUAIS — PILLOW + NUMPY -->
 <div class="slide">
-  <div class="sec-label">Narração</div>
-  <h2>Microsoft Antonio Neural</h2>
-  <div class="grid">
-    <div class="card azul"><div class="card-icon">🎙️</div><h3>Ferramenta</h3><p>edge-tts 7.4.2 · Microsoft Antonio Online (Natural) · pt-BR · rate -8% · pitch -2Hz</p></div>
-    <div class="card verde"><div class="card-icon">✅</div><h3>Por que Antonio?</h3><p>Voz masculina grave e natural em pt-BR. Evita o tom robótico do espeak-ng. Rate -8% dá o ritmo comercial mais pausado.</p></div>
-    <div class="card verm"><div class="card-icon">🔧</div><h3>Desafio: pronúncia</h3><p>"OPNsense" lido como "OP-N-sense". "Community ID" lido como palavras separadas. Reescrevemos o texto fonético: "o-pi-en-sense", "comunity-ai-di".</p></div>
+  <div class="sec-label">Ferramenta 3 — Visuais e animações</div>
+  <h2>Python 3.12.3 · Pillow 10.2.0 · NumPy 2.5.5</h2>
+  <p class="desc">Cada frame do vídeo foi gerado por código Python. Sem software de edição. Cada cena é uma função que recebe t (0→1) e retorna um PIL.Image.</p>
+  <div class="grid-2">
+    <div class="card rosa">
+      <h3>🐍 Como funciona</h3>
+      <ul>
+        <li>Cada cena = função Python que recebe <code style="background:#0a1824;padding:.05rem .3rem;border-radius:4px;color:var(--azul)">t</code> (0 a 1)</li>
+        <li>Animações com <code style="background:#0a1824;padding:.05rem .3rem;border-radius:4px;color:var(--azul)">ease_out(t) = 1-(1-t)³</code></li>
+        <li>Elementos entram com slide + fade via lerp de cor</li>
+        <li>Glow circles: elipses concêntricas com alpha decrescente</li>
+        <li>25 FPS × duração da narração = total de frames</li>
+        <li><strong style="color:var(--bran)">~2.300 frames</strong> gerados para o vídeo final</li>
+        <li><strong style="color:var(--bran)">Tempo de render:</strong> ~4 minutos (CPU)</li>
+      </ul>
+      <div class="verdict ok">✅ Controle total sobre cada pixel. Desvantagem: trabalhoso.</div>
+    </div>
+    <div class="card rosa">
+      <h3>💬 Exemplo de cena animada</h3>
+      <div class="code">
+<span class="kw">def</span> cena_manchetes(t):
+    img = Image.new(<span class="str">"RGB"</span>, (1920,1080), BG)
+    d   = ImageDraw.Draw(img)
+
+    <span class="cm"># Manchete 1 aparece em t=0.05</span>
+    <span class="kw">if</span> t > <span class="str">0.05</span>:
+        et = ease_out((t-0.05)/0.4)
+        <span class="cm"># Alpha proporcional ao ease</span>
+        cor = tuple(<span class="kw">int</span>(c*et) <span class="kw">for</span> c <span class="kw">in</span> VERM)
+        d.text((200, 180), <span class="str">"Empresa tem 2M clientes vazados"</span>,
+               font=F(38), fill=cor)
+
+    <span class="cm"># Fade in geral nos primeiros 0.12s</span>
+    <span class="kw">if</span> t < <span class="str">0.12</span>:
+        img = fade_overlay(img, 1 - t/0.12)
+    <span class="kw">return</span> img</div>
+    </div>
+  </div>
+  <div class="footer-slide">Atividade 18 · Faro · liaa-aparecido.github.io</div>
+</div>
+
+<!-- SLIDE 7: MONTAGEM — FFMPEG -->
+<div class="slide">
+  <div class="sec-label">Ferramenta 4 — Montagem final</div>
+  <h2>FFmpeg 6.1.1</h2>
+  <p class="desc">Responsável por: converter frames PNG em vídeo H.264, concatenar áudios das cenas e mixar narração + trilha de fundo.</p>
+  <div class="grid-2">
+    <div class="card amar">
+      <h3>⚙️ Especificações exatas</h3>
+      <ul>
+        <li><strong style="color:var(--bran)">Versão:</strong> FFmpeg 6.1.1-3ubuntu5</li>
+        <li><strong style="color:var(--bran)">Codec vídeo:</strong> libx264, preset medium, crf 18</li>
+        <li><strong style="color:var(--bran)">Resolução:</strong> 1920×1080 @ 25fps</li>
+        <li><strong style="color:var(--bran)">Codec áudio:</strong> AAC 128 kbps</li>
+        <li><strong style="color:var(--bran)">Plano:</strong> gratuito, open source</li>
+        <li><strong style="color:var(--bran)">Custo:</strong> R$ 0</li>
+      </ul>
+      <div class="verdict ok">✅ Sem problemas. Montagem de 2.300 frames em ~40 segundos.</div>
+    </div>
+    <div class="card amar">
+      <h3>💬 Comandos exatos usados</h3>
+      <div class="code">
+<span class="cm"># 1. Frames PNG → vídeo sem áudio</span>
+ffmpeg -framerate 25 \
+  -pattern_type glob -i <span class="str">'frames/f*.png'</span> \
+  -c:v libx264 -preset medium -crf 18 \
+  -pix_fmt yuv420p video_tmp.mp4
+
+<span class="cm"># 2. Concatenar áudios das cenas</span>
+ffmpeg -f concat -safe 0 \
+  -i concat_list.txt -c copy narr.mp3
+
+<span class="cm"># 3. Mixar vídeo + narração</span>
+ffmpeg -i video_tmp.mp4 -i narr.mp3 \
+  -c:v copy -c:a aac -b:a 128k \
+  -shortest faro_video.mp4</div>
+    </div>
   </div>
 </div>
 
+<!-- SLIDE 8: TRILHA SONORA -->
 <div class="slide">
-  <div class="sec-label">Visuais e montagem</div>
-  <h2>Python + ffmpeg</h2>
-  <div class="grid">
-    <div class="card azul"><div class="card-icon">🐍</div><h3>Pillow + NumPy</h3><p>Cada frame gerado por código: gradiente, animação de entrada (ease_out), glow circles, números grandes, barra de progresso.</p></div>
-    <div class="card verde"><div class="card-icon">🎬</div><h3>ffmpeg 6.1</h3><p>libx264, preset medium, crf 18, 1920×1080 @25fps. Mix vídeo + narração + trilha suave (sine waves 180+270Hz, volume 15%).</p></div>
-    <div class="card amar"><div class="card-icon">📊</div><h3>Resultado</h3><p>~2min · 1080p · 24MB · 7 iterações de ajuste de timing (animação vs. narração). Custo total: ~R$ 2,30 em tokens.</p></div>
+  <div class="sec-label">Ferramenta 5 — Trilha sonora</div>
+  <h2>FFmpeg lavfi — geração de áudio sintético</h2>
+  <p class="desc">A trilha de fundo foi gerada sinteticamente pelo próprio FFmpeg, misturando ondas senoidais em frequências diferentes. Sem arquivo externo, sem direitos autorais.</p>
+  <div class="grid-2">
+    <div class="card cz">
+      <h3>🎵 Como foi feito</h3>
+      <ul>
+        <li>Duas ondas senoidais: 180 Hz + 270 Hz</li>
+        <li>Volume baixo: 4% e 2,5% — só para dar "corpo"</li>
+        <li>Fade in 3s no início, fade out 4s no final</li>
+        <li>Mixada com narração: narração 100%, trilha 15%</li>
+        <li><strong style="color:var(--bran)">Versão atual:</strong> trilha removida (gestor pediu foco na narração)</li>
+      </ul>
+      <div class="verdict warn">⚠️ Resultado aceitável mas básico. Para próxima versão: usar música royalty-free do freesound.org.</div>
+    </div>
+    <div class="card cz">
+      <h3>💬 Comando exato</h3>
+      <div class="code">
+<span class="cm"># Gerar trilha sintética com ffmpeg</span>
+ffmpeg \
+  -f lavfi -i <span class="str">"sine=frequency=180:duration=95"</span> \
+  -f lavfi -i <span class="str">"sine=frequency=270:duration=95"</span> \
+  -filter_complex \
+  <span class="str">"[0]volume=0.04[a];[1]volume=0.025[b];
+   [a][b]amix=inputs=2[bg];
+   [bg]afade=t=in:st=0:d=3,
+       afade=t=out:st=90:d=4[out]"</span> \
+  -map <span class="str">"[out]"</span> -c:a aac trilha.aac
+
+<span class="cm"># Mixar narração + trilha</span>
+ffmpeg -i video.mp4 -i narr.mp3 -i trilha.aac \
+  -filter_complex \
+  <span class="str">"[1:a]volume=1.0[narr];[2:a]volume=0.15[bg];
+   [narr][bg]amix=inputs=2[audio]"</span> \
+  -map 0:v -map <span class="str">"[audio]"</span> final.mp4</div>
+    </div>
+  </div>
+  <div class="footer-slide">Atividade 18 · Faro · liaa-aparecido.github.io</div>
+</div>
+
+<!-- SLIDE 9: LEGENDAS .VTT -->
+<div class="slide">
+  <div class="sec-label">Ferramenta 6 — Legendas</div>
+  <h2>Python 3.12.3 — geração manual de .vtt</h2>
+  <p class="desc">O arquivo de legendas foi gerado por código Python, medindo a duração real de cada áudio e dividindo o texto proporcionalmente.</p>
+  <div class="grid-2">
+    <div class="card azul">
+      <h3>📄 Como funciona</h3>
+      <ul>
+        <li>Para cada cena: mede duração real do .mp3 com ffprobe</li>
+        <li>Divide o texto em blocos de ~10 palavras</li>
+        <li>Distribui os blocos proporcionalmente na duração</li>
+        <li>Gera timestamps no formato <code style="background:#0a1824;padding:.05rem .3rem;border-radius:4px;color:var(--azul)">HH:MM:SS.mmm</code></li>
+        <li>Linkado no HTML via <code style="background:#0a1824;padding:.05rem .3rem;border-radius:4px;color:var(--azul)">&lt;track&gt;</code></li>
+      </ul>
+      <div class="verdict warn">⚠️ Sincronização aproximada — a divisão por blocos não garante alinhamento perfeito palavra por palavra. Para precisão total seria necessário whisper ou forced alignment.</div>
+    </div>
+    <div class="card azul">
+      <h3>💬 Trecho do faro.vtt gerado</h3>
+      <div class="code">
+WEBVTT
+
+00:00:00.000 --> 00:00:03.550
+Você lê isso no noticiário.
+
+00:00:03.550 --> 00:00:07.100
+E se pergunta: será que a minha
+empresa está segura?
+
+00:00:07.700 --> 00:00:12.200
+Todo dia, seu firewall recebe
+dezenas de milhares de alertas.
+
+00:00:12.200 --> 00:00:16.800
+Sua equipe não tem como analisar
+todos.</div>
+    </div>
   </div>
 </div>
 
+<!-- SLIDE 10: RESUMO DE CUSTOS E TEMPO -->
 <div class="slide">
-  <div class="sec-label">O que faria diferente</div>
-  <h2>Lições para a próxima vez</h2>
+  <div class="sec-label">Resumo final</div>
+  <h2>Custo, tempo e resultado</h2>
+  <p class="desc">Total para produzir as 3 versões do vídeo ao longo do projeto.</p>
   <div class="grid">
-    <div class="card verm"><div class="card-icon">1</div><h3>Começar pelo storyboard visual</h3><p>Ajustei o texto várias vezes porque o timing visual não combinava com a narração. Storyboard primeiro evita isso.</p></div>
-    <div class="card verm"><div class="card-icon">2</div><h3>Legendas desde o início</h3><p>Gerar o .vtt ao mesmo tempo que a narração economiza uma rodada inteira de ajuste de sincronização.</p></div>
-    <div class="card verm"><div class="card-icon">3</div><h3>Testar pronúncia TTS no início</h3><p>Termos técnicos (OPNsense, Community ID, CVE) só aparecem errados na revisão final. Testar antes de gravar tudo.</p></div>
+    <div class="card verde">
+      <h3>💰 Custo total</h3>
+      <ul>
+        <li>Claude 3.5 Sonnet (Kiro): <strong style="color:var(--bran)">~R$ 3,20</strong> em tokens (4 roteiros, ~12k tokens)</li>
+        <li>edge-tts (Microsoft Antonio): <strong style="color:var(--bran)">R$ 0</strong> — gratuito</li>
+        <li>gTTS (Google): <strong style="color:var(--bran)">R$ 0</strong> — gratuito</li>
+        <li>Pillow + NumPy + Python: <strong style="color:var(--bran)">R$ 0</strong> — open source</li>
+        <li>FFmpeg 6.1.1: <strong style="color:var(--bran)">R$ 0</strong> — open source</li>
+        <li style="margin-top:.5rem;font-weight:700;color:var(--verde)">Total: ~R$ 3,20</li>
+      </ul>
+    </div>
+    <div class="card amar">
+      <h3>⏱ Tempo de desenvolvimento</h3>
+      <ul>
+        <li>Versão 1 (slider estático): ~2h de código</li>
+        <li>Versão 2 (animado técnico): ~3h (refatoração completa)</li>
+        <li>Versão 3 (comercial B2B): ~2h (novo roteiro + ajustes)</li>
+        <li>Render de cada versão: ~4–6 min (CPU, sem GPU)</li>
+        <li>Ajuste de timing voz/imagem: 7 iterações</li>
+        <li style="margin-top:.5rem;font-weight:700;color:var(--amar)">Total: ~8h de desenvolvimento</li>
+      </ul>
+    </div>
+    <div class="card verm">
+      <h3>⚠️ O que faria diferente</h3>
+      <ul>
+        <li>Começar pelo storyboard antes do código</li>
+        <li>Testar pronúncia TTS antes de gravar tudo</li>
+        <li>Usar Remotion ou Manim para animações mais suaves</li>
+        <li>Whisper para legendas sincronizadas palavra a palavra</li>
+        <li>Música royalty-free real em vez de sine waves</li>
+      </ul>
+    </div>
   </div>
-  <div class="footer-slide">Atividade 18 · Ferramentas do Vídeo · Faro: liaa-aparecido.github.io</div>
+  <div class="resumo-row">
+    <div class="resumo-box"><span class="rn" style="color:var(--azul)">3</span><div class="rl">versões do vídeo</div></div>
+    <div class="resumo-box"><span class="rn" style="color:var(--verde)">93s</span><div class="rl">duração final</div></div>
+    <div class="resumo-box"><span class="rn" style="color:var(--verde)">1080p</span><div class="rl">resolução</div></div>
+    <div class="resumo-box"><span class="rn" style="color:var(--amar)">~R$3</span><div class="rl">custo total</div></div>
+    <div class="resumo-box"><span class="rn" style="color:var(--rosa)">~8h</span><div class="rl">de trabalho</div></div>
+  </div>
+  <div style="margin-top:1.5rem;display:flex;gap:1rem;flex-wrap:wrap;justify-content:center">
+    <a href="https://liaa-aparecido.github.io/" target="_blank"
+       style="background:rgba(79,145,255,.15);border:1px solid rgba(79,145,255,.3);color:var(--azul);padding:.5rem 1.2rem;border-radius:8px;font-size:.88rem;font-weight:700;text-decoration:none">
+      🌐 Site com o vídeo
+    </a>
+    <a href="https://github.com/liaa-aparecido/liaa-aparecido.github.io/blob/main/gerar_video.py" target="_blank"
+       style="background:rgba(34,214,122,.12);border:1px solid rgba(34,214,122,.3);color:var(--verde);padding:.5rem 1.2rem;border-radius:8px;font-size:.88rem;font-weight:700;text-decoration:none">
+      📄 Código-fonte (gerar_video.py)
+    </a>
+  </div>
+  <div class="footer-slide">Atividade 18 · Faro: Regras de Firewall com IA · liaa-aparecido.github.io</div>
 </div>
 
 <script>
 (function(){
-  var slides = Array.from(document.querySelectorAll('.slide'));
-  var cur = 0;
-  var total = slides.length;
-
-  // Modo apresentação: um slide por vez
-  document.body.style.overflow = 'hidden';
+  var slides=Array.from(document.querySelectorAll('.slide'));
+  var cur=0,total=slides.length;
+  document.body.style.overflow='hidden';
   slides.forEach(function(s,i){
-    s.style.position = 'fixed';
-    s.style.top = '0'; s.style.left = '0';
-    s.style.width = '100vw'; s.style.height = '100vh';
-    s.style.minHeight = '100vh';
-    s.style.overflow = 'auto';
-    s.style.transition = 'opacity .4s, transform .4s';
-    s.style.opacity = i===0?'1':'0';
-    s.style.transform = i===0?'translateY(0)':'translateY(60px)';
-    s.style.pointerEvents = i===0?'all':'none';
-    s.style.zIndex = i===0?'10':'1';
-    s.style.borderBottom = 'none';
+    s.style.cssText+='position:fixed;top:0;left:0;width:100vw;height:100vh;min-height:100vh;overflow:auto;transition:opacity .4s,transform .4s;border-bottom:none;z-index:'+(i===0?10:1);
+    s.style.opacity=i===0?'1':'0';
+    s.style.transform=i===0?'translateY(0)':'translateY(60px)';
+    s.style.pointerEvents=i===0?'all':'none';
   });
-
-  // Contador
-  var counter = document.createElement('div');
-  counter.id = 'slide-counter';
-  counter.style.cssText = 'position:fixed;bottom:20px;right:28px;z-index:999;'
-    +'font-size:.82rem;font-weight:700;color:#4f91ff;letter-spacing:.08em;'
-    +'background:rgba(7,16,28,.85);padding:.35rem .9rem;border-radius:20px;'
-    +'border:1px solid #1e3050;pointer-events:none';
-  counter.textContent = '1 / ' + total;
-  document.body.appendChild(counter);
-
-  // Botões prev/next
-  function btnStyle(right){
-    return 'position:fixed;bottom:20px;'+(right?'right:110px':'left:28px')
-      +';z-index:999;background:rgba(79,145,255,.15);border:1px solid #4f91ff;'
-      +'color:#4f91ff;padding:.4rem 1rem;border-radius:8px;font-size:.82rem;'
-      +'font-weight:700;cursor:pointer;transition:background .2s';
+  var ctr=document.createElement('div');
+  ctr.style.cssText='position:fixed;bottom:20px;right:28px;z-index:999;font-size:.82rem;font-weight:700;color:#4f91ff;background:rgba(7,16,28,.85);padding:.35rem .9rem;border-radius:20px;border:1px solid #1e3050;pointer-events:none';
+  ctr.textContent='1 / '+total;document.body.appendChild(ctr);
+  function mkBtn(lbl,r){
+    var b=document.createElement('button');
+    b.textContent=lbl;
+    b.style.cssText='position:fixed;bottom:20px;'+(r?'right:120px':'left:28px')+';z-index:999;background:rgba(79,145,255,.15);border:1px solid #4f91ff;color:#4f91ff;padding:.4rem 1rem;border-radius:8px;font-size:.82rem;font-weight:700;cursor:pointer';
+    b.onmouseover=function(){this.style.background='rgba(79,145,255,.35)'};
+    b.onmouseout=function(){this.style.background='rgba(79,145,255,.15)'};
+    document.body.appendChild(b);return b;
   }
-  var btnP = document.createElement('button');
-  btnP.textContent = '← Anterior'; btnP.style.cssText = btnStyle(false);
-  btnP.onmouseover = function(){this.style.background='rgba(79,145,255,.35)'};
-  btnP.onmouseout  = function(){this.style.background='rgba(79,145,255,.15)'};
-  document.body.appendChild(btnP);
-
-  var btnN = document.createElement('button');
-  btnN.textContent = 'Próximo →'; btnN.style.cssText = btnStyle(true);
-  btnN.onmouseover = function(){this.style.background='rgba(79,145,255,.35)'};
-  btnN.onmouseout  = function(){this.style.background='rgba(79,145,255,.15)'};
-  document.body.appendChild(btnN);
-
+  var bP=mkBtn('← Anterior',false),bN=mkBtn('Próximo →',true);
   function go(n){
-    var prev = cur;
-    cur = Math.max(0, Math.min(total-1, n));
-    if(cur === prev) return;
-    slides[prev].style.opacity = '0';
-    slides[prev].style.transform = cur>prev?'translateY(-40px)':'translateY(40px)';
-    slides[prev].style.pointerEvents = 'none';
-    slides[prev].style.zIndex = '1';
-    setTimeout(function(){
-      slides[cur].style.opacity = '1';
-      slides[cur].style.transform = 'translateY(0)';
-      slides[cur].style.pointerEvents = 'all';
-      slides[cur].style.zIndex = '10';
-    }, 80);
-    counter.textContent = (cur+1) + ' / ' + total;
-    btnP.style.opacity = cur===0?'0.3':'1';
-    btnN.style.opacity = cur===total-1?'0.3':'1';
+    var p=cur;cur=Math.max(0,Math.min(total-1,n));
+    if(cur===p)return;
+    slides[p].style.opacity='0';slides[p].style.transform=cur>p?'translateY(-40px)':'translateY(40px)';slides[p].style.pointerEvents='none';slides[p].style.zIndex='1';
+    setTimeout(function(){slides[cur].style.opacity='1';slides[cur].style.transform='translateY(0)';slides[cur].style.pointerEvents='all';slides[cur].style.zIndex='10';},80);
+    ctr.textContent=(cur+1)+' / '+total;
+    bP.style.opacity=cur===0?'0.3':'1';bN.style.opacity=cur===total-1?'0.3':'1';
   }
-
-  btnP.onclick = function(){ go(cur-1); };
-  btnN.onclick = function(){ go(cur+1); };
-
-  document.addEventListener('keydown', function(e){
-    if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key===' ') go(cur+1);
-    if(e.key==='ArrowLeft'||e.key==='ArrowUp') go(cur-1);
-    if(e.key==='Home') go(0);
-    if(e.key==='End') go(total-1);
+  bP.onclick=function(){go(cur-1)};bN.onclick=function(){go(cur+1)};
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key===' ')go(cur+1);
+    if(e.key==='ArrowLeft'||e.key==='ArrowUp')go(cur-1);
+    if(e.key==='Home')go(0);if(e.key==='End')go(total-1);
   });
-
-  // Touch swipe
   var tx=0;
-  document.addEventListener('touchstart',function(e){tx=e.touches[0].clientX;});
-  document.addEventListener('touchend',function(e){
-    var dx=tx-e.changedTouches[0].clientX;
-    if(Math.abs(dx)>50){dx>0?go(cur+1):go(cur-1);}
-  });
-
+  document.addEventListener('touchstart',function(e){tx=e.touches[0].clientX});
+  document.addEventListener('touchend',function(e){var dx=tx-e.changedTouches[0].clientX;if(Math.abs(dx)>50){dx>0?go(cur+1):go(cur-1);}});
   go(0);
 })();
 </script>
-</body></html>
+</body>
+</html>
