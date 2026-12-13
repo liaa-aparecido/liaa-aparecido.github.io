@@ -142,11 +142,8 @@ footer a{color:var(--azul);text-decoration:none}
 .fade-in{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
 .fade-in.visible{opacity:1;transform:none}
 
-/* ── MAPA SIMPLES (SVG cartograma) ── */
-.mapa-wrap{margin-top:1.5rem;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.5rem;overflow-x:auto}
-.mapa-lista{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1rem}
-.mapa-item{display:flex;align-items:center;gap:.5rem;font-size:.86rem}
-.mapa-circulo{border-radius:50%;flex-shrink:0;opacity:.85}
+/* ── MAPA D3 ── */
+#map-container canvas{display:block}
 
 @media(max-width:680px){
   .hip{grid-template-columns:44px 1fr;grid-template-rows:auto auto}
@@ -526,33 +523,38 @@ footer a{color:var(--azul);text-decoration:none}
 
   <!-- Mapa de ataques -->
   <h3 style="color:var(--branco);font-size:1.1rem;margin:2.5rem 0 .5rem">De onde vêm os ataques</h3>
-  <p style="font-size:.88rem;margin-bottom:1rem">6.725 IPs externos únicos em 48.915 alertas — distribuídos por mais de 40 países.</p>
-  <div class="mapa-wrap">
-    <svg viewBox="0 0 600 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:600px;display:block;margin:0 auto">
-      <!-- França -->
-      <circle cx="240" cy="80" r="38" fill="#4f91ff" opacity=".7"/>
-      <text x="240" y="76" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">🇫🇷 França</text>
-      <text x="240" y="90" text-anchor="middle" fill="#fff" font-size="10">10.271 alertas</text>
-      <!-- EUA -->
-      <circle cx="100" cy="90" r="30" fill="#22d67a" opacity=".7"/>
-      <text x="100" y="86" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">🇺🇸 EUA</text>
-      <text x="100" y="99" text-anchor="middle" fill="#fff" font-size="10">6.380</text>
-      <!-- Suíça+Holanda+Bulgária -->
-      <circle cx="340" cy="90" r="25" fill="#f5c518" opacity=".7"/>
-      <text x="340" y="86" text-anchor="middle" fill="#111" font-size="9" font-weight="bold">CH·NL·BG</text>
-      <text x="340" y="98" text-anchor="middle" fill="#111" font-size="9">4.696</text>
-      <!-- China -->
-      <circle cx="470" cy="85" r="20" fill="#e879f9" opacity=".65"/>
-      <text x="470" y="81" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">🇨🇳 China</text>
-      <text x="470" y="92" text-anchor="middle" fill="#fff" font-size="9">3.200+</text>
-      <!-- Outros -->
-      <circle cx="560" cy="100" r="14" fill="#8ba3c0" opacity=".5"/>
-      <text x="560" y="104" text-anchor="middle" fill="#fff" font-size="8">+36 países</text>
-      <!-- Brasil (alvo) -->
-      <rect x="140" y="150" width="10" height="10" rx="2" fill="#f04d4d"/>
-      <text x="156" y="159" fill="#f04d4d" font-size="10" font-weight="bold">Brasil (alvo)</text>
-      <text x="300" y="185" text-anchor="middle" fill="#8ba3c0" font-size="9">Tamanho proporcional ao número de alertas</text>
-    </svg>
+  <p style="font-size:.88rem;margin-bottom:.8rem">6.725 IPs externos únicos em 48.915 alertas — distribuídos por mais de 40 países. Passe o mouse sobre um ponto para ver o volume.</p>
+  <div style="display:flex;gap:1.2rem;flex-wrap:wrap;margin-bottom:.8rem;align-items:center;font-size:.82rem">
+    <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#f04d4d;margin-right:5px;vertical-align:middle"></span>Alta &gt;1.000</span>
+    <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#f5c518;margin-right:5px;vertical-align:middle"></span>Média 100–1.000</span>
+    <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#4f91ff;margin-right:5px;vertical-align:middle"></span>Baixa &lt;100</span>
+    <span style="margin-left:auto"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#22d67a;margin-right:5px;vertical-align:middle"></span>Brasil (alvo)</span>
+  </div>
+  <div id="map-wrap" style="position:relative;border-radius:16px;overflow:hidden;background:#030b17;border:1px solid #1e3050">
+    <svg id="map-svg" style="display:block;width:100%;position:absolute;top:0;left:0"></svg>
+    <canvas id="map-canvas" style="display:block;width:100%;position:relative;z-index:2"></canvas>
+    <div id="map-tip" style="position:absolute;display:none;pointer-events:none;background:rgba(3,11,23,.96);border:1px solid #4f91ff;border-radius:8px;padding:.5rem .9rem;font-size:.82rem;color:#e8f0fe;white-space:nowrap;z-index:10"></div>
+    <div style="position:absolute;bottom:10px;right:12px;background:rgba(3,11,23,.85);border:1px solid #1e3050;border-radius:8px;padding:.4rem .8rem;font-size:.76rem;pointer-events:none;z-index:5">
+      <span style="color:#8ba3c0">IPs únicos: </span><span style="color:#4f91ff;font-weight:800">6.725</span>
+      &nbsp;<span style="color:#8ba3c0">Países: </span><span style="color:#22d67a;font-weight:800">40+</span>
+    </div>
+  </div>
+  <div class="grid-3" style="margin-top:1.5rem">
+    <div class="card">
+      <div class="card-accent" style="background:linear-gradient(90deg,#f04d4d,#7f1d1d)"></div>
+      <h3 style="font-size:.95rem">🇫🇷 França / Europa Ocidental</h3>
+      <p><strong style="color:#f04d4d">10.271 alertas</strong> — maior fonte<br>Blocos 85.217.140.x · ET CINS</p>
+    </div>
+    <div class="card">
+      <div class="card-accent" style="background:linear-gradient(90deg,#f04d4d,#7f1d1d)"></div>
+      <h3 style="font-size:.95rem">🇺🇸 Estados Unidos</h3>
+      <p><strong style="color:#f04d4d">6.380 alertas</strong> — AWS e DCs<br>SSH, RDP, MySQL scan</p>
+    </div>
+    <div class="card">
+      <div class="card-accent" style="background:linear-gradient(90deg,#f5c518,#92400e)"></div>
+      <h3 style="font-size:.95rem">Suíça · Holanda · Bulgária</h3>
+      <p><strong style="color:#f5c518">4.696 alertas</strong> — VPNs e proxies</p>
+    </div>
   </div>
 </section>
 
@@ -743,6 +745,231 @@ footer a{color:var(--azul);text-decoration:none}
     entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target);}});
   },{threshold:.08});
   document.querySelectorAll('.fade-in').forEach(el=>obs.observe(el));
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script>
+/* ══ MAPA — D3 Natural Earth + Canvas animado ══ */
+(function() {
+  var wrap   = document.getElementById('map-wrap');
+  var svgEl  = document.getElementById('map-svg');
+  var canvas = document.getElementById('map-canvas');
+  var tip    = document.getElementById('map-tip');
+  if (!wrap || !svgEl || !canvas) return;
+  var ctx = canvas.getContext('2d');
+
+  var PAISES = [
+    { n:'França',        la:46.2,  lo:2.2,   c:10271, lv:'high'   },
+    { n:'EUA',           la:37.1,  lo:-95.7, c:6380,  lv:'high'   },
+    { n:'Suíça',         la:46.8,  lo:8.2,   c:2289,  lv:'high'   },
+    { n:'Holanda',       la:52.1,  lo:5.3,   c:1338,  lv:'high'   },
+    { n:'Bulgária',      la:42.7,  lo:25.5,  c:1069,  lv:'high'   },
+    { n:'Alemanha',      la:51.2,  lo:10.5,  c:1270,  lv:'high'   },
+    { n:'China',         la:35.9,  lo:104.2, c:1282,  lv:'high'   },
+    { n:'Rússia',        la:61.5,  lo:90.0,  c:818,   lv:'medium' },
+    { n:'Reino Unido',   la:55.4,  lo:-3.4,  c:1115,  lv:'high'   },
+    { n:'Singapura',     la:1.3,   lo:103.8, c:831,   lv:'medium' },
+    { n:'Índia',         la:20.6,  lo:78.9,  c:380,   lv:'medium' },
+    { n:'Japão',         la:36.2,  lo:138.3, c:290,   lv:'medium' },
+    { n:'Coreia do Sul', la:35.9,  lo:127.8, c:185,   lv:'low'    },
+    { n:'Hong Kong',     la:22.3,  lo:114.2, c:452,   lv:'medium' },
+    { n:'Turquia',       la:38.9,  lo:35.2,  c:265,   lv:'low'    },
+    { n:'Ucrânia',       la:48.4,  lo:31.2,  c:198,   lv:'low'    },
+    { n:'Irã',           la:32.4,  lo:53.7,  c:162,   lv:'low'    },
+    { n:'Itália',        la:41.9,  lo:12.6,  c:320,   lv:'medium' },
+    { n:'Espanha',       la:40.5,  lo:-3.7,  c:280,   lv:'medium' },
+    { n:'Romênia',       la:45.9,  lo:24.9,  c:240,   lv:'low'    },
+  ];
+  var BRA_LAT = -14.2, BRA_LON = -51.9;
+
+  function lc(lv) {
+    if (lv==='high')   return {r:240,g:77, b:77 };
+    if (lv==='medium') return {r:245,g:197,b:24 };
+    return                    {r:79, g:145,b:255};
+  }
+  function rgba(c,a) { return 'rgba('+c.r+','+c.g+','+c.b+','+a+')'; }
+
+  var W, H, proj, nodes, brasilPt, pktList = [], phases = {};
+  var svgSel = d3.select('#map-svg');
+  var mapReady = false;
+
+  function setSize() {
+    W = wrap.clientWidth || 900;
+    H = Math.round(W * 0.5);
+    canvas.width  = W; canvas.height = H;
+    canvas.style.height = H + 'px';
+    svgEl.setAttribute('width', W); svgEl.setAttribute('height', H);
+    svgEl.style.height = H + 'px';
+    wrap.style.height = H + 'px';
+    proj = d3.geoNaturalEarth1().scale(W / 6.4).translate([W / 2, H / 2]);
+  }
+
+  function screenPt(lat, lon) { var p = proj([lon, lat]); return { x: p[0], y: p[1] }; }
+
+  function rebuildNodes() {
+    nodes = PAISES.map(function(p) {
+      var pt = screenPt(p.la, p.lo);
+      if (!phases[p.n]) phases[p.n] = Math.random() * Math.PI * 2;
+      return { n:p.n, c:p.c, lv:p.lv, x:pt.x, y:pt.y, col:lc(p.lv) };
+    });
+    brasilPt = screenPt(BRA_LAT, BRA_LON);
+  }
+
+  function drawSVGMap(world) {
+    var countries = topojson.feature(world, world.objects.countries);
+    var borders   = topojson.mesh(world, world.objects.countries, function(a,b){ return a!==b; });
+    var pathGen   = d3.geoPath().projection(proj);
+    svgSel.selectAll('*').remove();
+    svgSel.append('rect').attr('width', W).attr('height', H).attr('fill', '#030b17');
+    var graticule = d3.geoGraticule()();
+    svgSel.append('path').datum(graticule).attr('d', pathGen)
+      .attr('fill','none').attr('stroke','rgba(79,145,255,0.05)').attr('stroke-width', 0.4);
+    svgSel.append('g').selectAll('path').data(countries.features).enter().append('path')
+      .attr('d', pathGen).attr('fill', '#132240').attr('stroke', '#243d5c').attr('stroke-width', 0.5);
+    svgSel.append('path').datum(borders).attr('d', pathGen)
+      .attr('fill','none').attr('stroke','#1e3a5a').attr('stroke-width', 0.4);
+    svgSel.append('path')
+      .datum({type:'LineString',coordinates:[[-180,0],[180,0]]})
+      .attr('d', pathGen).attr('fill','none')
+      .attr('stroke','rgba(79,145,255,0.18)').attr('stroke-width', 0.8).attr('stroke-dasharray','6,8');
+    mapReady = true;
+  }
+
+  function easeIO(t) { return t<0.5?2*t*t:-1+(4-2*t)*t; }
+  function bez(t,p0,p1,p2){ return (1-t)*(1-t)*p0+2*(1-t)*t*p1+t*t*p2; }
+
+  function launch(n) {
+    var cx=(n.x+brasilPt.x)/2+(Math.random()-0.5)*40;
+    var cy=Math.min(n.y,brasilPt.y)-Math.abs(n.x-brasilPt.x)*0.15-10+(Math.random()-0.5)*20;
+    pktList.push({sx:n.x,sy:n.y,dx:brasilPt.x,dy:brasilPt.y,cx:cx,cy:cy,
+                  col:n.col,start:performance.now(),dur:1400+Math.random()*900,trail:[]});
+  }
+
+  function sched(n) {
+    function fire() {
+      launch(n);
+      var d = n.lv==='high'?220+Math.random()*220:n.lv==='medium'?440+Math.random()*280:680+Math.random()*400;
+      setTimeout(fire, d);
+    }
+    setTimeout(fire, Math.random()*1400);
+  }
+
+  function drawArcs() {
+    nodes.forEach(function(n) {
+      var cx=(n.x+brasilPt.x)/2;
+      var cy=Math.min(n.y,brasilPt.y)-Math.abs(n.x-brasilPt.x)*0.14-12;
+      var a=n.lv==='high'?0.08:n.lv==='medium'?0.05:0.03;
+      ctx.beginPath(); ctx.moveTo(n.x,n.y);
+      ctx.quadraticCurveTo(cx,cy,brasilPt.x,brasilPt.y);
+      ctx.strokeStyle=rgba(n.col,a);
+      ctx.lineWidth=n.lv==='high'?0.9:0.55; ctx.stroke();
+    });
+  }
+
+  function drawPkts(now) {
+    for (var i=pktList.length-1;i>=0;i--) {
+      var p=pktList[i];
+      var t=Math.min((now-p.start)/p.dur,1);
+      if (t>=1){pktList.splice(i,1);continue;}
+      var et=easeIO(t);
+      var px=bez(et,p.sx,p.cx,p.dx);
+      var py=bez(et,p.sy,p.cy,p.dy);
+      p.trail.push({x:px,y:py});
+      if(p.trail.length>14)p.trail.shift();
+      for(var j=1;j<p.trail.length;j++){
+        var a=(j/p.trail.length)*(1-t)*0.5;
+        ctx.beginPath(); ctx.moveTo(p.trail[j-1].x,p.trail[j-1].y);
+        ctx.lineTo(p.trail[j].x,p.trail[j].y);
+        ctx.strokeStyle=rgba(p.col,a); ctx.lineWidth=1.5; ctx.stroke();
+      }
+      var fa=t<0.88?1:1-(t-0.88)/0.12;
+      ctx.globalAlpha=fa;
+      ctx.shadowColor=rgba(p.col,1); ctx.shadowBlur=8;
+      ctx.beginPath(); ctx.arc(px,py,2.4,0,Math.PI*2);
+      ctx.fillStyle=rgba(p.col,1); ctx.fill();
+      ctx.shadowBlur=0; ctx.globalAlpha=1;
+    }
+  }
+
+  function drawNodes(now) {
+    var fs=Math.max(9,W*0.011);
+    nodes.forEach(function(n){
+      var ph=phases[n.n]||0;
+      var p=(Math.sin(now/850+ph)*0.5+0.5);
+      var br=n.lv==='high'?5.5:n.lv==='medium'?4:3;
+      ctx.beginPath(); ctx.arc(n.x,n.y,br+4+p*8,0,Math.PI*2);
+      ctx.fillStyle=rgba(n.col,0.04+p*0.08); ctx.fill();
+      ctx.beginPath(); ctx.arc(n.x,n.y,br+2,0,Math.PI*2);
+      ctx.fillStyle=rgba(n.col,0.15); ctx.fill();
+      ctx.shadowColor=rgba(n.col,0.9); ctx.shadowBlur=12;
+      ctx.beginPath(); ctx.arc(n.x,n.y,br,0,Math.PI*2);
+      ctx.fillStyle=rgba(n.col,1); ctx.fill();
+      ctx.shadowBlur=0;
+      if(n.lv==='high'&&W>520){
+        ctx.fillStyle=rgba(n.col,0.9);
+        ctx.font='bold '+fs+'px sans-serif';
+        ctx.textAlign='center';
+        ctx.fillText(n.n,n.x,n.y-br-5);
+      }
+    });
+    var gb={r:34,g:214,b:122};
+    var pb=(Math.sin(now/600)*0.5+0.5);
+    ctx.beginPath(); ctx.arc(brasilPt.x,brasilPt.y,15+pb*12,0,Math.PI*2);
+    ctx.fillStyle=rgba(gb,0.05+pb*0.07); ctx.fill();
+    ctx.beginPath(); ctx.arc(brasilPt.x,brasilPt.y,9,0,Math.PI*2);
+    ctx.fillStyle=rgba(gb,0.22); ctx.fill();
+    ctx.shadowColor='rgba(34,214,122,0.9)'; ctx.shadowBlur=16;
+    ctx.beginPath(); ctx.arc(brasilPt.x,brasilPt.y,6,0,Math.PI*2);
+    ctx.fillStyle='#22d67a'; ctx.fill();
+    ctx.shadowBlur=0;
+    ctx.fillStyle='#22d67a';
+    ctx.font='bold '+Math.max(11,W*0.013)+'px sans-serif';
+    ctx.textAlign='center';
+    ctx.fillText('BRASIL',brasilPt.x,brasilPt.y-18);
+  }
+
+  function loop(now) {
+    ctx.clearRect(0,0,W,H);
+    if(mapReady){drawArcs();drawPkts(now);drawNodes(now);}
+    requestAnimationFrame(loop);
+  }
+
+  canvas.addEventListener('mousemove',function(e){
+    var rect=canvas.getBoundingClientRect();
+    var mx=(e.clientX-rect.left)*(W/rect.width);
+    var my=(e.clientY-rect.top)*(H/rect.height);
+    var found=null;
+    for(var i=0;i<nodes.length;i++){
+      if(Math.sqrt(Math.pow(mx-nodes[i].x,2)+Math.pow(my-nodes[i].y,2))<18){found=nodes[i];break;}
+    }
+    if(found){
+      tip.textContent=found.n+' \u2014 '+found.c.toLocaleString('pt-BR')+' alertas';
+      tip.style.display='block';
+      var cr=wrap.getBoundingClientRect();
+      tip.style.left=(e.clientX-cr.left+14)+'px';
+      tip.style.top=(e.clientY-cr.top-10)+'px';
+    }else{tip.style.display='none';}
+  });
+  canvas.addEventListener('mouseleave',function(){tip.style.display='none';});
+
+  setSize();
+  d3.json('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json').then(function(world) {
+    drawSVGMap(world); rebuildNodes(); nodes.forEach(sched); requestAnimationFrame(loop);
+  }).catch(function(err){ console.error('Mapa não carregou:', err); });
+
+  var rt;
+  window.addEventListener('resize',function(){
+    clearTimeout(rt);
+    rt=setTimeout(function(){
+      setSize();
+      if(mapReady){
+        d3.json('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json').then(function(world){
+          drawSVGMap(world); rebuildNodes(); pktList.length=0; nodes.forEach(sched);
+        });
+      }
+    },300);
+  });
 })();
 </script>
 </body>
