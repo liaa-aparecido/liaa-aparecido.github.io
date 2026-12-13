@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atividade 7 — Faro · LIAA 2026/2</title><style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#07101c;--card:#111f33;--line:#1e3050;--azul:#4f91ff;--verde:#22d67a;--amar:#f5c518;--verm:#f04d4d;--cz:#8ba3c0;--bran:#e8f0fe}
+body{background:var(--bg);color:var(--cz);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.6}
+/* Slides */
+.slide{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:4rem 3rem;position:relative;border-bottom:2px solid var(--line);text-align:center}
+.slide:nth-child(odd){background:var(--bg)}
+.slide:nth-child(even){background:#0a1624}
+/* Capa */
+.capa{background:linear-gradient(135deg,#07101c,#0d1f38)!important}
+.capa-num{font-size:.85rem;letter-spacing:.2em;color:var(--azul);text-transform:uppercase;margin-bottom:1rem}
+.capa h1{font-size:clamp(2rem,5vw,3.5rem);font-weight:900;color:var(--bran);margin-bottom:.8rem;line-height:1.1}
+.capa h1 span{background:linear-gradient(135deg,var(--azul),#e879f9);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.capa .sub{font-size:1.1rem;color:var(--cz);max-width:600px;margin:.5rem auto 2rem}
+.meta{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center}
+.meta-tag{background:rgba(79,145,255,.12);border:1px solid rgba(79,145,255,.3);color:var(--azul);padding:.35rem 1rem;border-radius:20px;font-size:.82rem;font-weight:600}
+/* Seção */
+.sec-label{font-size:.75rem;letter-spacing:.15em;color:var(--azul);text-transform:uppercase;margin-bottom:.8rem;font-weight:700}
+h2{font-size:clamp(1.6rem,4vw,2.6rem);font-weight:800;color:var(--bran);margin-bottom:.6rem}
+.desc{font-size:1rem;max-width:700px;color:var(--cz);margin-bottom:2rem}
+/* Cards grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.2rem;width:100%;max-width:1100px;margin-top:1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.5rem;text-align:left;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px}
+.card.azul::before{background:linear-gradient(90deg,var(--azul),#2563eb)}
+.card.verde::before{background:linear-gradient(90deg,var(--verde),#16a34a)}
+.card.amar::before{background:linear-gradient(90deg,var(--amar),#d97706)}
+.card.verm::before{background:linear-gradient(90deg,var(--verm),#991b1b)}
+.card-icon{font-size:2rem;margin-bottom:.8rem}
+.card h3{color:var(--bran);font-size:1.05rem;font-weight:700;margin-bottom:.5rem}
+.card p,.card li{font-size:.92rem;line-height:1.75}
+.card ul{padding-left:1.1rem}
+/* Número grande */
+.bignum{font-size:clamp(4rem,10vw,8rem);font-weight:900;line-height:1;margin-bottom:.3rem}
+.bignum.azul{color:var(--azul)}
+.bignum.verde{color:var(--verde)}
+.bignum.amar{color:var(--amar)}
+/* Timeline */
+.tl{display:flex;flex-direction:column;gap:0;max-width:800px;width:100%;margin-top:1rem}
+.tl-item{display:flex;gap:1.5rem;align-items:flex-start;padding:1.2rem 0;border-bottom:1px solid var(--line)}
+.tl-item:last-child{border:none}
+.tl-dot{width:14px;height:14px;border-radius:50%;flex-shrink:0;margin-top:.35rem}
+.tl-info{flex:1;text-align:left}
+.tl-data{font-size:.75rem;font-weight:700;color:var(--azul);letter-spacing:.08em;text-transform:uppercase}
+.tl-info h4{color:var(--bran);font-weight:700;margin:.2rem 0 .2rem}
+.tl-info p{font-size:.88rem}
+/* Status pill */
+.pill{display:inline-flex;align-items:center;gap:.35rem;padding:.3rem .9rem;border-radius:20px;font-size:.78rem;font-weight:700;margin-top:.4rem}
+.pill.ok{background:rgba(34,214,122,.15);color:var(--verde)}
+.pill.pend{background:rgba(245,197,24,.12);color:var(--amar)}
+.pill.fut{background:rgba(79,145,255,.12);color:var(--azul)}
+/* Código */
+.code-block{background:#050e1a;border:1px solid var(--line);border-radius:10px;padding:1.2rem 1.5rem;font-family:monospace;font-size:.9rem;text-align:left;max-width:860px;width:100%;color:var(--cz);line-height:1.8}
+.code-block .kw{color:var(--azul)} .code-block .str{color:var(--verde)} .code-block .cm{color:#4a5a6e}
+/* Footer slide */
+.footer-slide{position:absolute;bottom:1.5rem;left:0;right:0;text-align:center;font-size:.75rem;color:var(--line)}
+</style></head><body>
+<div class="slide capa">
+  <div class="capa-num">Atividade 7 · Terceira Entrega · LIAA 2026/2</div>
+  <h1>Nasce o <span>Faro</span></h1>
+  <p class="sub">Do honeypot com 1,3 milhão de registros ao pipeline que gera regras para o OPNsense.</p>
+  <div class="meta">
+    <span class="meta-tag">📅 06 out 2026</span>
+    <span class="meta-tag">👤 Aparecido de Souza Vieira Junior</span>
+    <span class="meta-tag">🏫 PPGES · Unipampa</span>
+  </div>
+  <div class="footer-slide">Faro: Regras de Firewall com IA · liaa-aparecido.github.io</div>
+</div>
+
+<div class="slide">
+  <div class="sec-label">O que mudou</div>
+  <h2>Honeypot Windows em DMZ</h2>
+  <p class="desc">Em 29/09, um host Windows foi exposto na DMZ. Em apenas 20 horas o Suricata registrou 1,3 milhão de entradas no eve.json.</p>
+  <div class="grid">
+    <div class="card verm">
+      <div class="card-icon">⚡</div>
+      <h3>1,3M registros em 20h</h3>
+      <p>Volume impossível de analisar manualmente. Confirmou a necessidade de automação com filtragem em camadas antes da IA.</p>
+    </div>
+    <div class="card azul">
+      <div class="card-icon">💡</div>
+      <h3>Descoberta central</h3>
+      <p>Após filtrar por feeds de reputação (AbuseIPDB, CrowdSec), o volume caiu drasticamente. A maior parte já estava bloqueada.</p>
+    </div>
+    <div class="card verde">
+      <div class="card-icon">🐕</div>
+      <h3>Nasce o Faro</h3>
+      <p>Pivô 2 na aula de 07/10: projeto consolidado em geração automática de regras para o OPNsense. Nome: <strong>Faro</strong>.</p>
+    </div>
+  </div>
+</div>
+
+<div class="slide">
+  <div class="sec-label">O pipeline</div>
+  <h2>Arquitetura das 3 trilhas</h2>
+  <div style="background:#050e1a;border:1px solid var(--line);border-radius:10px;padding:1.5rem 2rem;font-family:monospace;font-size:.95rem;text-align:left;max-width:860px;width:100%;color:var(--cz);line-height:2">
+    <span style="color:var(--azul)">eve.json</span> (Suricata) + <span style="color:var(--verde)">filterlog</span> (OPNsense PF)<br>
+    &nbsp;&nbsp;↓ <span style="color:var(--azul)">Community ID</span> — correlação exata<br>
+    &nbsp;&nbsp;↓ Trilha 1: <span style="color:var(--cz)">host interno</span> → suppress no Suricata<br>
+    &nbsp;&nbsp;↓ Trilha 2: <span style="color:var(--amar)">reputação</span> → comparar feeds, latência<br>
+    &nbsp;&nbsp;↓ Trilha 3: <span style="color:var(--verm)">comportamento</span> → IA → regra proposta<br>
+    &nbsp;&nbsp;&nbsp;&nbsp;↓ <span style="color:var(--verde)">propor_regra.py</span> → API REST OPNsense
+  </div>
+</div>
+
+<div class="slide">
+  <div class="sec-label">Resultados desta entrega</div>
+  <h2>Números do período</h2>
+  <div class="grid">
+    <div class="card azul"><div class="card-icon">📊</div><h3>48.915</h3><p>alertas Suricata no período de estudo (7 dias)</p></div>
+    <div class="card verde"><div class="card-icon">✅</div><h3>87,3%</h3><p>já tratados pelo PF — 42.804 fluxos em default deny ou bloqueio explícito</p></div>
+    <div class="card amar"><div class="card-icon">🔍</div><h3>20</h3><p>alertas de comportamento real após filtrar host interno e reputação</p></div>
+    <div class="card verm"><div class="card-icon">🚨</div><h3>8</h3><p>alertas de exploit real: CVE-2021-35394 Realtek SDK via UDP 9034</p></div>
+  </div>
+  <div class="footer-slide">Atividade 7 · Faro: Regras de Firewall com IA</div>
+</div>
+
+<div class="slide">
+  <div class="sec-label">Combinado com o professor</div>
+  <h2>Próximos passos (aula 07/10)</h2>
+  <div class="tl">
+    <div class="tl-item"><div class="tl-dot" style="background:var(--amar)"></div><div class="tl-info"><div class="tl-data">Combinado</div><h4>Validar com tráfego benigno</h4><p>Antes de afirmar 0% de falso positivo, testar com fluxos rotulados como benignos.</p><span class="pill pend">⏳ Em andamento</span></div></div>
+    <div class="tl-item"><div class="tl-dot" style="background:var(--amar)"></div><div class="tl-info"><div class="tl-data">Combinado</div><h4>Desenho arquitetural C4</h4><p>Nível 1 (contexto) e Nível 2 (contêineres) mostrando a posição da IA no sistema.</p><span class="pill pend">⏳ Em andamento</span></div></div>
+    <div class="tl-item"><div class="tl-dot" style="background:var(--amar)"></div><div class="tl-info"><div class="tl-data">Combinado</div><h4>Especificação das regras da IA</h4><p>Quais critérios, qual modelo, qual prompt, qual schema JSON de saída.</p><span class="pill pend">⏳ Em andamento</span></div></div>
+  </div>
+  <div class="footer-slide">Atividade 7 · Faro: Regras de Firewall com IA · liaa-aparecido.github.io</div>
+</div>
+
+<script>
+(function(){
+  var slides = Array.from(document.querySelectorAll('.slide'));
+  var cur = 0;
+  var total = slides.length;
+
+  // Modo apresentação: um slide por vez
+  document.body.style.overflow = 'hidden';
+  slides.forEach(function(s,i){
+    s.style.position = 'fixed';
+    s.style.top = '0'; s.style.left = '0';
+    s.style.width = '100vw'; s.style.height = '100vh';
+    s.style.minHeight = '100vh';
+    s.style.overflow = 'auto';
+    s.style.transition = 'opacity .4s, transform .4s';
+    s.style.opacity = i===0?'1':'0';
+    s.style.transform = i===0?'translateY(0)':'translateY(60px)';
+    s.style.pointerEvents = i===0?'all':'none';
+    s.style.zIndex = i===0?'10':'1';
+    s.style.borderBottom = 'none';
+  });
+
+  // Contador
+  var counter = document.createElement('div');
+  counter.id = 'slide-counter';
+  counter.style.cssText = 'position:fixed;bottom:20px;right:28px;z-index:999;'
+    +'font-size:.82rem;font-weight:700;color:#4f91ff;letter-spacing:.08em;'
+    +'background:rgba(7,16,28,.85);padding:.35rem .9rem;border-radius:20px;'
+    +'border:1px solid #1e3050;pointer-events:none';
+  counter.textContent = '1 / ' + total;
+  document.body.appendChild(counter);
+
+  // Botões prev/next
+  function btnStyle(right){
+    return 'position:fixed;bottom:20px;'+(right?'right:110px':'left:28px')
+      +';z-index:999;background:rgba(79,145,255,.15);border:1px solid #4f91ff;'
+      +'color:#4f91ff;padding:.4rem 1rem;border-radius:8px;font-size:.82rem;'
+      +'font-weight:700;cursor:pointer;transition:background .2s';
+  }
+  var btnP = document.createElement('button');
+  btnP.textContent = '← Anterior'; btnP.style.cssText = btnStyle(false);
+  btnP.onmouseover = function(){this.style.background='rgba(79,145,255,.35)'};
+  btnP.onmouseout  = function(){this.style.background='rgba(79,145,255,.15)'};
+  document.body.appendChild(btnP);
+
+  var btnN = document.createElement('button');
+  btnN.textContent = 'Próximo →'; btnN.style.cssText = btnStyle(true);
+  btnN.onmouseover = function(){this.style.background='rgba(79,145,255,.35)'};
+  btnN.onmouseout  = function(){this.style.background='rgba(79,145,255,.15)'};
+  document.body.appendChild(btnN);
+
+  function go(n){
+    var prev = cur;
+    cur = Math.max(0, Math.min(total-1, n));
+    if(cur === prev) return;
+    slides[prev].style.opacity = '0';
+    slides[prev].style.transform = cur>prev?'translateY(-40px)':'translateY(40px)';
+    slides[prev].style.pointerEvents = 'none';
+    slides[prev].style.zIndex = '1';
+    setTimeout(function(){
+      slides[cur].style.opacity = '1';
+      slides[cur].style.transform = 'translateY(0)';
+      slides[cur].style.pointerEvents = 'all';
+      slides[cur].style.zIndex = '10';
+    }, 80);
+    counter.textContent = (cur+1) + ' / ' + total;
+    btnP.style.opacity = cur===0?'0.3':'1';
+    btnN.style.opacity = cur===total-1?'0.3':'1';
+  }
+
+  btnP.onclick = function(){ go(cur-1); };
+  btnN.onclick = function(){ go(cur+1); };
+
+  document.addEventListener('keydown', function(e){
+    if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key===' ') go(cur+1);
+    if(e.key==='ArrowLeft'||e.key==='ArrowUp') go(cur-1);
+    if(e.key==='Home') go(0);
+    if(e.key==='End') go(total-1);
+  });
+
+  // Touch swipe
+  var tx=0;
+  document.addEventListener('touchstart',function(e){tx=e.touches[0].clientX;});
+  document.addEventListener('touchend',function(e){
+    var dx=tx-e.changedTouches[0].clientX;
+    if(Math.abs(dx)>50){dx>0?go(cur+1):go(cur-1);}
+  });
+
+  go(0);
+})();
+</script>
+</body></html>
