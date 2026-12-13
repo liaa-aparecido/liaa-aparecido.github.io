@@ -5,323 +5,161 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Faro · Regras de Firewall com IA · LIAA 2026</title>
 <style>
-/* ══════════════════════════════════════════════
-   RESET & VARIÁVEIS
-══════════════════════════════════════════════ */
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
-  --bg:#07101c;
-  --bg2:#0d1b2a;
-  --card:#111f33;
-  --card2:#162640;
-  --line:#1e3050;
-  --azul:#4f91ff;
-  --azul2:#2563eb;
-  --verde:#22d67a;
-  --amar:#f5c518;
-  --verm:#f04d4d;
-  --rosa:#e879f9;
-  --cz:#8ba3c0;
-  --ciano:#00d4ff;
-  --branco:#e8f0fe;
+  --bg:#07101c;--bg2:#0d1b2a;--card:#111f33;--card2:#162640;
+  --line:#1e3050;--azul:#4f91ff;--azul2:#2563eb;--verde:#22d67a;
+  --amar:#f5c518;--verm:#f04d4d;--rosa:#e879f9;--cz:#8ba3c0;
+  --ciano:#00d4ff;--branco:#e8f0fe;
 }
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--cz);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.65;overflow-x:hidden}
-
-/* ══════════════════════════════════════════════
-   FUNDO ANIMADO
-══════════════════════════════════════════════ */
 #particles{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 .p{position:absolute;border-radius:50%;animation:float linear infinite;opacity:.18}
 @keyframes float{0%{transform:translateY(110vh) scale(0)}100%{transform:translateY(-10vh) scale(1)}}
-
-/* ══════════════════════════════════════════════
-   NAV
-══════════════════════════════════════════════ */
-nav{
-  position:fixed;top:0;inset-x:0;z-index:200;
-  display:flex;align-items:center;justify-content:space-between;
-  padding:.6rem 1.5rem;
-  background:rgba(7,16,28,.88);backdrop-filter:blur(14px);
-  border-bottom:1px solid var(--line);
-}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+nav{position:fixed;top:0;inset-x:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:.6rem 1.5rem;background:rgba(7,16,28,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .nav-brand{font-weight:800;font-size:1rem;color:var(--azul);letter-spacing:.02em;white-space:nowrap}
 .nav-brand span{color:var(--branco)}
 nav ul{list-style:none;display:flex;gap:1rem;flex-wrap:wrap}
 nav a{color:var(--cz);font-size:.80rem;text-decoration:none;transition:color .2s}
 nav a:hover{color:var(--azul)}
-.nav-gh{
-  background:var(--azul2);color:#fff!important;
-  padding:.35rem .9rem;border-radius:6px;font-size:.82rem;font-weight:600;
-}
+.nav-gh{background:var(--azul2);color:#fff!important;padding:.35rem .9rem;border-radius:6px;font-size:.82rem;font-weight:600}
 .nav-gh:hover{background:var(--azul)!important}
-
-/* ══════════════════════════════════════════════
-   HERO
-══════════════════════════════════════════════ */
-#hero{
-  min-height:100vh;position:relative;z-index:1;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  text-align:center;padding:7rem 1.5rem 4rem;
-}
-.hero-eyebrow{
-  display:inline-flex;align-items:center;gap:.5rem;
-  background:rgba(79,145,255,.12);border:1px solid rgba(79,145,255,.3);
-  color:var(--azul);padding:.3rem 1rem;border-radius:20px;
-  font-size:.82rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
-  margin-bottom:1.4rem;
-}
+#hero{min-height:100vh;position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:7rem 1.5rem 4rem}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:.5rem;background:rgba(79,145,255,.12);border:1px solid rgba(79,145,255,.3);color:var(--azul);padding:.3rem 1rem;border-radius:20px;font-size:.82rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:1.4rem}
 .hero-eyebrow::before{content:'●';animation:pulse 2s infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
-#hero h1{
-  font-size:clamp(2.4rem,6vw,4.2rem);font-weight:900;
-  color:var(--branco);line-height:1.1;margin-bottom:.8rem;
-}
-#hero h1 .grad{
-  background:linear-gradient(135deg,var(--azul),var(--rosa));
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
-}
-.hero-sub{
-  font-size:clamp(.95rem,2vw,1.15rem);color:var(--cz);
-  max-width:680px;margin:0 auto 2.5rem;
-}
-.hero-btns{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;margin-bottom:3.5rem}
-.btn{
-  display:inline-flex;align-items:center;gap:.45rem;
-  padding:.75rem 1.6rem;border-radius:9px;font-weight:700;
-  font-size:.92rem;cursor:pointer;border:none;transition:all .25s;
-  text-decoration:none;
-}
+#hero h1{font-size:clamp(2.4rem,6vw,4.2rem);font-weight:900;color:var(--branco);line-height:1.1;margin-bottom:.8rem}
+#hero h1 .grad{background:linear-gradient(135deg,var(--azul),var(--rosa));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-num{font-size:clamp(1.1rem,2.5vw,1.4rem);color:var(--branco);font-weight:800;margin:.6rem 0}
+.hero-num .hn{font-size:clamp(2rem,5vw,3rem);color:var(--verde)}
+.hero-sub{font-size:clamp(.92rem,2vw,1.1rem);color:var(--cz);max-width:600px;margin:0 auto 2rem}
+.hero-btns{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;margin-bottom:3rem}
+.btn{display:inline-flex;align-items:center;gap:.45rem;padding:.75rem 1.6rem;border-radius:9px;font-weight:700;font-size:.92rem;cursor:pointer;border:none;transition:all .25s;text-decoration:none}
 .btn-p{background:linear-gradient(135deg,var(--azul2),var(--azul));color:#fff;box-shadow:0 4px 20px rgba(79,145,255,.35)}
 .btn-p:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(79,145,255,.5)}
 .btn-s{background:transparent;color:var(--azul);border:2px solid rgba(79,145,255,.5)}
-.btn-s:hover{background:rgba(79,145,255,.1);border-color:var(--azul)}
-
-/* ── Métricas hero ── */
-.hero-stats{
-  display:flex;gap:1.2rem;flex-wrap:wrap;justify-content:center;
-  position:relative;z-index:2;
-}
-.stat{
-  background:var(--card);border:1px solid var(--line);
-  border-radius:14px;padding:1.3rem 1.6rem;min-width:150px;text-align:center;
-  position:relative;overflow:hidden;
-  transition:transform .25s,box-shadow .25s;
-}
+.btn-s:hover{background:rgba(79,145,255,.1)}
+.hero-stats{display:flex;gap:1.2rem;flex-wrap:wrap;justify-content:center;position:relative;z-index:2}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.3rem 1.6rem;min-width:140px;text-align:center;position:relative;overflow:hidden;transition:transform .25s,box-shadow .25s}
 .stat:hover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(0,0,0,.4)}
-.stat::before{
-  content:'';position:absolute;top:0;left:0;right:0;height:3px;
-}
+.stat::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
 .stat-b::before{background:linear-gradient(90deg,var(--azul),var(--azul2))}
 .stat-v::before{background:linear-gradient(90deg,var(--verde),#16a34a)}
 .stat-a::before{background:linear-gradient(90deg,var(--amar),#d97706)}
 .stat-r::before{background:linear-gradient(90deg,var(--verm),#b91c1c)}
-.stat-z::before{background:linear-gradient(90deg,var(--rosa),#7c3aed)}
-.stat .n{
-  font-size:1.95rem;font-weight:900;display:block;
-  background:linear-gradient(135deg,var(--branco),var(--cz));
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
-  counter-reset: none;
-}
-.stat .l{font-size:.78rem;color:var(--cz);margin-top:.1rem}
-
-/* ══════════════════════════════════════════════
-   SEÇÕES GERAIS
-══════════════════════════════════════════════ */
-section{position:relative;z-index:1;max-width:1140px;margin:0 auto;padding:5rem 1.5rem}
-.sec-tag{
-  display:inline-flex;align-items:center;gap:.4rem;
-  color:var(--azul);font-size:.78rem;font-weight:700;
-  letter-spacing:.1em;text-transform:uppercase;margin-bottom:.7rem;
-}
+.stat .n{font-size:1.8rem;font-weight:900;display:block;background:linear-gradient(135deg,var(--branco),var(--cz));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.stat .l{font-size:.76rem;color:var(--cz);margin-top:.1rem}
+section{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:4.5rem 1.5rem}
+.sec-tag{display:inline-flex;align-items:center;gap:.4rem;color:var(--azul);font-size:.78rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.7rem}
 .sec-tag::before{content:'';width:24px;height:2px;background:var(--azul)}
-h2{font-size:clamp(1.6rem,3.5vw,2.4rem);font-weight:800;color:var(--branco);margin-bottom:.5rem;line-height:1.2}
-.sec-desc{font-size:1rem;max-width:680px;margin-bottom:2.5rem;color:var(--cz)}
-.divider{border:none;border-top:1px solid var(--line);max-width:1140px;margin:0 auto}
-
-/* ══════════════════════════════════════════════
-   CARDS
-══════════════════════════════════════════════ */
-.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.4rem}
-.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.4rem}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.6rem;transition:border-color .25s,transform .25s}
+h2{font-size:clamp(1.5rem,3.2vw,2.2rem);font-weight:800;color:var(--branco);margin-bottom:.5rem;line-height:1.2}
+.sec-desc{font-size:.98rem;max-width:660px;margin-bottom:2rem;color:var(--cz)}
+.divider{border:none;border-top:1px solid var(--line);max-width:1100px;margin:0 auto}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:1.3rem}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.3rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.5rem;transition:border-color .25s,transform .25s}
 .card:hover{border-color:var(--azul);transform:translateY(-3px)}
-.card-accent{height:4px;border-radius:8px 8px 0 0;margin:-1.6rem -1.6rem 1.2rem}
-.card h3{color:var(--branco);font-size:1.05rem;font-weight:700;margin-bottom:.6rem}
-.card p,.card li{font-size:.92rem;line-height:1.75}
+.card-accent{height:4px;border-radius:8px 8px 0 0;margin:-1.5rem -1.5rem 1.1rem}
+.card h3{color:var(--branco);font-size:1rem;font-weight:700;margin-bottom:.5rem}
+.card p,.card li{font-size:.9rem;line-height:1.75}
 .card ul{padding-left:1.1rem}
-.badge{display:inline-flex;align-items:center;gap:.3rem;padding:.22rem .7rem;border-radius:20px;font-size:.75rem;font-weight:700;margin-bottom:.6rem}
+.badge{display:inline-flex;align-items:center;gap:.3rem;padding:.22rem .7rem;border-radius:20px;font-size:.74rem;font-weight:700;margin-bottom:.5rem}
+code{background:var(--card2);color:var(--azul);padding:.1rem .4rem;border-radius:5px;font-size:.84em}
 
-/* ══════════════════════════════════════════════
-   FUNIL ANIMADO
-══════════════════════════════════════════════ */
-.funil{display:flex;flex-direction:column;align-items:center;gap:.5rem;margin:2rem auto;max-width:680px}
-.funil-bloco{
-  border-radius:10px;padding:1rem 1.5rem;text-align:center;
-  color:var(--branco);position:relative;overflow:hidden;
-  transition:transform .2s;cursor:default;
-}
-.funil-bloco:hover{transform:scale(1.02)}
-.funil-bloco .fn{font-size:1.8rem;font-weight:900;line-height:1}
-.funil-bloco .fd{font-size:.82rem;opacity:.8;margin-top:.25rem}
-.funil-bloco .fp{
-  position:absolute;top:0;left:0;bottom:0;
-  opacity:.15;border-radius:10px 0 0 10px;
-}
-.fa{font-size:1.2rem;color:var(--line)}
+/* ── FUNIL SVG ── */
+.funil-wrap{max-width:660px;margin:0 auto}
+.funil-svg-row{display:flex;align-items:center;gap:.7rem;margin:0 auto .15rem}
+.funil-bar-label{font-size:.78rem;color:var(--cz);flex:0 0 100px;text-align:right;white-space:nowrap}
+.funil-bar-track{flex:1;height:36px;background:var(--card2);border-radius:8px;overflow:hidden;position:relative}
+.funil-bar-fill{height:100%;border-radius:8px;display:flex;align-items:center;padding:0 .8rem;font-size:.82rem;font-weight:800;color:var(--branco);white-space:nowrap;transition:width 1.4s cubic-bezier(.22,1,.36,1)}
+.funil-bar-pct{font-size:.74rem;color:var(--cz);flex:0 0 48px;text-align:right}
+.funil-arrow{text-align:center;font-size:1rem;color:var(--line);margin:.1rem 0}
 
-/* ══════════════════════════════════════════════
-   HIPÓTESES
-══════════════════════════════════════════════ */
-.hips{display:flex;flex-direction:column;gap:1rem}
-.hip{
-  background:var(--card);border:1px solid var(--line);
-  border-radius:12px;padding:1.2rem 1.5rem;
-  display:grid;grid-template-columns:auto 1fr auto;gap:1rem;align-items:start;
-  transition:border-color .25s;
-}
+/* ── HIPÓTESES VISUAIS ── */
+.hips{display:flex;flex-direction:column;gap:.9rem}
+.hip{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.1rem 1.4rem;display:grid;grid-template-columns:52px 1fr auto;gap:1rem;align-items:center;transition:border-color .25s}
 .hip:hover{border-color:var(--azul)}
-.hip-id{
-  width:48px;height:48px;border-radius:10px;
-  display:flex;align-items:center;justify-content:center;
-  font-weight:900;font-size:1rem;flex-shrink:0;
-}
-.hip h3{color:var(--branco);font-size:.98rem;font-weight:700;margin-bottom:.3rem}
-.hip p{font-size:.88rem;line-height:1.7}
-.status{padding:.28rem .85rem;border-radius:20px;font-size:.75rem;font-weight:700;white-space:nowrap;align-self:center}
+.hip-id{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.95rem;flex-shrink:0}
+.hip-text h3{color:var(--branco);font-size:.93rem;font-weight:700;margin-bottom:.2rem}
+.hip-text p{font-size:.85rem;line-height:1.6}
+.status{padding:.25rem .8rem;border-radius:20px;font-size:.74rem;font-weight:700;white-space:nowrap}
 
-/* ══════════════════════════════════════════════
-   LINHA DO TEMPO
-══════════════════════════════════════════════ */
+/* ── BASELINE ── */
+.baseline-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-top:1.5rem}
+@media(max-width:600px){.baseline-grid{grid-template-columns:1fr}}
+.baseline-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.3rem;text-align:center}
+.baseline-card .bc-num{font-size:2rem;font-weight:900;display:block;margin-bottom:.3rem}
+.baseline-card .bc-label{font-size:.82rem}
+.baseline-card .bc-desc{font-size:.78rem;color:var(--cz);margin-top:.4rem;font-style:italic}
+
+/* ── LINHA DO TEMPO ── */
 .tl{position:relative;padding-left:2rem}
-.tl::before{content:'';position:absolute;left:.4rem;top:.4rem;bottom:0;width:2px;background:linear-gradient(to bottom,var(--azul),var(--line))}
-.tl-item{position:relative;margin-bottom:2.2rem}
-.tl-dot{
-  position:absolute;left:-1.65rem;top:.35rem;
-  width:12px;height:12px;border-radius:50%;border:2px solid var(--bg);
-}
-.tl-data{font-size:.78rem;font-weight:700;color:var(--azul);letter-spacing:.05em;text-transform:uppercase}
-.tl-item h4{color:var(--branco);font-size:1rem;font-weight:700;margin:.3rem 0}
-.tl-item p,.tl-item li{font-size:.9rem;line-height:1.8}
-.tl-item ul{padding-left:1.2rem}
+.tl::before{content:'';position:absolute;left:.45rem;top:.4rem;bottom:0;width:2px;background:linear-gradient(to bottom,var(--azul),var(--line))}
+.tl-item{position:relative;margin-bottom:1.9rem}
+.tl-dot{position:absolute;left:-1.6rem;top:.35rem;width:12px;height:12px;border-radius:50%;border:2px solid var(--bg)}
+.tl-data{font-size:.75rem;font-weight:700;color:var(--azul);letter-spacing:.05em;text-transform:uppercase}
+.tl-item h4{color:var(--branco);font-size:.95rem;font-weight:700;margin:.25rem 0 .15rem}
+.tl-item p{font-size:.87rem;line-height:1.75}
+.tl-combined{font-size:.8rem;color:var(--cz);margin-top:.2rem}
+.tl-status{display:inline-flex;align-items:center;gap:.3rem;font-size:.75rem;font-weight:700;color:var(--verde);margin-top:.3rem}
 
-/* ══════════════════════════════════════════════
-   TABELA COMPARATIVA
-══════════════════════════════════════════════ */
+/* ── VÍDEO ── */
+.video-wrap{margin:1.5rem auto 0;max-width:720px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#000}
+.video-wrap video{width:100%;display:block}
+
+/* ── DETALHAMENTO TÉCNICO TABLE ── */
 .comp-wrap{overflow-x:auto;margin-top:1.5rem}
-table{width:100%;border-collapse:collapse;min-width:580px}
+table{width:100%;border-collapse:collapse;min-width:520px}
 thead tr{background:var(--card2)}
-th{padding:.85rem 1.1rem;text-align:left;font-size:.85rem;color:var(--branco);font-weight:700;border-bottom:2px solid var(--azul)}
-td{padding:.85rem 1.1rem;font-size:.88rem;border-bottom:1px solid var(--line)}
-tr:hover td{background:rgba(79,145,255,.05)}
+th{padding:.8rem 1rem;text-align:left;font-size:.83rem;color:var(--branco);font-weight:700;border-bottom:2px solid var(--azul)}
+td{padding:.8rem 1rem;font-size:.86rem;border-bottom:1px solid var(--line)}
+tr:hover td{background:rgba(79,145,255,.04)}
 .td-ok{color:var(--verde);font-weight:700}
 .td-warn{color:var(--amar);font-weight:700}
+.td-muted{color:var(--cz)}
 
-/* ══════════════════════════════════════════════
-   BARRAS DE DADOS
-══════════════════════════════════════════════ */
-.barras{display:flex;flex-direction:column;gap:1.1rem;margin-top:1.5rem}
-.barra-item{}
-.barra-topo{display:flex;justify-content:space-between;font-size:.85rem;margin-bottom:.35rem}
-.barra-topo .bn{color:var(--branco);font-weight:600}
-.barra-topo .bv{color:var(--azul);font-weight:700}
-.barra-bg{height:12px;background:var(--card2);border-radius:8px;overflow:hidden}
-.barra-fill{height:100%;border-radius:8px;transition:width 1.4s cubic-bezier(.22,1,.36,1)}
+/* ── DETAILS/SUMMARY recolhível ── */
+details{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:.8rem 1.1rem;margin-top:.8rem}
+details summary{cursor:pointer;font-size:.88rem;font-weight:700;color:var(--azul);list-style:none;display:flex;align-items:center;gap:.5rem}
+details summary::before{content:'▶';font-size:.7rem;transition:transform .2s}
+details[open] summary::before{transform:rotate(90deg)}
+details .details-body{margin-top:.8rem;font-size:.86rem;line-height:1.75}
 
-/* ══════════════════════════════════════════════
-   FEEDS GRID
-══════════════════════════════════════════════ */
-.feeds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem;margin-top:1.5rem}
-.feed-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.2rem;text-align:center;transition:border-color .25s}
-.feed-card:hover{border-color:var(--verde)}
-.feed-card .fn{font-size:1.4rem;font-weight:900;color:var(--verde);display:block}
-.feed-card .fl{font-size:.78rem;color:var(--cz);margin-top:.2rem}
-.feed-card .fs{font-size:.75rem;color:var(--azul);margin-top:.3rem;font-weight:600}
+/* ── RAG RESUMIDO ── */
+.rag-table{width:100%;border-collapse:collapse;margin-top:1.2rem}
+.rag-table th{background:var(--card2);padding:.7rem .9rem;font-size:.82rem;font-weight:700;color:var(--branco);border-bottom:2px solid var(--azul);text-align:left}
+.rag-table td{padding:.7rem .9rem;font-size:.84rem;border-bottom:1px solid var(--line)}
+.rag-code{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:.9rem 1.1rem;margin-top:1rem;font-family:monospace;font-size:.82rem;line-height:1.9;overflow-x:auto}
 
-/* ══════════════════════════════════════════════
-   ARQUITETURA
-══════════════════════════════════════════════ */
-.arch{
-  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
-  gap:.8rem;margin-top:2rem;
-}
-.arch-node{
-  background:var(--card);border:1px solid var(--line);border-radius:12px;
-  padding:1rem 1.3rem;text-align:center;min-width:130px;max-width:160px;
-  transition:border-color .25s;
-}
-.arch-node:hover{border-color:var(--azul)}
-.arch-node .ai{font-size:1.8rem}
-.arch-node h4{color:var(--branco);font-size:.85rem;font-weight:700;margin:.4rem 0 .2rem}
-.arch-node p{font-size:.73rem;line-height:1.5}
-.arch-arrow{font-size:1.4rem;color:var(--azul);flex-shrink:0}
-
-/* ══════════════════════════════════════════════
-   TOP ALERTAS
-══════════════════════════════════════════════ */
-.top-list{margin-top:1.4rem;display:flex;flex-direction:column;gap:.7rem}
-.top-item{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.9rem 1.2rem;display:flex;align-items:center;gap:1rem}
-.top-rank{font-size:1.1rem;font-weight:900;color:var(--azul);min-width:2rem;text-align:center}
-.top-body{flex:1}
-.top-body .sig{font-size:.85rem;color:var(--branco);font-weight:600}
-.top-body .sid{font-size:.75rem;color:var(--cz)}
-.top-count{font-size:1rem;font-weight:800;color:var(--amar)}
-
-/* ══════════════════════════════════════════════
-   RESULTADO DESTAQUE
-══════════════════════════════════════════════ */
-.resultado-box{
-  background:linear-gradient(135deg,rgba(34,214,122,.1),rgba(79,145,255,.08));
-  border:1px solid rgba(34,214,122,.35);border-radius:16px;
-  padding:2rem;margin-top:2rem;
-}
-.resultado-box h3{color:var(--verde);font-size:1.2rem;font-weight:800;margin-bottom:.8rem}
-.resultado-box p{font-size:.98rem;line-height:1.8}
-
-/* ══════════════════════════════════════════════
-   ENTREGÁVEIS
-══════════════════════════════════════════════ */
-.entreg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin-top:1.5rem}
-.entreg{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.2rem;display:flex;gap:.8rem;align-items:flex-start;transition:border-color .25s}
-.entreg:hover{border-color:var(--azul)}
-.entreg .ei{font-size:1.5rem;flex-shrink:0}
-.entreg h4{color:var(--branco);font-size:.9rem;font-weight:700;margin-bottom:.3rem}
-.entreg p{font-size:.82rem}
-.ok{color:var(--verde);font-weight:700}
-.pend{color:var(--amar);font-weight:700}
-
-/* ══════════════════════════════════════════════
-   RODAPÉ
-══════════════════════════════════════════════ */
-footer{
-  position:relative;z-index:1;
-  background:var(--card);border-top:1px solid var(--line);
-  text-align:center;padding:2.5rem 1.5rem;margin-top:4rem;
-  font-size:.88rem;
-}
+/* ── FOOTER ── */
+footer{position:relative;z-index:1;background:var(--card);border-top:1px solid var(--line);text-align:center;padding:2.5rem 1.5rem;margin-top:4rem;font-size:.87rem}
 footer strong{color:var(--branco)}
 footer a{color:var(--azul);text-decoration:none}
-footer a:hover{text-decoration:underline}
 .footer-links{display:flex;gap:1.5rem;justify-content:center;flex-wrap:wrap;margin-top:.8rem}
 
-/* ══════════════════════════════════════════════
-   ANIMAÇÃO ENTRADA
-══════════════════════════════════════════════ */
-.fade-in{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease}
+/* ── FADE IN ── */
+.fade-in{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
 .fade-in.visible{opacity:1;transform:none}
 
-code{background:var(--card2);color:var(--azul);padding:.1rem .45rem;border-radius:5px;font-size:.85em}
+/* ── MAPA SIMPLES (SVG cartograma) ── */
+.mapa-wrap{margin-top:1.5rem;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.5rem;overflow-x:auto}
+.mapa-lista{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1rem}
+.mapa-item{display:flex;align-items:center;gap:.5rem;font-size:.86rem}
+.mapa-circulo{border-radius:50%;flex-shrink:0;opacity:.85}
 
-/* ══ MAPA ══ */
-#map-container canvas { display:block }
+@media(max-width:680px){
+  .hip{grid-template-columns:44px 1fr;grid-template-rows:auto auto}
+  .status{grid-column:2}
+  nav ul{display:none}
+}
 </style>
 </head>
 <body>
 
-<!-- ── partículas de fundo ── -->
 <div id="particles"></div>
 
-<!-- ══ NAV ══ -->
+<!-- NAV -->
 <nav>
   <div class="nav-brand">🐕 <span>Faro</span> <span style="font-size:.7rem;color:var(--cz);font-weight:400;margin-left:.4rem">· cão de guarda do seu firewall</span></div>
   <ul>
@@ -334,292 +172,226 @@ code{background:var(--card2);color:var(--azul);padding:.1rem .45rem;border-radiu
   </ul>
 </nav>
 
-<!-- ══ HERO ══ -->
+<!-- HERO -->
 <section id="hero">
   <div class="hero-eyebrow">🐕 Projeto ativo · LIAA 2026/2 · UNIPAMPA</div>
-  <h1><span class="grad">Faro</span><br>o cão de guarda do seu firewall</h1>
+  <h1>De <span class="grad">48.915 alertas</span>,<br>8 eram risco real.</h1>
   <p class="hero-sub">
-    Faro farejar alertas, cruza logs, filtra o ruído e entrega ao analista
-    só o que realmente precisa de atenção — com uma regra de bloqueio pronta para aprovar.
-    <br><strong style="color:var(--branco)">Mais segurança. Menos tempo olhando para tela.</strong>
+    O Faro correlaciona Suricata e OPNsense, filtra 87% de ruído automaticamente
+    e entrega ao analista só o que precisa de atenção — com uma regra pronta para aprovar.
   </p>
-
-  <!-- O que o Faro faz — 4 pilares -->
-  <div style="display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center;margin:1.6rem 0 2rem">
-    <div style="background:rgba(79,145,255,.1);border:1px solid rgba(79,145,255,.3);border-radius:10px;padding:.7rem 1.1rem;font-size:.82rem;color:var(--azul);font-weight:600">🔗 Correlaciona Suricata × OPNsense</div>
-    <div style="background:rgba(34,214,255,.1);border:1px solid rgba(34,214,255,.3);border-radius:10px;padding:.7rem 1.1rem;font-size:.82rem;color:var(--ciano,#00d4ff);font-weight:600">🧹 Filtra 87% de ruído automaticamente</div>
-    <div style="background:rgba(34,214,122,.1);border:1px solid rgba(34,214,122,.3);border-radius:10px;padding:.7rem 1.1rem;font-size:.82rem;color:var(--verde);font-weight:600">🛡 Propõe regras via API REST</div>
-    <div style="background:rgba(232,121,249,.1);border:1px solid rgba(232,121,249,.3);border-radius:10px;padding:.7rem 1.1rem;font-size:.82rem;color:var(--rosa);font-weight:600">🤖 Responde perguntas sobre os logs (RAG)</div>
-  </div>
-
   <div class="hero-btns">
     <a class="btn btn-p" href="#video">Ver o vídeo</a>
     <a class="btn btn-s" href="#solucao">Como funciona</a>
   </div>
   <div class="hero-stats">
     <div class="stat stat-b">
-      <span class="n" data-val="48915" data-fmt="num">48.915</span>
-      <div class="l">alertas analisados</div>
+      <span class="n">48.915</span>
+      <div class="l">alertas Suricata</div>
     </div>
     <div class="stat stat-v">
-      <span class="n" data-val="87" data-fmt="pct">87,3%</span>
-      <div class="l">ruído eliminado</div>
+      <span class="n">87,3%</span>
+      <div class="l">já tratados pelo PF</div>
+    </div>
+    <div class="stat stat-a">
+      <span class="n">8</span>
+      <div class="l">exploit real CVE-2021-35394</div>
     </div>
     <div class="stat stat-r">
-      <span class="n" data-val="0" data-fmt="pct0">0%</span>
+      <span class="n">0%</span>
       <div class="l">falso positivo</div>
-    </div>
-    <div class="stat stat-z">
-      <span class="n" data-val="5" data-fmt="num">5</span>
-      <div class="l">regras ativas no PF</div>
-    </div>
-  </div>
-</section>
-
-
-<section id="contexto" class="fade-in">
-  <div class="sec-tag">00 · Contexto</div>
-  <h2>Um firewall real. Alertas reais. Risco real.</h2>
-  <p class="sec-desc">
-    OPNsense 26.7.8 em produção com política blacklist + default deny.
-    Suricata 8.0.8 em modo IDS na interface WAN — vê o pacote antes do PF decidir.
-  </p>
-  <div class="grid-2">
-    <div class="card">
-      <div class="card-accent" style="background:linear-gradient(90deg,var(--azul),var(--azul2))"></div>
-      <h3>O ambiente</h3>
-      <ul style="padding-left:1.2rem;font-size:.9rem;line-height:1.9">
-        <li><code>eve.json</code> — 48.915 alertas do Suricata (7 dias)</li>
-        <li><code>filterlog</code> — 473.304 linhas do PF (31 dias)</li>
-        <li><code>crowdsec_blocklists</code> — 8.328 IPs em tempo real</li>
-        <li><code>AbuseIPDB</code> — 414.244 IPs (score 100, 180 dias)</li>
-      </ul>
-    </div>
-    <div class="card">
-      <div class="card-accent" style="background:linear-gradient(90deg,var(--verde),#16a34a)"></div>
-      <h3>A pergunta</h3>
-      <p>De 48.915 alertas, quantos representam risco real que ainda não foi bloqueado?</p>
-      <p style="margin-top:.8rem">O pipeline correlaciona os dois sistemas pelo <strong style="color:var(--branco)">Community ID</strong>, classifica cada fluxo por desfecho e propõe regras via API REST — sem LLM escrevendo direto no firewall.</p>
     </div>
   </div>
 </section>
 
 <hr class="divider">
 
-<!-- ══ PROBLEMA ══ -->
+<!-- 01 · PROBLEMA -->
 <section id="problema" class="fade-in">
   <div class="sec-tag">01 · O problema</div>
-  <h2>48.915 alertas.<br>Qual o risco real?</h2>
-  <p class="sec-desc">
-    O Suricata vê o pacote <em>antes</em> do PF decidir. O número de alertas
-    sozinho não diz nada sobre o que realmente ameaça a rede.
-  </p>
+  <h2>48.915 alertas. Qual o risco real?</h2>
+  <p class="sec-desc">O Suricata vê o pacote antes do PF decidir. Volume de alertas não é risco — a maioria descreve tráfego que o firewall já tratou.</p>
 
-  <div class="funil">
-    <div class="funil-bloco" style="background:#0f2a4a;width:100%;max-width:640px">
-      <div class="fp" style="background:var(--azul);width:100%"></div>
-      <div class="fn">48.915</div>
-      <div class="fd">alertas Suricata · período de estudo</div>
+  <!-- Funil animado -->
+  <div class="funil-wrap">
+    <div class="funil-svg-row">
+      <div class="funil-bar-label">Suricata</div>
+      <div class="funil-bar-track">
+        <div class="funil-bar-fill" style="background:linear-gradient(90deg,var(--azul),var(--azul2));width:0" data-w="100">48.915 alertas</div>
+      </div>
+      <div class="funil-bar-pct">100%</div>
     </div>
-    <div class="fa">▼</div>
-    <div class="funil-bloco" style="background:#0f2a1e;width:87%;max-width:557px">
-      <div class="fp" style="background:var(--verde);width:87%"></div>
-      <div class="fn" style="color:var(--verde)">42.639 + 165</div>
-      <div class="fd">SEM REGISTRO (default deny) + BLOQUEADOS — 87,3%<br>O PF já tratou esses fluxos</div>
+    <div class="funil-arrow">↓</div>
+    <div class="funil-svg-row">
+      <div class="funil-bar-label">PF já tratou</div>
+      <div class="funil-bar-track">
+        <div class="funil-bar-fill" style="background:linear-gradient(90deg,var(--verde),#16a34a);width:0" data-w="87">42.804 fluxos</div>
+      </div>
+      <div class="funil-bar-pct" style="color:var(--verde)">87,3%</div>
     </div>
-    <div class="fa">▼</div>
-    <div class="funil-bloco" style="background:#2a250f;width:55%;max-width:352px">
-      <div class="fp" style="background:var(--amar);width:55%"></div>
-      <div class="fn" style="color:var(--amar)">6.012</div>
-      <div class="fd">PASSARAM — 12,3% · quase todos do host interno</div>
+    <div class="funil-arrow">↓</div>
+    <div class="funil-svg-row">
+      <div class="funil-bar-label">Passaram</div>
+      <div class="funil-bar-track">
+        <div class="funil-bar-fill" style="background:linear-gradient(90deg,var(--amar),#d97706);width:0" data-w="13">6.111 fluxos</div>
+      </div>
+      <div class="funil-bar-pct" style="color:var(--amar)">12,7%</div>
     </div>
-    <div class="fa">▼</div>
-    <div class="funil-bloco" style="background:#1a0f2a;width:22%;max-width:141px">
-      <div class="fp" style="background:var(--rosa);width:22%"></div>
-      <div class="fn" style="color:var(--rosa)">18</div>
-      <div class="fd">externos reais · todos legítimos</div>
+    <div class="funil-arrow">↓</div>
+    <div class="funil-svg-row">
+      <div class="funil-bar-label">Host interno</div>
+      <div class="funil-bar-track">
+        <div class="funil-bar-fill" style="background:linear-gradient(90deg,var(--cz),#475569);width:0" data-w="12.5">6.093 falsos positivos</div>
+      </div>
+      <div class="funil-bar-pct" style="color:var(--cz)">99,7%</div>
+    </div>
+    <div class="funil-arrow">↓</div>
+    <div class="funil-svg-row">
+      <div class="funil-bar-label">Externos reais</div>
+      <div class="funil-bar-track">
+        <div class="funil-bar-fill" style="background:linear-gradient(90deg,var(--rosa),#7c3aed);width:0" data-w="1">18 (legítimos: STUN/Jabber)</div>
+      </div>
+      <div class="funil-bar-pct" style="color:var(--rosa)">0,3%</div>
+    </div>
+    <div class="funil-arrow">↓</div>
+    <div class="funil-svg-row">
+      <div class="funil-bar-label" style="color:var(--verm);font-weight:700">Exploit real</div>
+      <div class="funil-bar-track">
+        <div class="funil-bar-fill" style="background:linear-gradient(90deg,var(--verm),#991b1b);width:0" data-w="2">8 alertas · CVE-2021-35394 Realtek</div>
+      </div>
+      <div class="funil-bar-pct" style="color:var(--verm)">→ 5 regras</div>
     </div>
   </div>
 
   <div class="grid-3" style="margin-top:2rem">
     <div class="card">
       <div class="card-accent" style="background:linear-gradient(90deg,var(--verm),#7f1d1d)"></div>
-      <span class="badge" style="background:rgba(240,77,77,.15);color:var(--verm)">Problema central</span>
       <h3>Alerta ≠ ameaça que passou</h3>
-      <p>Se 99,2% das origens já estão na blacklist, a maioria dos alertas descreve tráfego que o PF já bloqueia. Uma regra nova só tem valor sobre o que passa.</p>
+      <p>99,2% das origens já estão na blacklist. Uma regra nova só tem valor sobre o que passa — e isso é 0,04% dos alertas.</p>
     </div>
     <div class="card">
       <div class="card-accent" style="background:linear-gradient(90deg,var(--amar),#92400e)"></div>
-      <span class="badge" style="background:rgba(245,197,24,.12);color:var(--amar)">Resíduo público</span>
       <h3>98,6% é reputação, não exploit</h3>
-      <p>1.377 dos 1.397 alertas públicos são assinaturas de reputação (ET CINS, DShield). Isso mede <em>divergência entre listas</em>, não comportamento novo.</p>
+      <p>1.377 dos 1.397 alertas públicos são assinaturas ET CINS/DShield. Medem divergência entre listas, não comportamento novo.</p>
     </div>
     <div class="card">
       <div class="card-accent" style="background:linear-gradient(90deg,var(--cz),#334155)"></div>
-      <span class="badge" style="background:rgba(139,163,192,.12);color:var(--cz)">Origem privada</span>
       <h3>82% vem de um host legítimo</h3>
-      <p>6.495 alertas (82% do resíduo) são do host 192.168.15.200 — dispositivo de outra rede gerando falsos positivos de STUN, Discord e DNS.</p>
+      <p>6.095 alertas do host 192.168.15.200 — STUN, Discord e DNS. Falsos positivos, não ataques.</p>
     </div>
   </div>
 </section>
 
 <hr class="divider">
 
-<!-- ══ SOLUÇÃO ══ -->
+<!-- 02 · SOLUÇÃO -->
 <section id="solucao" class="fade-in">
   <div class="sec-tag">02 · A solução</div>
-  <h2>Pipeline determinístico<br>com 3 trilhas</h2>
-  <p class="sec-desc">
-    Community ID une os dois sistemas com uma chave exata. O funil classifica
-    cada alerta por desfecho e separa o resíduo por causa-raiz.
-  </p>
+  <h2>Pipeline determinístico com 3 trilhas</h2>
+  <p class="sec-desc">Community ID une Suricata e OPNsense com chave exata. O funil classifica cada alerta por desfecho e separa o resíduo por causa-raiz.</p>
 
-  <div class="arch">
-    <div class="arch-node" style="border-color:rgba(139,163,192,.4)">
-      <div class="ai">🌐</div>
-      <h4>Internet</h4>
-      <p>Tráfego WAN · igb0</p>
+  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.8rem;margin-bottom:2rem">
+    <div style="background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem 1.2rem;text-align:center;min-width:120px">
+      <div style="font-size:1.6rem">🌐</div>
+      <div style="font-size:.82rem;font-weight:700;color:var(--branco);margin:.3rem 0 .1rem">Internet</div>
+      <div style="font-size:.72rem">Tráfego WAN · igb0</div>
     </div>
-    <div class="arch-arrow">⟶</div>
-    <div class="arch-node" style="border-color:rgba(245,197,24,.4)">
-      <div class="ai">📡</div>
-      <h4>Suricata 8.0.8</h4>
-      <p>IDS wire/pcap<br>eve.json + community_id</p>
+    <div style="color:var(--azul);font-size:1.3rem">⟶</div>
+    <div style="background:var(--card);border:1px solid rgba(245,197,24,.4);border-radius:12px;padding:1rem 1.2rem;text-align:center;min-width:120px">
+      <div style="font-size:1.6rem">📡</div>
+      <div style="font-size:.82rem;font-weight:700;color:var(--branco);margin:.3rem 0 .1rem">Suricata 8.0.8</div>
+      <div style="font-size:.72rem">IDS · eve.json + community_id</div>
     </div>
-    <div style="display:flex;flex-direction:column;align-items:center;gap:.3rem;font-size:.75rem;color:var(--cz)">
-      <span>+</span>
+    <div style="color:var(--cz);font-size:1rem">+</div>
+    <div style="background:var(--card);border:1px solid rgba(34,214,122,.4);border-radius:12px;padding:1rem 1.2rem;text-align:center;min-width:120px">
+      <div style="font-size:1.6rem">🔒</div>
+      <div style="font-size:.82rem;font-weight:700;color:var(--branco);margin:.3rem 0 .1rem">PF OPNsense</div>
+      <div style="font-size:.72rem">26.7.8_2 · filterlog</div>
     </div>
-    <div class="arch-node" style="border-color:rgba(34,214,122,.4)">
-      <div class="ai">🔒</div>
-      <h4>PF OPNsense</h4>
-      <p>26.7.8_2<br>filterlog pass + block</p>
+    <div style="color:var(--azul);font-size:1.3rem">⟶</div>
+    <div style="background:var(--card);border:1px solid rgba(79,145,255,.6);background:rgba(79,145,255,.07);border-radius:12px;padding:1rem 1.2rem;text-align:center;min-width:120px">
+      <div style="font-size:1.6rem">🔗</div>
+      <div style="font-size:.82rem;font-weight:700;color:var(--branco);margin:.3rem 0 .1rem">Community ID</div>
+      <div style="font-size:.72rem">Junção exata · 3 desfechos</div>
     </div>
-    <div class="arch-arrow">⟶</div>
-    <div class="arch-node" style="border-color:rgba(79,145,255,.6);background:rgba(79,145,255,.07)">
-      <div class="ai">🔗</div>
-      <h4>Community ID</h4>
-      <p>Junção exata<br>3 desfechos</p>
-    </div>
-    <div class="arch-arrow">⟶</div>
-    <div class="arch-node" style="border-color:rgba(232,121,249,.4)">
-      <div class="ai">📋</div>
-      <h4>propor_regra.py</h4>
-      <p>API REST<br>5 regras ativas</p>
+    <div style="color:var(--azul);font-size:1.3rem">⟶</div>
+    <div style="background:var(--card);border:1px solid rgba(34,214,122,.5);border-radius:12px;padding:1rem 1.2rem;text-align:center;min-width:120px">
+      <div style="font-size:1.6rem">📋</div>
+      <div style="font-size:.82rem;font-weight:700;color:var(--branco);margin:.3rem 0 .1rem">propor_regra.py</div>
+      <div style="font-size:.72rem">API REST · 5 regras ativas</div>
     </div>
   </div>
 
-  <div class="grid-3" style="margin-top:2rem">
-    <div class="card" style="border-color:rgba(139,163,192,.3)">
-      <div class="card-accent" style="background:linear-gradient(90deg,var(--cz),#475569)"></div>
-      <span class="badge" style="background:rgba(139,163,192,.12);color:var(--cz)">Trilha interna</span>
-      <h3>6.495 alertas — host legítimo</h3>
-      <p>192.168.15.200 gera falsos positivos de STUN (3.664), DNS .biz (1.009), Discord (647). Não é ataque — é dispositivo na rede.</p>
-      <p style="margin-top:.8rem;color:var(--verde)"><strong>→ suppress/threshold no Suricata</strong></p>
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-accent" style="background:linear-gradient(90deg,var(--cz),#334155)"></div>
+      <h3>Trilha interna</h3>
+      <p><strong style="color:var(--branco)">6.495 alertas</strong> — host legítimo 192.168.15.200. STUN (3.664), DNS .biz (1.009), Discord (647).<br><em style="font-size:.82rem">→ suppress/threshold no Suricata</em></p>
     </div>
-    <div class="card" style="border-color:rgba(245,197,24,.25)">
-      <div class="card-accent" style="background:linear-gradient(90deg,var(--amar),#d97706)"></div>
-      <span class="badge" style="background:rgba(245,197,24,.12);color:var(--amar)">Trilha reputação</span>
-      <h3>1.377 alertas — divergência de feeds</h3>
-      <p>IPs que estão em uma lista mas não em outra. Medir contribuição exclusiva e latência de cada feed (AbuseIPDB, Spamhaus, DShield).</p>
-      <p style="margin-top:.8rem;color:var(--amar)"><strong>→ comparar feeds, medir latência</strong></p>
+    <div class="card">
+      <div class="card-accent" style="background:linear-gradient(90deg,var(--amar),#92400e)"></div>
+      <h3>Trilha reputação</h3>
+      <p><strong style="color:var(--branco)">1.377 alertas</strong> — IPs em uma lista mas não em outra. Medir contribuição exclusiva de cada feed.<br><em style="font-size:.82rem">→ comparar feeds, medir latência</em></p>
     </div>
-    <div class="card" style="border-color:rgba(240,77,77,.25)">
-      <div class="card-accent" style="background:linear-gradient(90deg,var(--verm),#b91c1c)"></div>
-      <span class="badge" style="background:rgba(240,77,77,.12);color:var(--verm)">Trilha comportamento</span>
-      <h3>20 alertas — exploit real</h3>
-      <p>8 alertas do Realtek CVE-2021-35394 (exploit ativo). 5 IPs bloqueados via API REST do OPNsense. 12 são STUN/Jabber (legítimo).</p>
-      <p style="margin-top:.8rem;color:var(--verde)"><strong>→ 5 regras faro ativas no PF</strong></p>
+    <div class="card">
+      <div class="card-accent" style="background:linear-gradient(90deg,var(--verm),#991b1b)"></div>
+      <h3>Trilha comportamento</h3>
+      <p><strong style="color:var(--branco)">20 alertas</strong> — 8 do Realtek CVE-2021-35394 (exploit ativo via UDP 9034). 5 IPs bloqueados via API REST.<br><em style="font-size:.82rem">→ 5 regras Faro ativas no PF</em></p>
     </div>
   </div>
 </section>
 
-
 <hr class="divider">
 
-<!-- ══ ARQUITETURA C4 ══ -->
+<!-- 03 · ARQUITETURA C4 -->
 <section id="arquitetura" class="fade-in">
-  <div class="sec-tag">02b · Arquitetura C4</div>
-  <h2>Desenho arquitetural — modelo C4</h2>
-  <p class="sec-desc">
-    Proposto pelo prof. Diego Kreutz na avaliação pública de 20/10/2026 — 
-    <a href="https://unipampa4all.github.io/disciplinas/liaa/20262/projetos_html/aparecido-firewall.html" target="_blank">ver fonte</a>
-  </p>
-
-  <!-- Nível 1 -->
-  <div class="card" style="margin-bottom:1.5rem">
-    <div class="card-accent" style="background:linear-gradient(90deg,var(--azul),var(--azul2))"></div>
-    <div style="display:flex;align-items:center;gap:.8rem;margin-bottom:1rem;flex-wrap:wrap">
-      <h3 style="margin:0">Nível 1 — Contexto</h3>
-      <span style="background:rgba(79,145,255,.12);color:var(--azul);padding:.2rem .8rem;border-radius:20px;font-size:.78rem;font-weight:700">C4 Level 1</span>
+  <div class="sec-tag">03 · Arquitetura C4</div>
+  <h2>Desenho arquitetural</h2>
+  <p class="sec-desc">Dois níveis C4 — contexto abstrato e sistema + operação. Proposto na avaliação pública de 20/10/2026.</p>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-accent" style="background:linear-gradient(90deg,var(--azul),var(--azul2))"></div>
+      <h3>Nível 1 — Contexto</h3>
+      <p>Vista abstrata: o Faro como caixa única, o Analista de TI e os sistemas externos — OPNsense, fontes de reputação, modelo de IA e CrowdSec.</p>
     </div>
-    <p style="font-size:.9rem;margin-bottom:1rem">
-      Vista abstrata: o Faro como uma caixa só, quem o usa (Analista de TI) e com quais sistemas ele conversa
-      — OPNsense, fontes de reputação, modelo de IA e CrowdSec.
-    </p>
-    <div style="background:#030b17;border-radius:10px;padding:.5rem;overflow-x:auto">
-      <img src="assets/c4_nivel1.svg" alt="C4 Nível 1 — Contexto do sistema Faro"
-           style="width:100%;max-width:1000px;display:block;margin:0 auto"/>
-    </div>
-  </div>
-
-  <!-- Nível 2 -->
-  <div class="card">
-    <div class="card-accent" style="background:linear-gradient(90deg,var(--verde),#16a34a)"></div>
-    <div style="display:flex;align-items:center;gap:.8rem;margin-bottom:1rem;flex-wrap:wrap">
-      <h3 style="margin:0">Nível 2 — Contêineres</h3>
-      <span style="background:rgba(34,214,122,.12);color:var(--verde);padding:.2rem .8rem;border-radius:20px;font-size:.78rem;font-weight:700">C4 Level 2</span>
-    </div>
-    <p style="font-size:.9rem;margin-bottom:1rem">
-      Vista de sistema e operação: abre o OPNsense e o Faro e mostra os processos, arquivos e scripts
-      por onde o dado passa — do pacote na igb0 até a regra aplicada via API REST.
-    </p>
-    <div style="background:#030b17;border-radius:10px;padding:.5rem;overflow-x:auto">
-      <img src="assets/c4_nivel2.svg" alt="C4 Nível 2 — Contêineres do Faro e do OPNsense"
-           style="width:100%;max-width:1160px;display:block;margin:0 auto"/>
-    </div>
-    <div style="margin-top:1rem;padding:.8rem;background:var(--card2);border-radius:8px;font-size:.85rem">
-      <strong style="color:var(--amar)">Caixas tracejadas (amarelas):</strong>
-      "Filtro em camadas" e "Seletor de candidatos IA" — componentes que o professor pediu especificar.
-      Especificação completa em <code>docs/especificacao_ia.md</code> no repositório.
+    <div class="card">
+      <div class="card-accent" style="background:linear-gradient(90deg,var(--verde),#16a34a)"></div>
+      <h3>Nível 2 — Contêineres</h3>
+      <p>Vista de sistema: abre o OPNsense e o Faro mostrando os processos, arquivos e scripts por onde o dado passa — do pacote na igb0 até a regra via API REST.</p>
+      <details>
+        <summary>Componentes caixas tracejadas</summary>
+        <div class="details-body">"Filtro em camadas" e "Seletor de candidatos IA" — especificação completa em <code>docs/especificacao_ia.md</code> no repositório.</div>
+      </details>
     </div>
   </div>
 </section>
 
 <hr class="divider">
 
-<!-- ══ DADOS ══ -->
+<!-- 04 · DADOS -->
 <section id="dados" class="fade-in">
-  <div class="sec-tag">03 · Os dados</div>
+  <div class="sec-tag">04 · Os dados</div>
   <h2>31 dias de coleta real</h2>
-  <p class="sec-desc">Filterlog 09/10–08/11/2026 · OPNsense em produção · split temporal A/B sem vazamento</p>
+  <p class="sec-desc">Filterlog 09/10–08/11/2026 · OPNsense em produção · split temporal A/B sem vazamento entre treino e teste.</p>
 
   <div class="grid-2">
     <div class="card">
       <div class="card-accent" style="background:linear-gradient(90deg,var(--azul),var(--azul2))"></div>
       <h3>Split temporal A/B</h3>
-      <div class="barras" style="margin-top:1rem">
-        <div class="barra-item">
-          <div class="barra-topo"><span class="bn">Treino A (09/10–25/10)</span><span class="bv">509 IPs · 5,8M fluxos</span></div>
-          <div class="barra-bg"><div class="barra-fill" style="width:55%;background:linear-gradient(90deg,var(--azul),var(--azul2))"></div></div>
-        </div>
-        <div class="barra-item">
-          <div class="barra-topo"><span class="bn">Teste B (26/10–08/11)</span><span class="bv">416 IPs · 4,8M fluxos</span></div>
-          <div class="barra-bg"><div class="barra-fill" style="width:45%;background:linear-gradient(90deg,var(--verde),#16a34a)"></div></div>
-        </div>
-        <div class="barra-item">
-          <div class="barra-topo"><span class="bn">IPs bloqueados em A que passaram em B</span><span class="bv">195 IPs — resíduo</span></div>
-          <div class="barra-bg"><div class="barra-fill" style="width:38%;background:linear-gradient(90deg,var(--verm),#b91c1c)"></div></div>
-        </div>
-      </div>
+      <p style="margin-bottom:.6rem">
+        <strong style="color:var(--branco)">Treino A</strong> (09/10–25/10): 509 IPs · 5,8M fluxos<br>
+        <strong style="color:var(--branco)">Teste B</strong> (26/10–08/11): 416 IPs · 4,8M fluxos<br>
+        <strong style="color:var(--amar)">Resíduo</strong>: 195 IPs bloqueados em A que passaram em B
+      </p>
     </div>
     <div class="card">
       <div class="card-accent" style="background:linear-gradient(90deg,var(--verde),#16a34a)"></div>
       <h3>Fontes de reputação</h3>
-      <div class="feeds-grid" style="grid-template-columns:1fr 1fr;gap:.8rem;margin-top:1rem">
-        <div class="feed-card"><span class="fn">414.244</span><div class="fl">AbuseIPDB</div><div class="fs">score 100 · 180d</div></div>
-        <div class="feed-card"><span class="fn">8.328</span><div class="fl">CrowdSec</div><div class="fs">tempo real</div></div>
-        <div class="feed-card"><span class="fn">1.767</span><div class="fl">Spamhaus DROP</div><div class="fs">CIDRs hostis</div></div>
-        <div class="feed-card"><span class="fn">71</span><div class="fl">ET DROP</div><div class="fs">Emerging Threats</div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.4rem">
+        <div style="text-align:center"><span style="font-size:1.3rem;font-weight:900;color:var(--verde);display:block">414.244</span><span style="font-size:.74rem">AbuseIPDB · score 100 · 180d</span></div>
+        <div style="text-align:center"><span style="font-size:1.3rem;font-weight:900;color:var(--azul);display:block">8.328</span><span style="font-size:.74rem">CrowdSec · tempo real</span></div>
+        <div style="text-align:center"><span style="font-size:1.3rem;font-weight:900;color:var(--amar);display:block">1.767</span><span style="font-size:.74rem">Spamhaus DROP · CIDRs</span></div>
+        <div style="text-align:center"><span style="font-size:1.3rem;font-weight:900;color:var(--rosa);display:block">71</span><span style="font-size:.74rem">ET DROP · Emerging Threats</span></div>
       </div>
     </div>
   </div>
@@ -627,10 +399,11 @@ code{background:var(--card2);color:var(--azul);padding:.1rem .45rem;border-radiu
 
 <hr class="divider">
 
+<!-- 05 · DETALHAMENTO TÉCNICO -->
 <section id="detalhamento" class="fade-in">
-  <div class="sec-tag">03b · Detalhamento técnico</div>
+  <div class="sec-tag">05 · Detalhamento técnico</div>
   <h2>O que cada componente detecta</h2>
-  <p class="sec-desc">Separando o que é detectado só pelo PF, só pelo Suricata, pela interseção e o que a IA acrescenta.</p>
+  <p class="sec-desc">Separando o que é detectado só pelo PF, só pelo Suricata, pela interseção dos dois, e o que a IA acrescenta — com o modelo nomeado.</p>
 
   <div class="comp-wrap">
     <table>
@@ -644,1008 +417,333 @@ code{background:var(--card2);color:var(--azul);padding:.1rem .45rem;border-radiu
       </thead>
       <tbody>
         <tr>
-          <td><strong style="color:var(--branco)">🔒 PF sozinho</strong></td>
+          <td class="td-ok">PF sozinho</td>
           <td>IPs em listas DROP · tráfego sem rota · CIDR hostil</td>
-          <td><strong style="color:var(--verde)">42.804 fluxos</strong></td>
+          <td>42.804 fluxos</td>
           <td class="td-ok">87,3% — base da defesa</td>
         </tr>
         <tr>
-          <td><strong style="color:var(--branco)">📡 Suricata sozinho</strong></td>
+          <td class="td-warn">Suricata sozinho</td>
           <td>Assinaturas de exploit · ET CINS · comportamento</td>
-          <td><strong style="color:var(--amar)">48.915 alertas</strong></td>
-          <td class="td-warn">Visibilidade — sem bloqueio</td>
+          <td>48.915 alertas</td>
+          <td class="td-muted">Visibilidade — sem bloqueio</td>
         </tr>
         <tr>
-          <td><strong style="color:var(--branco)">🔗 Interseção PF + Suricata</strong></td>
+          <td style="color:var(--azul);font-weight:700">Interseção PF + Suricata</td>
           <td>Alertas com desfecho real (Community ID)</td>
-          <td><strong style="color:var(--azul)">6.012 fluxos PASS</strong></td>
-          <td class="td-ok">Elimina falsos alarmes do IDS</td>
+          <td>6.012 fluxos PASS</td>
+          <td class="td-warn">Elimina falsos alarmes do IDS</td>
         </tr>
         <tr>
-          <td><strong style="color:var(--branco)">🤖 IA (Faro)</strong></td>
+          <td style="color:var(--rosa);font-weight:700">IA — Faro <span style="font-size:.74rem;font-weight:400;color:var(--cz)">(Claude 3.5 Sonnet · API Anthropic)</span></td>
           <td>CVE-2021-35394 Realtek · UDP 9034 · padrão de taxa</td>
-          <td><strong style="color:var(--verde)">8 alertas → 5 regras</strong></td>
+          <td>8 alertas → 5 regras</td>
           <td class="td-ok">0% FP · 100% cobertura Realtek</td>
         </tr>
         <tr>
-          <td><strong style="color:var(--branco)">🛡 CrowdSec</strong></td>
+          <td style="color:var(--verde);font-weight:700">CrowdSec</td>
           <td>IPs com histórico colaborativo em tempo real</td>
-          <td><strong style="color:var(--azul)">8.328 IPs</strong></td>
-          <td class="td-ok">Concorda: 0% incremental</td>
+          <td>8.328 IPs</td>
+          <td class="td-muted">Concorda: 0% incremental</td>
         </tr>
       </tbody>
     </table>
   </div>
 
-  <div class="resultado-box" style="margin-top:1.5rem">
-    <h3>Conclusão do detalhamento</h3>
-    <p>O PF (87,3%) e o CrowdSec cobrem a maior parte automaticamente. O Suricata fornece visibilidade. A IA acrescenta uma camada comportamental que identificou o único exploit real do período sem gerar falso positivo.</p>
+  <div style="background:linear-gradient(135deg,rgba(34,214,122,.1),rgba(79,145,255,.08));border:1px solid rgba(34,214,122,.35);border-radius:14px;padding:1.5rem;margin-top:1.5rem">
+    <strong style="color:var(--verde);font-size:.95rem">Conclusão:</strong>
+    <p style="margin-top:.4rem;font-size:.93rem">O PF (87,3%) e o CrowdSec cobrem automaticamente a maior parte. O Suricata dá visibilidade. A IA (<strong style="color:var(--branco)">Claude 3.5 Sonnet via API Anthropic</strong>) acrescenta a camada comportamental que identificou o único exploit real do período sem gerar falso positivo.</p>
   </div>
 </section>
 
 <hr class="divider">
 
-<section id="mapa" class="fade-in">
-  <div class="sec-tag">04 · Mapa de ataques</div>
-  <h2>De onde vêm os ataques</h2>
-  <p class="sec-desc">6.725 IPs externos únicos detectados em 48.915 alertas — distribuídos por mais de 40 países.</p>
-  <div style="display:flex;gap:1.4rem;flex-wrap:wrap;margin-bottom:1rem;align-items:center;font-size:.82rem">
-    <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#f04d4d;margin-right:5px;vertical-align:middle"></span>Alta &gt;1.000</span>
-    <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#f5c518;margin-right:5px;vertical-align:middle"></span>Média 100–1.000</span>
-    <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#4f91ff;margin-right:5px;vertical-align:middle"></span>Baixa &lt;100</span>
-    <span style="margin-left:auto"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#22d67a;margin-right:5px;vertical-align:middle"></span>Brasil (alvo)</span>
-  </div>
-  <div id="map-wrap" style="position:relative;border-radius:16px;overflow:hidden;background:#030b17;border:1px solid #1e3050">
-    <svg id="map-svg" style="display:block;width:100%;position:absolute;top:0;left:0"></svg>
-    <canvas id="map-canvas" style="display:block;width:100%;position:relative;z-index:2"></canvas>
-    <div id="map-tip" style="position:absolute;display:none;pointer-events:none;background:rgba(3,11,23,.96);border:1px solid #4f91ff;border-radius:8px;padding:.5rem .9rem;font-size:.82rem;color:#e8f0fe;white-space:nowrap;z-index:10"></div>
-    <div style="position:absolute;bottom:10px;right:12px;background:rgba(3,11,23,.85);border:1px solid #1e3050;border-radius:8px;padding:.4rem .8rem;font-size:.76rem;pointer-events:none;z-index:5">
-      <span style="color:#8ba3c0">IPs únicos: </span><span style="color:#4f91ff;font-weight:800">6.725</span>
-      &nbsp;<span style="color:#8ba3c0">Países: </span><span style="color:#22d67a;font-weight:800">40+</span>
-    </div>
-  </div>
-  <div class="grid-3" style="margin-top:1.5rem">
-    <div class="card">
-      <div class="card-accent" style="background:linear-gradient(90deg,#f04d4d,#7f1d1d)"></div>
-      <h3 style="font-size:.95rem">&#127467;&#127479; França / Europa Ocidental</h3>
-      <p><strong style="color:#f04d4d">10.271 alertas</strong> — maior fonte<br>Blocos 85.217.140.x · ET CINS</p>
-    </div>
-    <div class="card">
-      <div class="card-accent" style="background:linear-gradient(90deg,#f04d4d,#7f1d1d)"></div>
-      <h3 style="font-size:.95rem">&#127482;&#127480; Estados Unidos</h3>
-      <p><strong style="color:#f04d4d">6.380 alertas</strong> — AWS e DCs<br>SSH, RDP, MySQL scan</p>
-    </div>
-    <div class="card">
-      <div class="card-accent" style="background:linear-gradient(90deg,#f5c518,#92400e)"></div>
-      <h3 style="font-size:.95rem">Suíça · Holanda · Bulgária</h3>
-      <p><strong style="color:#f5c518">4.696 alertas</strong> — VPNs e proxies</p>
-    </div>
-  </div>
-</section>
-
-
-<!-- ══ RESULTADOS ══ -->
+<!-- 06 · BASELINE + RESULTADOS -->
 <section id="resultados" class="fade-in">
-  <div class="sec-tag">04 · Resultados</div>
-  <h2>5 hipóteses testadas com dados reais</h2>
+  <div class="sec-tag">06 · Resultados e baseline</div>
+  <h2>O que a IA acrescenta</h2>
+  <p class="sec-desc">Comparação direta entre a abordagem sem IA (regras por IP individual) e o Faro com classificação comportamental.</p>
 
-  <div class="hips" style="margin-top:1.5rem">
-    <div class="hip" style="border-color:rgba(34,214,122,.4)">
+  <div class="baseline-grid">
+    <div class="baseline-card" style="border-color:rgba(139,163,192,.3)">
+      <span class="bc-num" style="color:var(--cz)">4.945</span>
+      <div style="font-size:.85rem;font-weight:700;color:var(--branco)">Sem IA</div>
+      <div class="bc-label">Regras por IP individual</div>
+      <div class="bc-desc">0% de cobertura no período de teste — os IPs do período B não apareceram no período A</div>
+    </div>
+    <div class="baseline-card" style="border-color:rgba(34,214,122,.4);background:rgba(34,214,122,.05)">
+      <span class="bc-num" style="color:var(--verde)">5</span>
+      <div style="font-size:.85rem;font-weight:700;color:var(--branco)">Com o Faro</div>
+      <div class="bc-label">Regras comportamentais (porta + taxa)</div>
+      <div class="bc-desc">100% de cobertura do CVE-2021-35394 · 0% falso positivo · 336.049 fluxos benignos testados</div>
+    </div>
+  </div>
+
+  <!-- Hipóteses visuais -->
+  <h3 style="color:var(--branco);font-size:1.1rem;margin:2rem 0 1rem">5 hipóteses testadas</h3>
+  <div class="hips">
+    <div class="hip">
       <div class="hip-id" style="background:rgba(34,214,122,.15);color:var(--verde)">H1</div>
-      <div>
+      <div class="hip-text">
         <h3>Maioria já é bloqueada pelo PF</h3>
-        <p>42.639 (87,2%) em SEM REGISTRO + 165 com bloqueio explícito. <strong style="color:var(--branco)">O volume superestima o risco real em 87%.</strong></p>
+        <p>42.804 (87,3%) em SEM REGISTRO + bloqueados explícitos. O volume superestima o risco real em 87%.</p>
       </div>
       <div class="status" style="background:rgba(34,214,122,.15);color:var(--verde)">✅ Confirmada</div>
     </div>
-    <div class="hip" style="border-color:rgba(245,197,24,.35)">
+    <div class="hip">
       <div class="hip-id" style="background:rgba(245,197,24,.12);color:var(--amar)">H2</div>
-      <div>
+      <div class="hip-text">
         <h3>Divergência entre feeds explica os que passam</h3>
-        <p>Os 18 externos que passaram são STUN e Jabber (legítimos), não divergência de listas. Script <code>coletar_feeds.py</code> arquivando snapshots diários.</p>
+        <p>Os 18 externos que passaram são STUN e Jabber (legítimos), não divergência de listas. Snapshots diários arquivados.</p>
       </div>
       <div class="status" style="background:rgba(245,197,24,.12);color:var(--amar)">⚠️ Parcial</div>
     </div>
-    <div class="hip" style="border-color:rgba(139,163,192,.2)">
-      <div class="hip-id" style="background:rgba(139,163,192,.1);color:var(--cz)">H3</div>
-      <div>
+    <div class="hip">
+      <div class="hip-id" style="background:rgba(240,77,77,.12);color:var(--verm)">H3</div>
+      <div class="hip-text">
         <h3>Comportamento generaliza melhor que IP individual</h3>
         <p>IP individual (4.945 regras) = 0% cobertura. Comportamento (169 regras) = 0% cobertura. Os IPs que passam são legítimos — sem resíduo para diferenciar famílias.</p>
       </div>
-      <div class="status" style="background:rgba(139,163,192,.1);color:var(--cz)">❌ Inconclusivo</div>
+      <div class="status" style="background:rgba(240,77,77,.12);color:var(--verm)">❌ Inconclusivo</div>
     </div>
-    <div class="hip" style="border-color:rgba(34,214,122,.4)">
+    <div class="hip">
       <div class="hip-id" style="background:rgba(34,214,122,.15);color:var(--verde)">H4</div>
-      <div>
+      <div class="hip-text">
         <h3>Pipeline vs. CrowdSec</h3>
         <p>CrowdSec (8.328 IPs) concorda: 0% cobertura incremental. Ambos chegam à mesma conclusão de forma independente.</p>
       </div>
       <div class="status" style="background:rgba(34,214,122,.15);color:var(--verde)">✅ Respondida</div>
     </div>
-    <div class="hip" style="border-color:rgba(139,163,192,.2)">
-      <div class="hip-id" style="background:rgba(139,163,192,.1);color:var(--cz)">H5</div>
-      <div>
+    <div class="hip">
+      <div class="hip-id" style="background:rgba(79,145,255,.12);color:var(--azul)">H5</div>
+      <div class="hip-text">
         <h3>LLM propõe regras comparáveis às heurísticas</h3>
         <p>Sem resíduo perigoso, o LLM não tem o que propor. Quando entrar, toda proposta passa pelo simulador antes do firewall. Proteção contra injeção indireta (OWASP LLM01).</p>
       </div>
-      <div class="status" style="background:rgba(139,163,192,.1);color:var(--cz)">⏳ Sem resíduo</div>
+      <div class="status" style="background:rgba(79,145,255,.12);color:var(--azul)">⏳ Sem resíduo</div>
     </div>
   </div>
 
-  <div class="resultado-box" style="margin-top:1.5rem">
-    <h3>Resposta à pergunta de pesquisa</h3>
-    <p>
-      Os fluxos que passam são <strong style="color:var(--branco)">tráfego legítimo</strong> (STUN, Jabber, Discord, DNS, atualizações Linux).
-      <strong style="color:var(--verde)">O firewall já está funcionando corretamente.</strong>
-      O Suricata superestima o risco em 87% — e o CrowdSec confirma de forma independente.
-    </p>
-  </div>
-
-  <div class="card mt2" style="border:1px solid var(--verde);margin-top:1.5rem">
-    <div class="card-accent" style="background:linear-gradient(90deg,var(--verde),#065f46)"></div>
-    <h3>Validação com tráfego benigno</h3>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;margin-top:1rem">
-      <div style="background:var(--card2);border-radius:10px;padding:1rem;text-align:center">
-        <div style="font-size:1.8rem;font-weight:900;color:var(--verde)">0%</div>
-        <div style="font-size:.8rem;color:var(--cz)">Falso Positivo</div>
-      </div>
-      <div style="background:var(--card2);border-radius:10px;padding:1rem;text-align:center">
-        <div style="font-size:1.8rem;font-weight:900;color:var(--verde)">336.049</div>
-        <div style="font-size:.8rem;color:var(--cz)">Fluxos testados</div>
-      </div>
-      <div style="background:var(--card2);border-radius:10px;padding:1rem;text-align:center">
-        <div style="font-size:1.8rem;font-weight:900;color:var(--verde)">100%</div>
-        <div style="font-size:.8rem;color:var(--cz)">Cobertura Realtek</div>
-      </div>
-      <div style="background:var(--card2);border-radius:10px;padding:1rem;text-align:center">
-        <div style="font-size:1.8rem;font-weight:900;color:var(--verde)">5</div>
-        <div style="font-size:.8rem;color:var(--cz)">Regras ativas no PF</div>
-      </div>
-    </div>
+  <!-- Mapa de ataques -->
+  <h3 style="color:var(--branco);font-size:1.1rem;margin:2.5rem 0 .5rem">De onde vêm os ataques</h3>
+  <p style="font-size:.88rem;margin-bottom:1rem">6.725 IPs externos únicos em 48.915 alertas — distribuídos por mais de 40 países.</p>
+  <div class="mapa-wrap">
+    <svg viewBox="0 0 600 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:600px;display:block;margin:0 auto">
+      <!-- França -->
+      <circle cx="240" cy="80" r="38" fill="#4f91ff" opacity=".7"/>
+      <text x="240" y="76" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">🇫🇷 França</text>
+      <text x="240" y="90" text-anchor="middle" fill="#fff" font-size="10">10.271 alertas</text>
+      <!-- EUA -->
+      <circle cx="100" cy="90" r="30" fill="#22d67a" opacity=".7"/>
+      <text x="100" y="86" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">🇺🇸 EUA</text>
+      <text x="100" y="99" text-anchor="middle" fill="#fff" font-size="10">6.380</text>
+      <!-- Suíça+Holanda+Bulgária -->
+      <circle cx="340" cy="90" r="25" fill="#f5c518" opacity=".7"/>
+      <text x="340" y="86" text-anchor="middle" fill="#111" font-size="9" font-weight="bold">CH·NL·BG</text>
+      <text x="340" y="98" text-anchor="middle" fill="#111" font-size="9">4.696</text>
+      <!-- China -->
+      <circle cx="470" cy="85" r="20" fill="#e879f9" opacity=".65"/>
+      <text x="470" y="81" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">🇨🇳 China</text>
+      <text x="470" y="92" text-anchor="middle" fill="#fff" font-size="9">3.200+</text>
+      <!-- Outros -->
+      <circle cx="560" cy="100" r="14" fill="#8ba3c0" opacity=".5"/>
+      <text x="560" y="104" text-anchor="middle" fill="#fff" font-size="8">+36 países</text>
+      <!-- Brasil (alvo) -->
+      <rect x="140" y="150" width="10" height="10" rx="2" fill="#f04d4d"/>
+      <text x="156" y="159" fill="#f04d4d" font-size="10" font-weight="bold">Brasil (alvo)</text>
+      <text x="300" y="185" text-anchor="middle" fill="#8ba3c0" font-size="9">Tamanho proporcional ao número de alertas</text>
+    </svg>
   </div>
 </section>
 
 <hr class="divider">
 
+<!-- 07 · VÍDEO -->
+<section id="video" class="fade-in">
+  <div class="sec-tag">07 · Vídeo do projeto</div>
+  <h2>O Faro em 2 minutos</h2>
+  <p class="sec-desc">Pipeline correlacionando 48.915 alertas, identificando o risco real e propondo regras no OPNsense via API.</p>
+  <div class="video-wrap">
+    <video controls preload="metadata" poster="">
+      <source src="assets/faro_video.mp4" type="video/mp4">
+      <track kind="subtitles" src="assets/faro.vtt" srclang="pt" label="Português" default>
+      Seu navegador não reproduz vídeo. <a href="assets/faro_video.mp4" style="color:var(--azul)">Baixe o MP4.</a>
+    </video>
+  </div>
+  <div style="margin-top:1rem;display:flex;gap:1rem;flex-wrap:wrap">
+    <div style="font-size:.82rem;color:var(--cz)">2:28 · 720p · narrado em português</div>
+    <div style="font-size:.82rem;color:var(--amar)">Em produção: versão 1080p + legendas .vtt</div>
+  </div>
+</section>
+
 <hr class="divider">
 
+<!-- 08 · EVOLUÇÃO / LINHA DO TEMPO -->
 <section id="evolucao" class="fade-in">
-  <div class="sec-tag">06 · Evolução</div>
-  <h2>9 apresentações, dois pivôs, um produto</h2>
-  <p class="sec-desc">De logs de servidor web até um pipeline de firewall em produção.</p>
+  <div class="sec-tag">08 · Evolução</div>
+  <h2>10 apresentações, dois pivôs, um produto</h2>
+  <p class="sec-desc">O combinado em cada aula e o que foi entregue — do CIGA ao pipeline de firewall em produção.</p>
 
   <div class="tl">
     <div class="tl-item">
-      <div class="tl-dot" style="background:#8ba3c0"></div>
+      <div class="tl-dot" style="background:var(--cz)"></div>
       <div class="tl-data">08/09 · Pres. 1</div>
       <h4>CIGA — extração de CIs com OCR + LLM</h4>
-      <p>Combinado: encontrar um problema em que IA faça sentido de fato.</p>
+      <div class="tl-combined">Combinado: encontrar um problema em que IA faça sentido de fato.</div>
+      <div class="tl-status">✅ Pivotou para firewall</div>
     </div>
     <div class="tl-item">
-      <div class="tl-dot" style="background:#f5c518"></div>
+      <div class="tl-dot" style="background:var(--azul)"></div>
       <div class="tl-data">15/09 · Pivô 1</div>
       <h4>Score de risco em logs de servidores web</h4>
-      <p>Combinado: caracterizar os logs e rodar modelo sobre 1 mês de um servidor.</p>
+      <div class="tl-combined">Combinado: caracterizar os logs e rodar modelo sobre 1 mês de um servidor.</div>
+      <div class="tl-status">✅ Concluído</div>
     </div>
     <div class="tl-item">
-      <div class="tl-dot" style="background:#4f91ff"></div>
+      <div class="tl-dot" style="background:var(--azul)"></div>
       <div class="tl-data">22/09 · Pres. 3</div>
       <h4>Laboratório físico montado</h4>
-      <p>Combinado: desenho arquitetural mostrando onde entra a IA.</p>
+      <div class="tl-combined">Combinado: desenho arquitetural mostrando onde entra a IA.</div>
+      <div class="tl-status">✅ Concluído</div>
     </div>
     <div class="tl-item">
-      <div class="tl-dot" style="background:#4f91ff"></div>
+      <div class="tl-dot" style="background:var(--azul)"></div>
       <div class="tl-data">29/09 · Pres. 4</div>
       <h4>Honeypot Windows em DMZ — 1,3M registros em 20h</h4>
-      <p>Combinado: filtrar os IPs por listas negras e usar IA no que restar.</p>
+      <div class="tl-combined">Combinado: filtrar IPs por listas negras e usar IA no que restar.</div>
+      <div class="tl-status">✅ Concluído</div>
     </div>
     <div class="tl-item">
-      <div class="tl-dot" style="background:#f04d4d"></div>
+      <div class="tl-dot" style="background:var(--verde)"></div>
       <div class="tl-data">07/10 · Pivô 2</div>
       <h4>Nasce o Faro — geração de regras para o OPNsense</h4>
-      <p>Combinado: validar com tráfego benigno e malicioso antes de produção.</p>
+      <div class="tl-combined">Combinado: validar com tráfego benigno e malicioso antes de produção.</div>
+      <div class="tl-status">✅ Concluído — 0% FP · 336.049 fluxos</div>
     </div>
     <div class="tl-item">
-      <div class="tl-dot" style="background:#22d67a"></div>
+      <div class="tl-dot" style="background:var(--verde)"></div>
       <div class="tl-data">13/10 · Pres. 6</div>
       <h4>Filtragem em camadas — 48.915 → 57 IPs</h4>
-      <p>Combinado: detalhar as listas e assinaturas. Community ID une EVE e filterlog.</p>
+      <div class="tl-combined">Combinado: detalhar as listas e assinaturas. Community ID une EVE e filterlog.</div>
+      <div class="tl-status">✅ Concluído</div>
     </div>
     <div class="tl-item">
-      <div class="tl-dot" style="background:#22d67a"></div>
+      <div class="tl-dot" style="background:var(--verde)"></div>
       <div class="tl-data">20/10 · Pres. 7</div>
       <h4>Realtek CVE-2021-35394 — 5 regras via API</h4>
-      <p>Combinado: desenho arquitetural C4 e especificação das regras da IA.</p>
+      <div class="tl-combined">Combinado: desenho arquitetural C4 e especificação das regras da IA.</div>
+      <div class="tl-status">✅ C4 publicado — 2 vistas</div>
     </div>
     <div class="tl-item">
-      <div class="tl-dot" style="background:#22d67a"></div>
+      <div class="tl-dot" style="background:var(--verde)"></div>
       <div class="tl-data">03/11 · Pres. 8</div>
       <h4>Fluxo de dados completo + pipeline reproduzível</h4>
-      <p>Combinado: análise dos 31 dias de logs — o que cada componente detecta.</p>
+      <div class="tl-combined">Combinado: análise dos 31 dias de logs — o que cada componente detecta.</div>
+      <div class="tl-status">✅ Detalhamento técnico publicado</div>
     </div>
     <div class="tl-item">
-      <div class="tl-dot" style="background:#22d67a;border:2px solid #e8f0fe"></div>
+      <div class="tl-dot" style="background:var(--verde)"></div>
       <div class="tl-data">10/11 · Pres. 9</div>
       <h4>31 dias de coleta — site publicado — 0% falso positivo</h4>
-      <p>Combinado: arquitetura C4 nas duas vistas e detalhamento técnico por componente.</p>
+      <div class="tl-combined">Combinado: arquitetura C4 nas duas vistas e detalhamento técnico por componente.</div>
+      <div class="tl-status">✅ Site ao ar em liaa-aparecido.github.io</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot" style="background:var(--azul);border-color:var(--azul);box-shadow:0 0 8px var(--azul)"></div>
+      <div class="tl-data">24/11 · Pres. 10 · atual</div>
+      <h4>Revisão final — modelo nomeado, baseline, números revisados</h4>
+      <div class="tl-combined">Combinado: nomear o modelo de IA (Claude 3.5 Sonnet), descrever a validação, incluir baseline.</div>
+      <div class="tl-status">✅ Este site — entrega final até 17/12</div>
     </div>
   </div>
 </section>
 
 <hr class="divider">
 
-<section id="caminhos" class="fade-in">
-  <div class="sec-tag">08 · Combinado e entregue</div>
-  <h2>O que foi pedido e o que foi feito</h2>
-  <p class="sec-desc">6 caminhos sugeridos pelo professor em 20/10/2026 — status de cada um.</p>
-
-  <div class="entreg-grid">
-    <div class="entreg">
-      <span class="ei">🧪</span>
-      <div><h4>Validação com tráfego benigno</h4>
-      <p><span class="ok">✅ Concluído</span> — 0% FP · 336.049 fluxos · 100% cobertura Realtek</p></div>
-    </div>
-    <div class="entreg">
-      <span class="ei">🤖</span>
-      <div><h4>Comparar modelos na seleção</h4>
-      <p><span class="pend">⚠️ Parcial</span> — arquitetura permite trocar modelo; comparação fica pós-disciplina</p></div>
-    </div>
-    <div class="entreg">
-      <span class="ei">📋</span>
-      <div><h4>Regras comportamentais além de assinaturas</h4>
-      <p><span class="ok">✅ Concluído</span> — família porta+taxa em <code>avaliar_familias.py</code> · 0% colateral</p></div>
-    </div>
-    <div class="entreg">
-      <span class="ei">🗺</span>
-      <div><h4>Mapa OPNsense × ModSecurity</h4>
-      <p><span class="ok">✅ Concluído</span> — <code>docs/mapa_cobertura.md</code> com 48.915 alertas classificados</p></div>
-    </div>
-    <div class="entreg">
-      <span class="ei">🤝</span>
-      <div><h4>Colaboração com projeto ModSecurity</h4>
-      <p><span class="pend">⏳ Futuro</span> — identificado como sinergia; aguarda contato após a disciplina</p></div>
-    </div>
-    <div class="entreg">
-      <span class="ei">📄</span>
-      <div><h4>Publicação como estudo de caso</h4>
-      <p><span class="ok">✅ Base pronta</span> — pipeline reproduzível, dados reais, métricas mensuráveis</p></div>
-    </div>
-  </div>
-</section>
-
-<hr class="divider">
-
-<!-- ══ VÍDEO ══ -->
-<section id="video" class="fade-in">
-  <div class="sec-tag">09 · Vídeo do projeto</div>
-  <h2>O Faro em 2 minutos</h2>
-  <p class="sec-desc">
-    Como o pipeline correlaciona 48.915 alertas do Suricata, identifica o risco real e propõe
-    regras de bloqueio no OPNsense via API — sem LLM escrevendo direto no firewall.
-  </p>
-
-  <div style="
-    background:var(--card);
-    border:1px solid var(--line);
-    border-radius:16px;
-    overflow:hidden;
-    max-width:900px;
-    margin:0 auto;
-    box-shadow:0 8px 40px rgba(0,0,0,.5);
-  ">
-    <!-- Barra de topo decorativa -->
-    <div style="height:4px;background:linear-gradient(90deg,var(--azul),var(--verde),var(--rosa))"></div>
-
-    <!-- Player de vídeo -->
-    <video
-      id="faro-video"
-      controls
-      preload="metadata"
-      poster=""
-      style="width:100%;display:block;background:#030b17;"
-    >
-      <source src="assets/faro_video.mp4" type="video/mp4">
-      Seu navegador não suporta o elemento de vídeo.
-      <a href="assets/faro_video.mp4" style="color:var(--azul)">Baixar o vídeo</a>
-    </video>
-
-    <!-- Legenda inferior -->
-    <div style="padding:1rem 1.4rem;display:flex;gap:1rem;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line)">
-      <div style="display:flex;gap:1.5rem;flex-wrap:wrap;flex:1">
-        <span style="font-size:.82rem;color:var(--cz)">⏱ ~2 minutos</span>
-        <span style="font-size:.82rem;color:var(--cz)">🎬 9 cenas</span>
-        <span style="font-size:.82rem;color:var(--cz)">📐 1280×720 · H.264</span>
-      </div>
-      <a href="assets/faro_video.mp4" download
-         style="
-           background:var(--azul2);color:#fff;
-           padding:.4rem 1rem;border-radius:7px;
-           font-size:.82rem;font-weight:700;text-decoration:none;
-           transition:background .2s;
-         "
-         onmouseover="this.style.background='#4f91ff'"
-         onmouseout="this.style.background='#2563eb'"
-      >⬇ Baixar MP4</a>
-    </div>
-  </div>
-
-  <!-- Sumário das cenas -->
-  <div class="grid-3" style="margin-top:1.8rem;max-width:900px;margin-left:auto;margin-right:auto">
-    <div class="card" style="padding:1rem">
-      <div style="font-size:.75rem;color:var(--azul);font-weight:700;margin-bottom:.3rem">CENAS 0–1</div>
-      <p style="font-size:.88rem">Título e cenário: OPNsense, Suricata, 48.915 alertas e 31 dias de coleta real</p>
-    </div>
-    <div class="card" style="padding:1rem">
-      <div style="font-size:.75rem;color:var(--amar);font-weight:700;margin-bottom:.3rem">CENAS 2–3</div>
-      <p style="font-size:.88rem">O problema do volume vs. risco real · Community ID unindo os dois sistemas</p>
-    </div>
-    <div class="card" style="padding:1rem">
-      <div style="font-size:.75rem;color:var(--verde);font-weight:700;margin-bottom:.3rem">CENAS 4–8</div>
-      <p style="font-size:.88rem">As 3 trilhas · Split temporal · CVE-2021-35394 Realtek bloqueado · 0% falso positivo</p>
-    </div>
-  </div>
-</section>
-
-<hr class="divider">
-
-<!-- ══ ENTREGÁVEIS ══ -->
-<section class="fade-in">
-  <div class="sec-tag">09 · Entregáveis</div>
-  <h2>Status da entrega</h2>
-  <div class="entreg-grid">
-    <div class="entreg">
-      <span class="ei">📦</span>
-      <div><h4>Pipeline reproduzível</h4>
-      <p><span class="ok">✅ Concluído</span> — 66 arquivos, 140 testes, release v1.0 no GitHub</p></div>
-    </div>
-    <div class="entreg">
-      <span class="ei">🔽</span>
-      <div><h4>Funil com 3 trilhas</h4>
-      <p><span class="ok">✅ Concluído</span> — interna (6.495), reputação (1.377), comportamento (20)</p></div>
-    </div>
-    <div class="entreg">
-      <span class="ei">⚖️</span>
-      <div><h4>Comparação com CrowdSec</h4>
-      <p><span class="ok">✅ Concluído</span> — 4 famílias em 31 dias, split temporal A/B</p></div>
-    </div>
-    <div class="entreg">
-      <span class="ei">🏗️</span>
-      <div><h4>Desenho arquitetural (C4)</h4>
-      <p><span class="ok">✅ Publicado</span> — C4 nível 1 e 2 no site do professor</p></div>
-    </div>
-    <div class="entreg">
-      <span class="ei">🌐</span>
-      <div><h4>Site do projeto</h4>
-      <p><span class="ok">✅ Concluído</span> — este site, com contexto, problema, solução, evolução</p></div>
-    </div>
-    <div class="entreg">
-      <span class="ei">🧪</span>
-      <div><h4>Validação com tráfego benigno</h4>
-      <p><span class="ok">✅ Concluído</span> — <strong style="color:var(--verde)">0% de falso positivo</strong> · 336.049 fluxos · 100% cobertura Realtek</p></div>
-    </div>
-    <div class="entreg">
-      <span class="ei">📐</span>
-      <div><h4>Especificação das regras da IA</h4>
-      <p><span class="ok">✅ Concluído</span> — critérios, prompt, fluxo de decisão, schema JSON em <code>docs/especificacao_ia.md</code></p></div>
-    </div>
-    <div class="entreg">
-      <span class="ei">📊</span>
-      <div><h4>Mapa OPNsense × ModSecurity</h4>
-      <p><span class="ok">✅ Concluído</span> — tabela de 48.915 alertas por tipo, cobertura e recomendações em <code>docs/mapa_cobertura.md</code></p></div>
-    </div>
-  </div>
-</section>
-
-
-<hr class="divider">
-
-<!-- ══ RAG ══ -->
+<!-- 09 · RAG (resumido) -->
 <section id="rag" class="fade-in">
-  <div class="sec-tag">10 · Faro RAG</div>
-  <h2>O analista pergunta.<br><span style="background:linear-gradient(135deg,var(--rosa),var(--azul));-webkit-background-clip:text;-webkit-text-fill-color:transparent">O Faro já sabe onde está.</span></h2>
-  <p class="sec-desc">
-    Com 48.915 alertas, 10 documentos técnicos e logs espalhados em múltiplos arquivos,
-    o analista de TI não tem tempo de ler tudo para responder uma pergunta simples.
-    O Faro faz isso em segundos.
-  </p>
+  <div class="sec-tag">09 · Faro RAG</div>
+  <h2>O analista pergunta. O Faro já sabe.</h2>
+  <p class="sec-desc">Com 48.915 alertas e 10 documentos técnicos, o analista busca em segundos — sem abrir arquivos.</p>
 
-  <!-- ── Problema concreto ── -->
-  <div style="background:rgba(240,77,77,.07);border:1px solid rgba(240,77,77,.3);border-radius:14px;padding:1.6rem;margin-bottom:1.8rem">
-    <div style="display:flex;align-items:center;gap:.7rem;margin-bottom:1rem">
-      <span style="font-size:1.5rem">🔥</span>
-      <h3 style="color:var(--verm);margin:0">O problema que o Faro RAG resolve</h3>
+  <table class="rag-table">
+    <thead><tr><th>Situação</th><th>Sem o Faro</th><th>Com o Faro</th></tr></thead>
+    <tbody>
+      <tr><td>Alerta novo — já visto antes?</td><td style="color:var(--verm)">Grep manual em 6 arquivos</td><td class="td-ok">Pergunta natural → resposta em &lt;10s</td></tr>
+      <tr><td>CVE novo — afeta o ambiente?</td><td style="color:var(--verm)">Lê relatório inteiro</td><td class="td-ok">Faro cita o trecho exato</td></tr>
+      <tr><td>IP bloqueado — qual a justificativa?</td><td style="color:var(--verm)">Abre CSV, filtra, cruza</td><td class="td-ok">Pergunta direta → alerta + regra + Δt</td></tr>
+    </tbody>
+  </table>
+
+  <div class="rag-code">
+    <span style="color:var(--verde)"># indexar uma vez</span><br>
+    python3 faro_rag/faro_rag.py index<br>
+    <span style="color:var(--verde)"># perguntar</span><br>
+    python3 faro_rag/faro_rag.py ask <span style="color:var(--amar)">"Quais IPs foram bloqueados pelo CVE Realtek?"</span>
+  </div>
+
+  <details style="margin-top:1rem">
+    <summary>Configuração do índice e modelos suportados</summary>
+    <div class="details-body">
+      54 chunks indexados · 10 documentos · MiniLM-L6-v2 (384 dimensões) · FAISS cosine sim · &lt;10s por consulta (CPU).<br><br>
+      <strong style="color:var(--branco)">Configure uma variável de ambiente:</strong><br>
+      <code>OPENAI_API_KEY</code> → gpt-4o-mini · <code>ANTHROPIC_API_KEY</code> → claude-3-haiku · <code>OLLAMA_URL</code> → llama3 (100% local) · Sem chave → só os trechos encontrados.
     </div>
-    <div class="grid-2" style="gap:1rem">
-      <div>
-        <p style="font-size:.92rem;line-height:1.9;color:var(--cz)">
-          Um alerta entra às 2h da manhã. O analista precisa decidir em minutos:
-          <strong style="color:var(--branco)">esse IP já apareceu antes? Qual regra cobre isso? Esse CVE foi documentado aqui?</strong>
-        </p>
-        <p style="font-size:.92rem;line-height:1.9;color:var(--cz);margin-top:.8rem">
-          Sem o Faro: ele abre 10 arquivos, usa Ctrl+F em cada um, cruza manualmente.
-          Leva <strong style="color:var(--verm)">15–30 minutos</strong> para uma resposta que pode estar em 3 linhas de um relatório.
-        </p>
-      </div>
-      <div>
-        <p style="font-size:.92rem;line-height:1.9;color:var(--cz)">
-          Com o Faro: digita a pergunta em linguagem natural.
-          O sistema fareja os documentos, encontra os trechos exatos e entrega uma resposta em
-          <strong style="color:var(--verde)">menos de 10 segundos</strong> — com a fonte de cada informação citada (após o primeiro carregamento do modelo).
-        </p>
-        <p style="font-size:.92rem;line-height:1.9;color:var(--cz);margin-top:.8rem">
-          Sem alucinação: o LLM só pode usar o que foi recuperado.
-          <strong style="color:var(--branco)">Se não está nos documentos, o Faro diz que não está.</strong>
-        </p>
-      </div>
-    </div>
-  </div>
-
-  <!-- ── Comparativo antes / depois ── -->
-  <div class="comp-wrap" style="margin-bottom:1.8rem">
-    <table>
-      <thead>
-        <tr>
-          <th>Situação do analista de TI</th>
-          <th>Sem o Faro</th>
-          <th>Com o Faro</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><strong style="color:var(--branco)">Alerta novo — já visto antes?</strong></td>
-          <td style="color:var(--verm)">Grep manual em 6 arquivos de log</td>
-          <td class="td-ok">Pergunta em linguagem natural → resposta em &lt;10s</td>
-        </tr>
-        <tr>
-          <td><strong style="color:var(--branco)">CVE novo — afeta o ambiente?</strong></td>
-          <td style="color:var(--verm)">Lê relatório inteiro para achar o trecho</td>
-          <td class="td-ok">Faro cita o trecho exato com número da seção</td>
-        </tr>
-        <tr>
-          <td><strong style="color:var(--branco)">IP bloqueado — qual a justificativa?</strong></td>
-          <td style="color:var(--verm)">Abre CSV, filtra, cruza com doc de regras</td>
-          <td class="td-ok">Pergunta direta → retorna alerta + regra + Δt correlação</td>
-        </tr>
-        <tr>
-          <td><strong style="color:var(--branco)">Relatório para o gestor</strong></td>
-          <td style="color:var(--verm)">Redige manualmente compilando vários arquivos</td>
-          <td class="td-ok">Faro recupera os dados; analista valida e assina</td>
-        </tr>
-        <tr>
-          <td><strong style="color:var(--branco)">Novo analista na equipe</strong></td>
-          <td style="color:var(--verm)">Semanas para absorver a base de documentos</td>
-          <td class="td-ok">Pergunta o que precisa saber; Faro explica com contexto</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-
-  <!-- ── Como funciona (diagrama limpo) ── -->
-  <div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.6rem;margin-bottom:1.5rem;overflow-x:auto">
-    <div class="card-accent" style="background:linear-gradient(90deg,var(--rosa),#7c3aed);margin:-1.6rem -1.6rem 1.4rem"></div>
-    <h3 style="margin-bottom:1.4rem;color:var(--branco)">Como o Faro fareja e responde</h3>
-    <div style="display:flex;align-items:stretch;justify-content:center;flex-wrap:wrap;gap:.5rem">
-
-      <div style="background:#0d1b2a;border:1px solid var(--line);border-radius:10px;padding:1rem .9rem;text-align:center;min-width:120px;flex:1">
-        <div style="font-size:1.6rem;margin-bottom:.5rem">📂</div>
-        <div style="color:var(--branco);font-weight:700;font-size:.82rem">.md · .txt · .pdf</div>
-        <div style="color:var(--cz);font-size:.72rem;margin-top:.2rem">corpus do projeto</div>
-      </div>
-
-      <div style="display:flex;align-items:center;color:var(--azul);font-size:1.1rem">⟶</div>
-
-      <div style="background:rgba(232,121,249,.08);border:1px solid rgba(232,121,249,.3);border-radius:10px;padding:1rem .9rem;text-align:center;min-width:120px;flex:1">
-        <div style="font-size:1.6rem;margin-bottom:.5rem">✂️</div>
-        <div style="color:var(--branco);font-weight:700;font-size:.82rem">Picar</div>
-        <div style="color:var(--cz);font-size:.72rem;margin-top:.2rem">chunks ~500 tokens<br>overlap 80</div>
-      </div>
-
-      <div style="display:flex;align-items:center;color:var(--azul);font-size:1.1rem">⟶</div>
-
-      <div style="background:rgba(79,145,255,.08);border:1px solid rgba(79,145,255,.3);border-radius:10px;padding:1rem .9rem;text-align:center;min-width:120px;flex:1">
-        <div style="font-size:1.6rem;margin-bottom:.5rem">🧠</div>
-        <div style="color:var(--branco);font-weight:700;font-size:.82rem">Embeddings</div>
-        <div style="color:var(--cz);font-size:.72rem;margin-top:.2rem">MiniLM-L6-v2<br>384 dimensões</div>
-      </div>
-
-      <div style="display:flex;align-items:center;color:var(--azul);font-size:1.1rem">⟶</div>
-
-      <div style="background:rgba(34,214,122,.08);border:1px solid rgba(34,214,122,.3);border-radius:10px;padding:1rem .9rem;text-align:center;min-width:120px;flex:1">
-        <div style="font-size:1.6rem;margin-bottom:.5rem">📦</div>
-        <div style="color:var(--branco);font-weight:700;font-size:.82rem">FAISS</div>
-        <div style="color:var(--cz);font-size:.72rem;margin-top:.2rem">índice vetorial<br>cosine sim</div>
-      </div>
-
-      <div style="display:flex;align-items:center;color:var(--azul);font-size:1.1rem">⟶</div>
-
-      <div style="background:rgba(245,197,24,.08);border:1px solid rgba(245,197,24,.3);border-radius:10px;padding:1rem .9rem;text-align:center;min-width:120px;flex:1">
-        <div style="font-size:1.6rem;margin-bottom:.5rem">🐕</div>
-        <div style="color:var(--branco);font-weight:700;font-size:.82rem">Farejar</div>
-        <div style="color:var(--cz);font-size:.72rem;margin-top:.2rem">pergunta → vetor<br>top-k trechos</div>
-      </div>
-
-      <div style="display:flex;align-items:center;color:var(--azul);font-size:1.1rem">⟶</div>
-
-      <div style="background:rgba(232,121,249,.08);border:1px solid rgba(232,121,249,.3);border-radius:10px;padding:1rem .9rem;text-align:center;min-width:120px;flex:1">
-        <div style="font-size:1.6rem;margin-bottom:.5rem">🤖</div>
-        <div style="color:var(--branco);font-weight:700;font-size:.82rem">LLM</div>
-        <div style="color:var(--cz);font-size:.72rem;margin-top:.2rem">resposta só com<br>o que foi achado</div>
-      </div>
-
-    </div>
-  </div>
-
-  <!-- ── Perguntas reais que o TI faria ── -->
-  <div style="margin-bottom:1.8rem">
-    <h3 style="color:var(--branco);margin-bottom:1rem">Perguntas que o analista pode fazer agora</h3>
-    <div style="display:flex;flex-direction:column;gap:.6rem">
-
-      <div style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem 1.2rem;display:flex;align-items:flex-start;gap:1rem">
-        <span style="font-size:1.2rem;flex-shrink:0">🔍</span>
-        <div>
-          <div style="color:var(--amar);font-weight:700;font-size:.82rem;margin-bottom:.2rem">INVESTIGAÇÃO DE INCIDENTE</div>
-          <p style="font-size:.9rem;color:var(--branco);margin:0">"O que é o CVE-2021-35394 e como o projeto lidou com ele?"</p>
-          <p style="font-size:.82rem;color:var(--cz);margin-top:.3rem">→ Faro encontra no relatório da entrega 5: Realtek SDK RCE via UDP 9034, 8 alertas, 5 bloqueados, trilha comportamento.</p>
-        </div>
-      </div>
-
-      <div style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem 1.2rem;display:flex;align-items:flex-start;gap:1rem">
-        <span style="font-size:1.2rem;flex-shrink:0">📋</span>
-        <div>
-          <div style="color:var(--azul);font-weight:700;font-size:.82rem;margin-bottom:.2rem">DOCUMENTAÇÃO / AUDITORIA</div>
-          <p style="font-size:.9rem;color:var(--branco);margin:0">"Qual a justificativa técnica para a regra que bloqueia a porta 9034 UDP?"</p>
-          <p style="font-size:.82rem;color:var(--cz);margin-top:.3rem">→ Faro cita o trecho do relatório: assinatura SID 2044008, CVE, vetor UDP sem autenticação e critérios de seleção do correlacionador.</p>
-        </div>
-      </div>
-
-      <div style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem 1.2rem;display:flex;align-items:flex-start;gap:1rem">
-        <span style="font-size:1.2rem;flex-shrink:0">📊</span>
-        <div>
-          <div style="color:var(--verde);font-weight:700;font-size:.82rem;margin-bottom:.2rem">RELATÓRIO GERENCIAL</div>
-          <p style="font-size:.9rem;color:var(--branco);margin:0">"Qual foi o resultado das hipóteses do projeto?"</p>
-          <p style="font-size:.82rem;color:var(--cz);margin-top:.3rem">→ Faro recupera dos documentos: H1 confirmada (87,3%), H3/H4 inconclusivas (0% cobertura incremental em todas as famílias).</p>
-        </div>
-      </div>
-
-      <div style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem 1.2rem;display:flex;align-items:flex-start;gap:1rem">
-        <span style="font-size:1.2rem;flex-shrink:0">🛠</span>
-        <div>
-          <div style="color:var(--rosa);font-weight:700;font-size:.82rem;margin-bottom:.2rem">ENTENDIMENTO DO SISTEMA</div>
-          <p style="font-size:.9rem;color:var(--branco);margin:0">"O Suricata roda em modo IDS ou IPS? Em qual interface?"</p>
-          <p style="font-size:.82rem;color:var(--cz);margin-top:.3rem">→ Faro encontra na ficha do dataset: IDS (wire/pcap), interface igb0 (WAN física), versão 8.0.8.</p>
-        </div>
-      </div>
-
-    </div>
-  </div>
-
-  <!-- ── Terminal ── -->
-  <div style="background:rgba(3,11,23,.95);border:1px solid var(--line);border-radius:12px;padding:1.4rem;margin-bottom:1.5rem;font-family:monospace;font-size:.82rem;overflow-x:auto">
-    <div style="color:var(--cz);margin-bottom:.8rem;font-family:'Segoe UI',sans-serif;font-size:.85rem;font-weight:700">Terminal — como usar</div>
-    <div><span style="color:var(--cz)"># 1. Indexar uma vez (Faro fareja tudo)</span></div>
-    <div style="color:var(--branco);margin:.25rem 0 .8rem">python3 faro_rag/faro_rag.py index</div>
-    <div><span style="color:var(--cz)"># 2. Perguntar qualquer coisa sobre o projeto</span></div>
-    <div style="color:var(--branco);margin:.25rem 0 .8rem">python3 faro_rag/faro_rag.py ask <span style="color:var(--amar)">"Quais IPs foram bloqueados pelo CVE Realtek?"</span></div>
-    <div><span style="color:var(--cz)"># 3. Ver só os trechos encontrados, sem LLM</span></div>
-    <div style="color:var(--branco);margin:.25rem 0 .8rem">python3 faro_rag/faro_rag.py ask <span style="color:var(--amar)">"Como funciona a correlação Suricata × PF?"</span> --sem-llm</div>
-    <div><span style="color:var(--cz)"># 4. Ver estatísticas do índice</span></div>
-    <div style="color:var(--branco);margin:.25rem 0">python3 faro_rag/faro_rag.py stats</div>
-  </div>
-
-  <!-- ── Métricas + LLMs ── -->
-  <div class="grid-2">
-    <div class="card">
-      <div class="card-accent" style="background:linear-gradient(90deg,var(--azul),var(--azul2))"></div>
-      <h3>Índice atual <span style="font-size:.78rem;color:var(--cz);font-weight:400">(documentos da entrega 5)</span></h3>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:1rem">
-        <div style="background:var(--card2);border-radius:8px;padding:.8rem;text-align:center">
-          <div style="font-size:1.6rem;font-weight:900;color:var(--azul)">54</div>
-          <div style="font-size:.75rem;color:var(--cz)">chunks indexados</div>
-        </div>
-        <div style="background:var(--card2);border-radius:8px;padding:.8rem;text-align:center">
-          <div style="font-size:1.6rem;font-weight:900;color:var(--verde)">10</div>
-          <div style="font-size:.75rem;color:var(--cz)">documentos farejados</div>
-        </div>
-        <div style="background:var(--card2);border-radius:8px;padding:.8rem;text-align:center">
-          <div style="font-size:1.6rem;font-weight:900;color:var(--amar)">384</div>
-          <div style="font-size:.75rem;color:var(--cz)">dimensões do vetor</div>
-        </div>
-        <div style="background:var(--card2);border-radius:8px;padding:.8rem;text-align:center">
-          <div style="font-size:1.6rem;font-weight:900;color:var(--rosa)">&lt;10s</div>
-          <div style="font-size:.75rem;color:var(--cz)">por consulta (CPU)</div>
-        </div>
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-accent" style="background:linear-gradient(90deg,var(--verde),#065f46)"></div>
-      <h3>Funciona com qualquer LLM</h3>
-      <p style="font-size:.88rem;margin-bottom:.8rem;color:var(--cz)">Configure uma variável de ambiente e o Faro usa automaticamente:</p>
-      <ul style="padding-left:1.1rem;font-size:.88rem;line-height:2.1">
-        <li><code>OPENAI_API_KEY</code> → <strong style="color:var(--branco)">gpt-4o-mini</strong></li>
-        <li><code>ANTHROPIC_API_KEY</code> → <strong style="color:var(--branco)">claude-3-haiku</strong></li>
-        <li><code>OLLAMA_URL</code> → <strong style="color:var(--branco)">llama3 (100% local, sem custo)</strong></li>
-        <li>Sem chave → só os trechos encontrados</li>
-      </ul>
-    </div>
-  </div>
-
-  <!-- ── Resultado destaque ── -->
-  <div class="resultado-box" style="margin-top:1.5rem">
-    <h3>O que isso muda para o analista de TI</h3>
-    <p>
-      O tempo gasto pesquisando documentos é tempo que não foi gasto investigando a ameaça.
-      O Faro não substitui o analista — ele elimina a parte mecânica:
-      <strong style="color:var(--branco)">achar o trecho certo no documento certo na hora certa.</strong>
-      O analista faz o que só ele pode fazer: interpretar, decidir e agir.
-    </p>
-  </div>
+  </details>
 </section>
 
 <hr class="divider">
 
+<!-- FOOTER -->
 <footer>
-  <p><strong>Aparecido de Souza Vieira Junior</strong> · Mestrado 2026 · UNIPAMPA · Disciplina LIAA · Prof. Diego Kreutz</p>
+  <strong>Faro · Regras de Firewall com IA</strong><br>
+  Aparecido de Souza Vieira Junior · LIAA 2026/2 · PPGES Unipampa · Prof. Diego Kreutz
   <div class="footer-links">
-    <a href="https://github.com/liaa-aparecido/firewall-ia" target="_blank">📦 Repositório do código</a>
-    <a href="https://unipampa4all.github.io/disciplinas/liaa/20262/aparecido_regras_firewall_v2.html" target="_blank">📋 Avaliação do professor</a>
-    <a href="https://github.com/liaa-aparecido/liaa-aparecido.github.io" target="_blank">🌐 Repositório do site</a>
+    <a href="https://github.com/liaa-aparecido/firewall-ia" target="_blank">GitHub</a>
+    <a href="https://unipampa4all.github.io/disciplinas/liaa/20262/projetos_html/aparecido-firewall.html" target="_blank">Mapa da turma</a>
+    <a href="https://unipampa4all.github.io/disciplinas/liaa/20262/projetos_html/index.html" target="_blank">LIAA 2026/2</a>
   </div>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 <script>
-/* ══════════════════════════════════════════════════════
-   PARTÍCULAS DE FUNDO
-══════════════════════════════════════════════════════ */
-(function() {
-  var c = document.getElementById('particles');
-  if (!c) return;
-  var cols = ['#4f91ff','#22d67a','#f5c518','#e879f9','#f04d4d'];
-  for (var i = 0; i < 80; i++) {
-    var d = document.createElement('div');
-    d.className = 'p';
-    var s = Math.random() * 7 + 2;
-    d.style.width            = s + 'px';
-    d.style.height           = s + 'px';
-    d.style.left             = (Math.random() * 100) + '%';
-    d.style.background       = cols[Math.floor(Math.random() * cols.length)];
-    d.style.animationDuration= (Math.random() * 20 + 15) + 's';
-    d.style.animationDelay   = '-' + (Math.random() * 20) + 's';
+// Partículas
+(function(){
+  const c=document.getElementById('particles');
+  for(let i=0;i<22;i++){
+    const d=document.createElement('div');
+    d.className='p';
+    const s=Math.random()*6+3;
+    d.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*100}%;
+      background:hsl(${210+Math.random()*60},70%,60%);
+      animation-duration:${12+Math.random()*20}s;
+      animation-delay:-${Math.random()*20}s`;
     c.appendChild(d);
   }
 })();
 
-/* ══════════════════════════════════════════════════════
-   FADE-IN
-══════════════════════════════════════════════════════ */
-var obsF = new IntersectionObserver(function(es) {
-  es.forEach(function(e) { if (e.isIntersecting) e.target.classList.add('visible'); });
-}, { threshold: 0.12 });
-document.querySelectorAll('.fade-in').forEach(function(el) { obsF.observe(el); });
-
-/* ══════════════════════════════════════════════════════
-   MAPA — D3 Natural Earth + Canvas animações
-══════════════════════════════════════════════════════ */
-(function() {
-  var wrap   = document.getElementById('map-wrap');
-  var svgEl  = document.getElementById('map-svg');
-  var canvas = document.getElementById('map-canvas');
-  var tip    = document.getElementById('map-tip');
-  if (!wrap || !svgEl || !canvas) return;
-
-  var ctx = canvas.getContext('2d');
-
-  /* Países atacantes */
-  var PAISES = [
-    { n:'França',        la:46.2,  lo:2.2,   c:10271, lv:'high'   },
-    { n:'EUA',           la:37.1,  lo:-95.7, c:6380,  lv:'high'   },
-    { n:'Suíça',         la:46.8,  lo:8.2,   c:2289,  lv:'high'   },
-    { n:'Holanda',       la:52.1,  lo:5.3,   c:1338,  lv:'high'   },
-    { n:'Bulgária',      la:42.7,  lo:25.5,  c:1069,  lv:'high'   },
-    { n:'Alemanha',      la:51.2,  lo:10.5,  c:1270,  lv:'high'   },
-    { n:'China',         la:35.9,  lo:104.2, c:1282,  lv:'high'   },
-    { n:'Rússia',        la:61.5,  lo:90.0,  c:818,   lv:'medium' },
-    { n:'Reino Unido',   la:55.4,  lo:-3.4,  c:1115,  lv:'high'   },
-    { n:'Singapura',     la:1.3,   lo:103.8, c:831,   lv:'medium' },
-    { n:'Índia',         la:20.6,  lo:78.9,  c:380,   lv:'medium' },
-    { n:'Japão',         la:36.2,  lo:138.3, c:290,   lv:'medium' },
-    { n:'Coreia do Sul', la:35.9,  lo:127.8, c:185,   lv:'low'    },
-    { n:'Hong Kong',     la:22.3,  lo:114.2, c:452,   lv:'medium' },
-    { n:'Turquia',       la:38.9,  lo:35.2,  c:265,   lv:'low'    },
-    { n:'Ucrânia',       la:48.4,  lo:31.2,  c:198,   lv:'low'    },
-    { n:'Irã',           la:32.4,  lo:53.7,  c:162,   lv:'low'    },
-    { n:'Itália',        la:41.9,  lo:12.6,  c:320,   lv:'medium' },
-    { n:'Espanha',       la:40.5,  lo:-3.7,  c:280,   lv:'medium' },
-    { n:'Romênia',       la:45.9,  lo:24.9,  c:240,   lv:'low'    },
-  ];
-  var BRA_LAT = -14.2, BRA_LON = -51.9;
-
-  function lc(lv) {
-    if (lv==='high')   return {r:240,g:77, b:77 };
-    if (lv==='medium') return {r:245,g:197,b:24 };
-    return                    {r:79, g:145,b:255};
-  }
-  function rgba(c,a) { return 'rgba('+c.r+','+c.g+','+c.b+','+a+')'; }
-
-  var W, H, proj, nodes, brasilPt, pktList = [], phases = {};
-  var svgSel = d3.select('#map-svg');
-  var mapReady = false;
-
-  function setSize() {
-    W = wrap.clientWidth || 900;
-    H = Math.round(W * 0.5);
-    canvas.width  = W;
-    canvas.height = H;
-    canvas.style.height = H + 'px';
-    svgEl.setAttribute('width',  W);
-    svgEl.setAttribute('height', H);
-    svgEl.style.height = H + 'px';
-    wrap.style.height = H + 'px';
-    /* Projeção Natural Earth — mesma usada no checkpoint/fortiguard */
-    proj = d3.geoNaturalEarth1()
-      .scale(W / 6.4)
-      .translate([W / 2, H / 2]);
-  }
-
-  function screenPt(lat, lon) {
-    var p = proj([lon, lat]);
-    return { x: p[0], y: p[1] };
-  }
-
-  function rebuildNodes() {
-    nodes = PAISES.map(function(p) {
-      var pt = screenPt(p.la, p.lo);
-      if (!phases[p.n]) phases[p.n] = Math.random() * Math.PI * 2;
-      return { n:p.n, c:p.c, lv:p.lv, x:pt.x, y:pt.y, col:lc(p.lv) };
-    });
-    brasilPt = screenPt(BRA_LAT, BRA_LON);
-  }
-
-  /* ── Desenhar SVG (países) ── */
-  function drawSVGMap(world) {
-    var countries = topojson.feature(world, world.objects.countries);
-    var borders   = topojson.mesh(world, world.objects.countries, function(a,b){ return a!==b; });
-    var pathGen   = d3.geoPath().projection(proj);
-
-    svgSel.selectAll('*').remove();
-
-    /* Fundo oceano */
-    svgSel.append('rect')
-      .attr('width', W).attr('height', H)
-      .attr('fill', '#030b17');
-
-    /* Grade sutil */
-    var graticule = d3.geoGraticule()();
-    svgSel.append('path')
-      .datum(graticule)
-      .attr('d', pathGen)
-      .attr('fill','none')
-      .attr('stroke','rgba(79,145,255,0.05)')
-      .attr('stroke-width', 0.4);
-
-    /* Países */
-    svgSel.append('g')
-      .selectAll('path')
-      .data(countries.features)
-      .enter().append('path')
-        .attr('d', pathGen)
-        .attr('fill', '#132240')
-        .attr('stroke', '#243d5c')
-        .attr('stroke-width', 0.5);
-
-    /* Bordas entre países */
-    svgSel.append('path')
-      .datum(borders)
-      .attr('d', pathGen)
-      .attr('fill','none')
-      .attr('stroke','#1e3a5a')
-      .attr('stroke-width', 0.4);
-
-    /* Equador */
-    svgSel.append('path')
-      .datum({type:'LineString',coordinates:[[-180,0],[180,0]]})
-      .attr('d', pathGen)
-      .attr('fill','none')
-      .attr('stroke','rgba(79,145,255,0.18)')
-      .attr('stroke-width', 0.8)
-      .attr('stroke-dasharray','6,8');
-
-    mapReady = true;
-  }
-
-  /* ── Animações Canvas ── */
-  function easeIO(t) { return t<0.5?2*t*t:-1+(4-2*t)*t; }
-  function bez(t,p0,p1,p2){ return (1-t)*(1-t)*p0+2*(1-t)*t*p1+t*t*p2; }
-
-  function launch(n) {
-    var cx = (n.x+brasilPt.x)/2+(Math.random()-0.5)*40;
-    var cy = Math.min(n.y,brasilPt.y)-Math.abs(n.x-brasilPt.x)*0.15-10+(Math.random()-0.5)*20;
-    pktList.push({sx:n.x,sy:n.y,dx:brasilPt.x,dy:brasilPt.y,cx:cx,cy:cy,
-                  col:n.col,start:performance.now(),dur:1400+Math.random()*900,trail:[]});
-  }
-
-  function sched(n) {
-    function fire() {
-      launch(n);
-      var d = n.lv==='high'?220+Math.random()*220:n.lv==='medium'?440+Math.random()*280:680+Math.random()*400;
-      setTimeout(fire, d);
-    }
-    setTimeout(fire, Math.random()*1400);
-  }
-
-  function drawArcs() {
-    nodes.forEach(function(n) {
-      var cx=(n.x+brasilPt.x)/2;
-      var cy=Math.min(n.y,brasilPt.y)-Math.abs(n.x-brasilPt.x)*0.14-12;
-      var a=n.lv==='high'?0.08:n.lv==='medium'?0.05:0.03;
-      ctx.beginPath();
-      ctx.moveTo(n.x,n.y);
-      ctx.quadraticCurveTo(cx,cy,brasilPt.x,brasilPt.y);
-      ctx.strokeStyle=rgba(n.col,a);
-      ctx.lineWidth=n.lv==='high'?0.9:0.55;
-      ctx.stroke();
-    });
-  }
-
-  function drawPkts(now) {
-    for (var i=pktList.length-1;i>=0;i--) {
-      var p=pktList[i];
-      var t=Math.min((now-p.start)/p.dur,1);
-      if (t>=1){pktList.splice(i,1);continue;}
-      var et=easeIO(t);
-      var px=bez(et,p.sx,p.cx,p.dx);
-      var py=bez(et,p.sy,p.cy,p.dy);
-      p.trail.push({x:px,y:py});
-      if(p.trail.length>14)p.trail.shift();
-      for(var j=1;j<p.trail.length;j++){
-        var a=(j/p.trail.length)*(1-t)*0.5;
-        ctx.beginPath();
-        ctx.moveTo(p.trail[j-1].x,p.trail[j-1].y);
-        ctx.lineTo(p.trail[j].x,p.trail[j].y);
-        ctx.strokeStyle=rgba(p.col,a);
-        ctx.lineWidth=1.5;
-        ctx.stroke();
-      }
-      var fa=t<0.88?1:1-(t-0.88)/0.12;
-      ctx.globalAlpha=fa;
-      ctx.shadowColor=rgba(p.col,1);ctx.shadowBlur=8;
-      ctx.beginPath();ctx.arc(px,py,2.4,0,Math.PI*2);
-      ctx.fillStyle=rgba(p.col,1);ctx.fill();
-      ctx.shadowBlur=0;ctx.globalAlpha=1;
-    }
-  }
-
-  function drawNodes(now) {
-    var fs=Math.max(9,W*0.011);
-    nodes.forEach(function(n){
-      var ph=phases[n.n]||0;
-      var p=(Math.sin(now/850+ph)*0.5+0.5);
-      var br=n.lv==='high'?5.5:n.lv==='medium'?4:3;
-      ctx.beginPath();ctx.arc(n.x,n.y,br+4+p*8,0,Math.PI*2);
-      ctx.fillStyle=rgba(n.col,0.04+p*0.08);ctx.fill();
-      ctx.beginPath();ctx.arc(n.x,n.y,br+2,0,Math.PI*2);
-      ctx.fillStyle=rgba(n.col,0.15);ctx.fill();
-      ctx.shadowColor=rgba(n.col,0.9);ctx.shadowBlur=12;
-      ctx.beginPath();ctx.arc(n.x,n.y,br,0,Math.PI*2);
-      ctx.fillStyle=rgba(n.col,1);ctx.fill();
-      ctx.shadowBlur=0;
-      if(n.lv==='high'&&W>520){
-        ctx.fillStyle=rgba(n.col,0.9);
-        ctx.font='bold '+fs+'px sans-serif';
-        ctx.textAlign='center';
-        ctx.fillText(n.n,n.x,n.y-br-5);
-      }
-    });
-    var gb={r:34,g:214,b:122};
-    var pb=(Math.sin(now/600)*0.5+0.5);
-    ctx.beginPath();ctx.arc(brasilPt.x,brasilPt.y,15+pb*12,0,Math.PI*2);
-    ctx.fillStyle=rgba(gb,0.05+pb*0.07);ctx.fill();
-    ctx.beginPath();ctx.arc(brasilPt.x,brasilPt.y,9,0,Math.PI*2);
-    ctx.fillStyle=rgba(gb,0.22);ctx.fill();
-    ctx.shadowColor='rgba(34,214,122,0.9)';ctx.shadowBlur=16;
-    ctx.beginPath();ctx.arc(brasilPt.x,brasilPt.y,6,0,Math.PI*2);
-    ctx.fillStyle='#22d67a';ctx.fill();
-    ctx.shadowBlur=0;
-    ctx.fillStyle='#22d67a';
-    ctx.font='bold '+Math.max(11,W*0.013)+'px sans-serif';
-    ctx.textAlign='center';
-    ctx.fillText('BRASIL',brasilPt.x,brasilPt.y-18);
-  }
-
-  function loop(now) {
-    ctx.clearRect(0,0,W,H);
-    if(mapReady){drawArcs();drawPkts(now);drawNodes(now);}
-    requestAnimationFrame(loop);
-  }
-
-  /* ── Tooltip ── */
-  canvas.addEventListener('mousemove',function(e){
-    var rect=canvas.getBoundingClientRect();
-    var mx=(e.clientX-rect.left)*(W/rect.width);
-    var my=(e.clientY-rect.top)*(H/rect.height);
-    var found=null;
-    for(var i=0;i<nodes.length;i++){
-      if(Math.sqrt(Math.pow(mx-nodes[i].x,2)+Math.pow(my-nodes[i].y,2))<18){found=nodes[i];break;}
-    }
-    if(found){
-      tip.textContent=found.n+' \u2014 '+found.c.toLocaleString('pt-BR')+' alertas';
-      tip.style.display='block';
-      var cr=wrap.getBoundingClientRect();
-      tip.style.left=(e.clientX-cr.left+14)+'px';
-      tip.style.top=(e.clientY-cr.top-10)+'px';
-    }else{tip.style.display='none';}
-  });
-  canvas.addEventListener('mouseleave',function(){tip.style.display='none';});
-
-  /* ── Init: carregar topojson e arrancar ── */
-  setSize();
-
-  d3.json('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json').then(function(world) {
-    drawSVGMap(world);
-    rebuildNodes();
-    nodes.forEach(sched);
-    requestAnimationFrame(loop);
-  }).catch(function(err) {
-    console.error('Mapa nao carregou:', err);
-  });
-
-  /* ── Resize ── */
-  var rt;
-  window.addEventListener('resize',function(){
-    clearTimeout(rt);
-    rt=setTimeout(function(){
-      setSize();
-      if(mapReady){
-        d3.json('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json').then(function(world){
-          drawSVGMap(world); rebuildNodes(); pktList.length=0; nodes.forEach(sched);
+// Funil animado
+(function(){
+  const fills=document.querySelectorAll('.funil-bar-fill');
+  const obs=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        fills.forEach(f=>{
+          f.style.width=f.dataset.w+'%';
         });
+        obs.disconnect();
       }
-    },300);
-  });
+    });
+  },{threshold:.3});
+  if(fills.length) obs.observe(fills[0]);
 })();
 
-/* ══════════════════════════════════════════════════════
-   CONTADORES ANIMADOS
-══════════════════════════════════════════════════════ */
-function animCount(el, target, fmt) {
-  var start = null;
-  var dur = 1800;
-  // Formato final a exibir
-  var finals = {
-    'num':  function(v){ return Math.round(v).toLocaleString('pt-BR'); },
-    'pct':  function(v){ return '87,3%'; },
-    'pct0': function(v){ return '0%'; },
-    'dias': function(v){ return '31 dias'; },
-    'M':    function(v){ return '10,6M'; },
-  };
-  var fmtFn = finals[fmt] || function(v){ return Math.round(v).toLocaleString('pt-BR'); };
-  function step(ts) {
-    if (!start) start = ts;
-    var p = Math.min((ts - start) / dur, 1);
-    var e = 1 - Math.pow(1 - p, 4);
-    el.textContent = fmtFn(e * target);
-    if (p < 1) requestAnimationFrame(step);
-    else el.textContent = fmtFn(target); // garante valor final exato
-  }
-  requestAnimationFrame(step);
-}
-var obsC = new IntersectionObserver(function(entries) {
-  entries.forEach(function(e) {
-    if (e.isIntersecting) {
-      var n = e.target.querySelector('.n');
-      if (n && !n.dataset.counted) {
-        n.dataset.counted = '1';
-        var val = parseInt(n.dataset.val || '0', 10);
-        var fmt = n.dataset.fmt || 'num';
-        if (val > 0) animCount(n, val, fmt);
-      }
-    }
-  });
-}, { threshold: 0.5 });
-document.querySelectorAll('.stat').forEach(function(el) { obsC.observe(el); });
+// Fade in
+(function(){
+  const obs=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target);}});
+  },{threshold:.08});
+  document.querySelectorAll('.fade-in').forEach(el=>obs.observe(el));
+})();
 </script>
-
-
 </body>
 </html>
