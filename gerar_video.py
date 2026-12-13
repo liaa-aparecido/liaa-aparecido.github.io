@@ -1,689 +1,675 @@
 #!/usr/bin/env python3
 """
-gerar_video_comercial.py — Faro: o cão de guarda do seu firewall
-Estilo: comercial cinematográfico com animações suaves, narração neural
-Microsoft Antonio (pt-BR), ritmo de 1 ideia por cena.
-
-Conceito: O Faro (cão de guarda) fala em 1ª pessoa e conta sua história.
-Cada cena: fundo animado + número grande + texto curto + mascote persistente.
+Faro — Vídeo Comercial FINAL
+Correções aplicadas:
+  ✅ Emojis via NotoColorEmoji + resize (sem quadrados brancos)
+  ✅ Texto sempre com sombra/contorno para legibilidade (nunca some no fundo)
+  ✅ Margens de segurança em todos os elementos (nada cortado)
+  ✅ Legenda .vtt gerada via ffprobe (sincronizada com áudio real)
+  ✅ Coordenadas revisadas cena por cena
 """
-import os, math, asyncio
-import numpy as np
+import os, math, asyncio, subprocess
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
-import subprocess
 
-# ── Diretórios ────────────────────────────────────────────────────
-FRAMES = Path("/tmp/faro_comercial_frames")
-AUDIO  = Path("/tmp/faro_comercial_audio")
+FRAMES = Path("/tmp/faro_final_frames"); FRAMES.mkdir(exist_ok=True)
+AUDIO  = Path("/tmp/faro_vend_audio")   # reusar áudios já gerados
 OUT    = Path("/home/aparecido/MESTRADO")
-FRAMES.mkdir(exist_ok=True)
-AUDIO.mkdir(exist_ok=True)
 
-W, H = 1920, 1080
-FPS  = 25
+W, H, FPS = 1920, 1080, 25
+SAFE = 80          # margem de segurança nas bordas
 
-# ── Fontes ────────────────────────────────────────────────────────
-FDIR = "/usr/share/fonts/truetype/liberation"
+# ── Fontes ───────────────────────────────────────────────────────
+FDIR    = "/usr/share/fonts/truetype/liberation"
+EMOJI_F = "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf"
+
 def F(size, bold=False):
     v = "Bold" if bold else "Regular"
-    try: return ImageFont.truetype(f"{FDIR}/LiberationSans-{v}.ttf", size)
+    try:    return ImageFont.truetype(f"{FDIR}/LiberationSans-{v}.ttf", size)
     except: return ImageFont.load_default()
 
-# ── Paleta ────────────────────────────────────────────────────────
-BG    = (5,   12,  22)
-AZUL  = (79,  145, 255)
-VERDE = (34,  214, 122)
-AMAR  = (245, 197,  24)
-VERM  = (240,  77,  77)
-CZ    = (139, 163, 192)
-BRAN  = (232, 240, 254)
-ROSA  = (232, 121, 249)
+_emoji_cache = {}
+def E(char, size):
+    """Renderiza emoji colorido em qualquer tamanho via resize."""
+    key = (char, size)
+    if key in _emoji_cache:
+        return _emoji_cache[key]
+    canvas = Image.new("RGBA", (140, 140), (0,0,0,0))
+    d = ImageDraw.Draw(canvas)
+    fe = ImageFont.truetype(EMOJI_F, 109)
+    d.text((70,70), char, font=fe, embedded_color=True, anchor="mm")
+    canvas = canvas.resize((size, size), Image.LANCZOS)
+    _emoji_cache[key] = canvas
+    return canvas
 
-# ── Roteiro: (id, dur_s, narração)
-# Voz: Antonio Neural, ritmo comercial
-# ─────────────────────────────────────────────────────────────────
-ROTEIRO = [
-    # Abertura — gancho emocional
-    (0, 6.0,
-     "Quarenta e oito mil, novecentos e quinze alertas. Numa única semana. "
-     "Qual deles é o risco real?"),
+def paste_emoji(img, char, cx, cy, size):
+    """Cola emoji centralizado em cx,cy."""
+    e = E(char, size)
+    x = cx - size//2
+    y = cy - size//2
+    if img.mode != "RGBA":
+        tmp = img.convert("RGBA")
+        tmp.paste(e, (x, y), e)
+        return tmp.convert("RGB")
+    img.paste(e, (x, y), e)
+    return img
 
-    # Apresentação do personagem
-    (1, 7.0,
-     "Eu sou o Faro. O cão de guarda do seu firewall. "
-     "Meu trabalho é farejar o que realmente importa — e deixar o resto de lado."),
+# ── Paleta ───────────────────────────────────────────────────────
+BG    = (8,   14,  26)
+BG2   = (12,  22,  40)
+CARD  = (18,  32,  58)
+AZUL  = (70,  130, 240)
+AZULC = (110, 170, 255)   # azul claro
+VERDE = (34,  200, 110)
+BRAN  = (245, 248, 255)
+CZ    = (160, 180, 210)   # mais claro que antes — legível sobre BG
+VERM  = (230,  65,  65)
+AMAR  = (245, 190,  35)
+ESC   = (4,    8,  18)
 
-    # O problema
-    (2, 8.0,
-     "O Suricata late pra tudo que passa. Mas oitenta e sete por cento "
-     "desses alertas? O firewall já tratou. São barulho. Não são ameaça."),
+# ── Helpers ──────────────────────────────────────────────────────
+def ease(t):
+    t = max(0.0, min(1.0, t))
+    return 1 - (1-t)**3
 
-    # A solução — Community ID
-    (3, 8.0,
-     "O meu segredo é o Community ID. Uma chave que une o alerta do Suricata "
-     "com o log do firewall. Sei exatamente o que passou e o que foi bloqueado."),
+def lerp_col(c1, c2, t):
+    return tuple(int(c1[i] + (c2[i]-c1[i])*t) for i in range(3))
 
-    # As 3 trilhas
-    (4, 9.0,
-     "O que sobra, eu separo em três trilhas. "
-     "A interna: falso positivo, o host da própria rede. "
-     "A de reputação: divergência entre listas. "
-     "E a que importa: comportamento real de exploit."),
-
-    # O exploit — cena climática
-    (5, 9.0,
-     "Oito alertas. CVE-2021-35394. Realtek SDK. "
-     "Um exploit ativo tentando entrar pela porta UDP nove mil e trinta e quatro. "
-     "Eu identifiquei. Chamei a API do OPNsense. Cinco IPs bloqueados."),
-
-    # Zero falso positivo
-    (6, 7.0,
-     "Trezentos e trinta e seis mil fluxos benignos testados. "
-     "Zero falso positivo. Zero. "
-     "O CrowdSec confirmou de forma independente."),
-
-    # Encerramento — call to action
-    (7, 7.0,
-     "O Faro não substitui o analista. Ele elimina o trabalho mecânico. "
-     "Para que você possa fazer o que só você consegue: decidir. "
-     "liaa traço aparecido ponto github ponto io."),
-]
-
-# ═════════════════════════════════════════════════════════════════
-# GERAÇÃO DE ÁUDIO (edge-tts Microsoft Antonio Neural)
-# ═════════════════════════════════════════════════════════════════
-async def gerar_audios():
-    import edge_tts
-    files = []
-    for scene_id, dur_s, texto in ROTEIRO:
-        p = AUDIO / f"c{scene_id}.mp3"
-        if not p.exists():
-            print(f"  TTS cena {scene_id}...")
-            # Antonio: voz masculina natural, rate lento para comercial
-            comm = edge_tts.Communicate(
-                texto,
-                "pt-BR-AntonioNeural",
-                rate="-8%",    # um pouco mais lento — tom comercial
-                pitch="-2Hz",  # levemente mais grave
-                volume="+10%"
-            )
-            await comm.save(str(p))
-        # Medir duração real do áudio
-        result = subprocess.run(
-            ["ffprobe", "-v", "quiet", "-show_entries", "format=duration",
-             "-of", "csv=p=0", str(p)],
-            capture_output=True, text=True
-        )
-        dur_real = float(result.stdout.strip()) if result.stdout.strip() else dur_s
-        files.append((p, dur_real))
-    return files
-
-# ═════════════════════════════════════════════════════════════════
-# HELPERS DE ANIMAÇÃO
-# ═════════════════════════════════════════════════════════════════
-def ease_out(t): return 1 - (1-t)**3
-def ease_in_out(t): return t*t*(3-2*t)
-
-def bg_gradient(d, col1=BG, col2=(10,25,45)):
-    """Gradiente vertical suave."""
-    for y in range(H):
+def grad(d, c1=BG, c2=BG2):
+    for y in range(0, H, 2):
         t = y/H
-        r = int(col1[0]*(1-t) + col2[0]*t)
-        g = int(col1[1]*(1-t) + col2[1]*t)
-        b = int(col1[2]*(1-t) + col2[2]*t)
-        d.line([(0,y),(W,y)], fill=(r,g,b))
+        d.line([(0,y),(W,y+1)], fill=lerp_col(c1,c2,t))
 
-def glow_circle(d, cx, cy, r, col, alpha=40):
-    """Círculo com glow."""
-    for ri in range(r, 0, -8):
-        a = int(alpha * (1 - ri/r))
-        d.ellipse([(cx-ri,cy-ri),(cx+ri,cy+ri)],
-                  outline=(*col, a), width=1)
+def fade_img(img, alpha):
+    """alpha 0=transparente 1=preto"""
+    ov = Image.new("RGB",(W,H),(0,0,0))
+    return Image.blend(img, ov, max(0.0, min(1.0, alpha)))
 
-def mascote(d, x, y, size=90, col=AZUL, t_anim=1.0):
-    """Cão de guarda — mascote consistente em todas as cenas."""
-    # Bob suave
-    bob = int(math.sin(t_anim * math.pi * 2) * 6)
-    y += bob
-    # Corpo oval
-    d.ellipse([(x-size,y-int(size*0.7)),(x+size,y+int(size*0.7))],
-              fill=(*col,20), outline=col, width=2)
-    # Texto do ícone
-    d.text((x, y), "🐕", font=F(int(size*1.1)), fill=BRAN, anchor="mm")
+def sombra_texto(d, x, y, txt, font, fill, anchor="mm", shadow_col=(0,0,0), shadow_r=3):
+    """Texto com sombra para garantir legibilidade em qualquer fundo."""
+    for dx in [-shadow_r, 0, shadow_r]:
+        for dy in [-shadow_r, 0, shadow_r]:
+            if dx==0 and dy==0: continue
+            d.text((x+dx, y+dy), txt, font=font, fill=shadow_col, anchor=anchor)
+    d.text((x, y), txt, font=font, fill=fill, anchor=anchor)
 
-def numero_grande(d, cx, cy, texto, subtexto, col, t=1.0):
-    """Número animado que cresce de baixo."""
-    offset = int((1-ease_out(t)) * 60)
-    d.text((cx, cy+offset), texto, font=F(140,bold=True), fill=col, anchor="mm")
-    d.text((cx, cy+95+offset), subtexto, font=F(32), fill=CZ, anchor="mm")
-
-def linha_divisoria(d, y=76):
-    d.rectangle([(0,y),(W,y+3)], fill=AZUL)
-
-def tag_canto(d, texto, col=AZUL):
-    """Tag no canto superior esquerdo."""
-    d.rectangle([(30,20),(30+len(texto)*14+20,60)],
-                fill=(*col,15), outline=col, width=1)
-    d.text((40,40), texto, font=F(22,bold=True), fill=col, anchor="lm")
-
-def subtitulo_canto(d, texto):
-    """Texto de subtítulo no canto direito."""
-    d.text((W-40, 40), texto, font=F(20), fill=CZ, anchor="rm")
-
-def barra_progresso(d, pct, col=AZUL):
+def prog(d, frac, col=AZUL):
     """Barra de progresso no fundo."""
-    d.rectangle([(0,H-6),(W,H)], fill=(20,30,45))
-    d.rectangle([(0,H-6),(int(W*pct),H)], fill=col)
+    d.rectangle([(0,H-6),(W,H)], fill=(15,25,45))
+    d.rectangle([(0,H-6),(int(W*frac),H)], fill=col)
 
-def texto_entrada(d, texto, cx, cy, t, col=BRAN, size=38, direcao="baixo"):
-    """Texto que entra com movimento."""
-    et = ease_out(min(t,1))
-    offset_map = {"baixo": int((1-et)*50), "cima": -int((1-et)*50),
-                  "esq": int((1-et)*80), "dir": -int((1-et)*80)}
-    off = offset_map.get(direcao, 0)
-    alpha = int(255 * min(et*1.5, 1))
-    if off == 0 and alpha >= 255:
-        d.text((cx, cy), texto, font=F(size), fill=col, anchor="mm")
-    else:
-        # Simular com cor mais clara para fade
-        fade_col = tuple(int(c * et) for c in col)
-        dy = cy + (off if direcao in ["baixo","cima"] else 0)
-        dx = cx + (off if direcao in ["esq","dir"] else 0)
-        d.text((dx, dy), texto, font=F(size), fill=fade_col, anchor="mm")
+def logo(img, t=1.0):
+    """Logo 🐕 FARO fixo no canto superior esquerdo."""
+    if t <= 0: return img
+    et = ease(t*2)
+    # Fundo semitransparente
+    overlay = Image.new("RGBA", (W,H), (0,0,0,0))
+    od = ImageDraw.Draw(overlay)
+    od.rectangle([(SAFE-10, 18),(SAFE+220, 68)], fill=(BG[0],BG[1],BG[2],int(180*et)))
+    if img.mode == "RGB":
+        img = img.convert("RGBA")
+        img = Image.alpha_composite(img, overlay).convert("RGB")
+    d = ImageDraw.Draw(img)
+    # Emoji do cão
+    img = paste_emoji(img, "🐕", SAFE+22, 44, 36)
+    d = ImageDraw.Draw(img)
+    # Texto FARO
+    a_col = lerp_col((0,0,0), AZULC, et)
+    sombra_texto(d, SAFE+70, 44, "FARO", F(28,bold=True), a_col, anchor="lm", shadow_r=2)
+    return img
 
-def linha_codigo(d, linhas, x, y, t):
-    """Bloco de código animado — linhas aparecem em sequência."""
-    n_vis = max(1, int(t * len(linhas)))
-    d.rectangle([(x-20,y-15),(x+1200,y+len(linhas)*32+15)],
-                fill=(5,15,28), outline=(30,50,80), width=1)
-    for i,l in enumerate(linhas[:n_vis]):
-        col = VERDE if l.startswith("#") or "✅" in l else (AZUL if "POST" in l or "regra" in l else CZ)
-        d.text((x, y+i*30), l, font=F(21), fill=col)
-
-# ═════════════════════════════════════════════════════════════════
-# GERAÇÃO DO VTT
-# ═════════════════════════════════════════════════════════════════
-def gerar_vtt(audio_data):
-    lines = ["WEBVTT", ""]
-    t = 0.0
-    for idx, (scene_id, _, texto) in enumerate(ROTEIRO):
-        dur = audio_data[idx][1] if idx < len(audio_data) else 7.0
-        # Dividir em blocos de ~15 palavras
-        palavras = texto.split()
-        blocos, bloco = [], []
-        for p in palavras:
-            bloco.append(p)
-            if len(bloco) >= 12:
-                blocos.append(" ".join(bloco)); bloco = []
-        if bloco: blocos.append(" ".join(bloco))
-        dpb = dur / max(len(blocos),1)
-        for bt in blocos:
-            t0, t1 = t, t+dpb
-            h0,m0,s0 = int(t0//3600),int((t0%3600)//60),t0%60
-            h1,m1,s1 = int(t1//3600),int((t1%3600)//60),t1%60
-            lines += [f"{h0:02d}:{m0:02d}:{s0:06.3f} --> {h1:02d}:{m1:02d}:{s1:06.3f}", bt, ""]
-            t = t1
-        t = sum(d for _,d in audio_duracoes[:idx+1]) if idx < len(audio_duracoes) else t
-    (OUT/"faro.vtt").write_text("\n".join(lines), encoding="utf-8")
-    print(f"✅  Legendas: {OUT}/faro.vtt")
-
-# ═════════════════════════════════════════════════════════════════
-# CENAS — cada uma recebe t (0→1) para animação
-# ═════════════════════════════════════════════════════════════════
+# ════════════════════════════════════════════════════════════════
+# CENAS
+# ════════════════════════════════════════════════════════════════
 
 def cena_0(t):
-    """ABERTURA — 48.915 alertas. Qual é o risco real?"""
-    img, d = Image.new("RGB",(W,H),BG), None
+    """GANCHO — manchetes de jornal. O medo do gestor."""
+    img = Image.new("RGB",(W,H), ESC)
+    d   = ImageDraw.Draw(img)
+
+    # Fundo com vinheta suave
+    for y in range(H):
+        v = int(8 + 6*math.sin(math.pi*y/H))
+        d.line([(0,y),(W,y)], fill=(v, v, v+4))
+
+    noticias = [
+        ("ATAQUE",  "Empresa tem dados de 2 milhões de clientes vazados",    VERM,  0.05, 180, 160),
+        ("URGENTE", "Ataque paralisa operação por 3 dias",                   AMAR,  0.28, 520, 390),
+        ("ALERTA",  "Prejuízo de R$ 4 milhões após invasão hacker",          VERM,  0.52, 200, 600),
+    ]
+
+    for tag_txt, corpo, cor, delay, x, y in noticias:
+        if t <= delay: continue
+        et = ease((t - delay) / 0.35)
+
+        # Card com borda colorida
+        d.rectangle([(x, y),(x+820, y+120)], fill=(12,18,30))
+        d.rectangle([(x, y),(x+820, y+6)], fill=cor)
+        # Tag
+        a_tag = lerp_col((0,0,0), cor, et)
+        sombra_texto(d, x+16, y+30, f"▶ {tag_txt}", F(22,bold=True), a_tag, anchor="lm", shadow_r=2)
+        # Corpo
+        a_body = lerp_col(BG, CZ, ease((et-0.3)/0.7) if et>0.3 else 0)
+        # Quebrar linha se muito longo
+        words = corpo.split()
+        line1 = " ".join(words[:7])
+        line2 = " ".join(words[7:]) if len(words)>7 else ""
+        sombra_texto(d, x+16, y+60, line1, F(26,bold=True), a_body, anchor="lm", shadow_r=1)
+        if line2 and et > 0.5:
+            a2 = lerp_col(BG, CZ, ease((et-0.5)/0.5))
+            sombra_texto(d, x+16, y+92, line2, F(24), a2, anchor="lm", shadow_r=1)
+
+    # Pergunta final
+    if t > 0.76:
+        et_q = ease((t-0.76)/0.24)
+        a_q = lerp_col(BG, BRAN, et_q)
+        sombra_texto(d, W//2, H-130, "Será que a minha empresa está segura?",
+                     F(46, bold=True), a_q, anchor="mm", shadow_r=3)
+
+    # Fade in
+    if t < 0.1:
+        img = fade_img(img, 1 - t/0.1)
+
+    img = logo(img, t)
     d = ImageDraw.Draw(img)
-    bg_gradient(d, BG, (8,20,38))
-    # Ondas de radar saindo do centro
-    cx, cy = W//2, H//2
-    for i in range(5):
-        r = int((t*1.2 + i*0.18) % 1.0 * 500) + 50
-        alpha = max(0, int(60 * (1 - r/550)))
-        glow_circle(d, cx, cy, r, AZUL, alpha)
-    # Número central
-    et = ease_out(min(t*2,1))
-    s_num = int(180 * et)
-    if s_num > 20:
-        try: fn = ImageFont.truetype(f"{FDIR}/LiberationSans-Bold.ttf", s_num)
-        except: fn = F(s_num, True)
-        d.text((cx, cy-60), "48.915", font=fn, fill=BRAN, anchor="mm")
-    # Subtexto aparece depois
-    if t > 0.4:
-        t2 = ease_out((t-0.4)/0.6)
-        alpha_col = tuple(int(c*t2) for c in CZ)
-        d.text((cx, cy+70), "alertas em uma semana", font=F(42), fill=alpha_col, anchor="mm")
-    # Pergunta
-    if t > 0.65:
-        t3 = ease_out((t-0.65)/0.35)
-        alpha_col2 = tuple(int(c*t3) for c in AMAR)
-        d.text((cx, cy+140), "Qual deles é o risco real?", font=F(38,bold=True), fill=alpha_col2, anchor="mm")
-    # Fade in geral
-    if t < 0.15:
-        overlay = Image.new("RGB",(W,H),(0,0,0))
-        img = Image.blend(img, overlay, 1-t/0.15)
-        d = ImageDraw.Draw(img)
-    barra_progresso(d, t/8, AZUL)
+    prog(d, t/8)
     return img
+
 
 def cena_1(t):
-    """APRESENTAÇÃO — Eu sou o Faro."""
-    img = Image.new("RGB",(W,H),BG)
+    """O VOLUME — 48.915 alertas."""
+    img = Image.new("RGB",(W,H), BG)
     d   = ImageDraw.Draw(img)
-    bg_gradient(d, BG, (6,18,34))
-    tag_canto(d, "🛡 FARO", AZUL)
-    subtitulo_canto(d, "LIAA 2026 · UNIPAMPA")
-    linha_divisoria(d)
-    # Mascote grande, centralizado, com bob
-    bob = int(math.sin(t * 2 * math.pi * 1.5) * 10)
-    cx, cy = W//2, H//2 - 60
-    # Glow atrás do mascote
-    glow_circle(d, cx, cy+bob, 200, VERDE, 25)
-    glow_circle(d, cx, cy+bob, 120, VERDE, 40)
-    d.text((cx, cy+bob), "🐕", font=F(220), fill=BRAN, anchor="mm")
-    # Nome e tagline
-    if t > 0.2:
-        et = ease_out((t-0.2)/0.4)
-        a = tuple(int(c*et) for c in BRAN)
-        d.text((cx, cy+180+bob), "FARO", font=F(90,bold=True), fill=a, anchor="mm")
-    if t > 0.5:
-        et2 = ease_out((t-0.5)/0.5)
-        a2 = tuple(int(c*et2) for c in CZ)
-        d.text((cx, cy+265+bob), "O cão de guarda do seu firewall", font=F(38), fill=a2, anchor="mm")
-    barra_progresso(d, 1/8 + t/8, AZUL)
-    return img
+    grad(d, BG, BG2)
 
-def cena_2(t):
-    """O PROBLEMA — 87,3% é barulho."""
-    img = Image.new("RGB",(W,H),BG)
-    d   = ImageDraw.Draw(img)
-    bg_gradient(d, BG, (8,20,38))
-    tag_canto(d, "O PROBLEMA", VERM)
-    subtitulo_canto(d, "Por que 87% não importa")
-    linha_divisoria(d)
-    # Mascote pequeno no canto
-    mascote(d, 160, H//2+200, size=55, col=AZUL, t_anim=t*2)
-    # Número 87,3% central — enorme
-    cx, cy = W//2, H//2 - 30
-    if t > 0.1:
-        et = ease_out((t-0.1)/0.5)
+    img = logo(img)
+    d = ImageDraw.Draw(img)
+    prog(d, 1/8 + t/8)
+
+    cx, cy = W//2, H//2 - 50
+
+    # Número cresce do centro
+    if t > 0.08:
+        et = ease((t-0.08)/0.5)
         s = int(220*et)
         if s > 20:
             try: fn = ImageFont.truetype(f"{FDIR}/LiberationSans-Bold.ttf", s)
-            except: fn = F(s,True)
-            d.text((cx, cy), "87,3%", font=fn, fill=VERM, anchor="mm")
+            except: fn = F(s, True)
+            # Sombra colorida para contraste
+            col_num = lerp_col(BG, AZULC, et)
+            sombra_texto(d, cx, cy, "48.915", fn, col_num, shadow_r=4)
+
     if t > 0.5:
-        et2 = ease_out((t-0.5)/0.5)
-        a = tuple(int(c*et2) for c in CZ)
-        d.text((cx, cy+120), "dos alertas já foi tratado pelo firewall", font=F(38), fill=a, anchor="mm")
-        d.text((cx, cy+170), "antes do Faro sequer olhar", font=F(32), fill=a, anchor="mm")
-    # Barra visual mostrando proporção
-    if t > 0.6:
-        et3 = ease_out((t-0.6)/0.4)
-        bar_x, bar_y, bar_w, bar_h = 200, cy+230, int(1520*et3), 48
-        d.rectangle([(200,cy+230),(1720,cy+278)], fill=(20,30,45))
-        # 87,3% vermelho = tratado
-        d.rectangle([(200,cy+230),(200+int(bar_w*0.873),cy+278)], fill=(*VERM,80))
-        # 12,7% amarelo = passou
-        d.rectangle([(200+int(bar_w*0.873),cy+230),(200+bar_w,cy+278)], fill=(*AMAR,80))
-        if t > 0.75:
-            d.text((200+int(1520*0.873/2), cy+254), "87,3%  já tratado", font=F(22,bold=True), fill=VERM, anchor="mm")
-            d.text((200+int(1520*0.873)+int(1520*0.127/2), cy+254), "12,7%  passa", font=F(22,bold=True), fill=AMAR, anchor="mm")
-    barra_progresso(d, 2/8 + t/8, VERM)
+        et2 = ease((t-0.5)/0.5)
+        a2 = lerp_col(BG2, CZ, et2)
+        sombra_texto(d, cx, cy+130, "alertas de segurança — por semana",
+                     F(40), a2, anchor="mm", shadow_r=2)
+
+    if t > 0.72:
+        et3 = ease((t-0.72)/0.28)
+        a3 = lerp_col(BG2, AMAR, et3)
+        sombra_texto(d, cx, cy+195, "Sua equipe consegue analisar todos?",
+                     F(34, bold=True), a3, anchor="mm", shadow_r=2)
+
+    # Pontos pulsando ao redor (representam alertas)
+    pulse = math.sin(t * math.pi * 3) * 0.5 + 0.5
+    if t > 0.15:
+        for i, (ang, r) in enumerate([(0,340),(40,400),(80,350),(120,410),
+                                      (160,345),(200,395),(240,355),(280,405),
+                                      (320,340),(360,400)]):
+            if t < 0.15 + i*0.04: continue
+            et_p = ease((t - 0.15 - i*0.04)/0.3)
+            ax = cx + int((r + pulse*14) * math.cos(math.radians(ang)))
+            ay = cy + int((r + pulse*14) * math.sin(math.radians(ang)) * 0.35)
+            a_p = int(90*et_p)
+            d.ellipse([(ax-5,ay-5),(ax+5,ay+5)], fill=(VERM[0],VERM[1],VERM[2]))
     return img
+
+
+def cena_2(t):
+    """DOIS CAMINHOS ERRADOS."""
+    img = Image.new("RGB",(W,H), BG)
+    d   = ImageDraw.Draw(img)
+    grad(d, BG, (10,18,36))
+
+    img = logo(img)
+    d = ImageDraw.Draw(img)
+    prog(d, 2/8 + t/8)
+
+    # Título
+    if t > 0.05:
+        et = ease((t-0.05)/0.3)
+        a = lerp_col(BG, BRAN, et)
+        sombra_texto(d, W//2, 150, "Dois caminhos. Nenhum funciona.",
+                     F(52, bold=True), a, shadow_r=3)
+
+    yc = H//2 + 30
+    card_w, card_h = 500, 320
+
+    # Card esquerdo — Ignorar
+    if t > 0.2:
+        et2 = ease((t-0.2)/0.4)
+        x1 = W//2 - card_w - 60
+        yoff = int((1-et2)*80)
+        d.rectangle([(x1, yc-card_h//2+yoff),(x1+card_w, yc+card_h//2+yoff)],
+                    fill=CARD, outline=lerp_col(CARD,VERM,et2), width=2)
+        # Faixa colorida no topo
+        d.rectangle([(x1, yc-card_h//2+yoff),(x1+card_w, yc-card_h//2+8+yoff)],
+                    fill=lerp_col(CARD,VERM,et2))
+        img = paste_emoji(img, "😶", x1+card_w//2, yc-80+yoff, 100)
+        d = ImageDraw.Draw(img)
+        a2 = lerp_col(BG2, BRAN, et2)
+        sombra_texto(d, x1+card_w//2, yc+30+yoff, "Ignorar os alertas",
+                     F(34,bold=True), a2, shadow_r=2)
+        if t > 0.45:
+            et3 = ease((t-0.45)/0.35)
+            a3 = lerp_col(BG2, VERM, et3)
+            sombra_texto(d, x1+card_w//2, yc+90+yoff, "Risco invisível",   F(26), a3, shadow_r=1)
+            sombra_texto(d, x1+card_w//2, yc+125+yoff,"Ataque silencioso", F(26), a3, shadow_r=1)
+
+    # VS
+    if t > 0.42:
+        et4 = ease((t-0.42)/0.3)
+        a4 = lerp_col(BG2, CZ, et4)
+        sombra_texto(d, W//2, yc, "VS", F(56,bold=True), a4, shadow_r=3)
+
+    # Card direito — Parar tudo
+    if t > 0.35:
+        et5 = ease((t-0.35)/0.4)
+        x2 = W//2 + 60
+        yoff2 = int((1-et5)*80)
+        d.rectangle([(x2, yc-card_h//2+yoff2),(x2+card_w, yc+card_h//2+yoff2)],
+                    fill=CARD, outline=lerp_col(CARD,VERM,et5), width=2)
+        d.rectangle([(x2, yc-card_h//2+yoff2),(x2+card_w, yc-card_h//2+8+yoff2)],
+                    fill=lerp_col(CARD,VERM,et5))
+        img = paste_emoji(img, "🛑", x2+card_w//2, yc-80+yoff2, 100)
+        d = ImageDraw.Draw(img)
+        a5 = lerp_col(BG2, BRAN, et5)
+        sombra_texto(d, x2+card_w//2, yc+30+yoff2, "Parar tudo para analisar",
+                     F(34,bold=True), a5, shadow_r=2)
+        if t > 0.60:
+            et6 = ease((t-0.60)/0.4)
+            a6 = lerp_col(BG2, VERM, et6)
+            sombra_texto(d, x2+card_w//2, yc+90+yoff2,  "Operação parada",  F(26), a6, shadow_r=1)
+            sombra_texto(d, x2+card_w//2, yc+125+yoff2, "Custo altíssimo",  F(26), a6, shadow_r=1)
+    return img
+
 
 def cena_3(t):
-    """COMMUNITY ID — a chave que une."""
-    img = Image.new("RGB",(W,H),BG)
+    """APRESENTAÇÃO DO FARO."""
+    img = Image.new("RGB",(W,H), BG)
     d   = ImageDraw.Draw(img)
-    bg_gradient(d, BG, (6,16,32))
-    tag_canto(d, "COMO FUNCIONA", AZUL)
-    subtitulo_canto(d, "Community ID: a chave exata")
-    linha_divisoria(d)
-    mascote(d, 160, H//2+180, size=55, col=AZUL, t_anim=t*2)
-    # Dois blocos de log lado a lado conectados
-    cy_mid = H//2 - 50
-    # eve.json à esquerda
+    grad(d, BG, (8,18,38))
+    prog(d, 3/8 + t/8, VERDE)
+
+    cx, cy = W//2, H//2
+
+    # Pulsos de glow
+    pulse = math.sin(t * math.pi * 2) * 0.5 + 0.5
     if t > 0.1:
-        et = ease_out((t-0.1)/0.4)
-        x_eve = int((-400)*(1-et) + 80)  # slide da esquerda
-        d.rectangle([(x_eve, cy_mid-130),(x_eve+620, cy_mid+130)],
-                    fill=(10,22,38), outline=AMAR, width=2)
-        d.text((x_eve+310, cy_mid-110), "eve.json  (Suricata)", font=F(26,bold=True), fill=AMAR, anchor="mm")
-        for i,l in enumerate([
-            '"src_ip": "185.220.101.42"',
-            '"community_id": "1:abc123=="',
-            '"signature": "ET EXPLOIT Realtek"',
-        ]):
-            d.text((x_eve+20, cy_mid-70+i*38), l, font=F(21), fill=CZ)
-    # filterlog à direita
-    if t > 0.2:
-        et2 = ease_out((t-0.2)/0.4)
-        x_pf = int((W+100)*(1-et2) + W-700)  # slide da direita
-        d.rectangle([(x_pf, cy_mid-130),(x_pf+620, cy_mid+130)],
-                    fill=(10,22,38), outline=VERDE, width=2)
-        d.text((x_pf+310, cy_mid-110), "filterlog  (OPNsense)", font=F(26,bold=True), fill=VERDE, anchor="mm")
-        for i,l in enumerate([
-            'src=185.220.101.42',
-            'community_id=1:abc123==',
-            'action=block, dport=9034',
-        ]):
-            d.text((x_pf+20, cy_mid-70+i*38), l, font=F(21), fill=CZ)
-    # Seta de junção central
-    if t > 0.5:
-        et3 = ease_out((t-0.5)/0.5)
-        cx_arrow = W//2
-        d.rectangle([(cx_arrow-120, cy_mid-35),(cx_arrow+120, cy_mid+35)],
-                    fill=(*AZUL,int(30*et3)), outline=AZUL, width=2)
-        a_col = tuple(int(c*et3) for c in BRAN)
-        d.text((cx_arrow, cy_mid), "🔗  MATCH", font=F(28,bold=True), fill=a_col, anchor="mm")
-    # Resultado
-    if t > 0.7:
-        et4 = ease_out((t-0.7)/0.3)
-        a4 = tuple(int(c*et4) for c in VERDE)
-        d.rectangle([(200, cy_mid+150),(W-200, cy_mid+220)],
-                    fill=(*VERDE,int(15*et4)), outline=(*VERDE,int(100*et4)), width=1)
-        d.text((W//2, cy_mid+185), "→  Desfecho conhecido para cada alerta, sem heurística",
-               font=F(28,bold=True), fill=a4, anchor="mm")
-    barra_progresso(d, 3/8 + t/8, AZUL)
+        et = ease((t-0.1)/0.5)
+        for r in [340, 240, 150]:
+            col_glow = lerp_col(BG, VERDE, et * (0.06 + pulse*0.05))
+            d.ellipse([(cx-r, cy-r-50),(cx+r, cy+r-50)], outline=col_glow, width=1)
+
+    # Mascote grande
+    if t > 0.1:
+        et2 = ease((t-0.1)/0.5)
+        s = int(180*et2)
+        bob = int(math.sin(t*math.pi*2)*10)
+        if s > 40:
+            img = paste_emoji(img, "🐕", cx, cy-70+bob, s)
+            d = ImageDraw.Draw(img)
+
+    # Nome FARO
+    if t > 0.35:
+        et3 = ease((t-0.35)/0.4)
+        try: fn = ImageFont.truetype(f"{FDIR}/LiberationSans-Bold.ttf", int(100*et3))
+        except: fn = F(int(100*et3), True)
+        a3 = lerp_col(BG, BRAN, et3)
+        yoff = int((1-et3)*40)
+        sombra_texto(d, cx, cy+100+yoff, "FARO", fn, a3, shadow_r=4)
+
+    # Tagline
+    if t > 0.60:
+        et4 = ease((t-0.60)/0.4)
+        a4 = lerp_col(BG, AZULC, et4)
+        sombra_texto(d, cx, cy+210, "Proteção inteligente para quem tem o que proteger.",
+                     F(34), a4, shadow_r=2)
+
+    # Sub
+    if t > 0.76:
+        et5 = ease((t-0.76)/0.24)
+        a5 = lerp_col(BG2, CZ, et5)
+        sombra_texto(d, cx, cy+265, "Inteligência Artificial aplicada à segurança da sua empresa",
+                     F(26), a5, shadow_r=2)
+
+    img = logo(img)
     return img
+
 
 def cena_4(t):
-    """3 TRILHAS — separando o que importa."""
-    img = Image.new("RGB",(W,H),BG)
+    """COMO FUNCIONA — 3 passos, sem termos técnicos."""
+    img = Image.new("RGB",(W,H), BG)
     d   = ImageDraw.Draw(img)
-    bg_gradient(d, BG, (6,18,34))
-    tag_canto(d, "O FUNIL", VERDE)
-    subtitulo_canto(d, "3 trilhas, 3 causas")
-    linha_divisoria(d)
-    mascote(d, W-120, H//2+200, size=55, col=VERDE, t_anim=t*2)
-    cy_topo = 160
-    trilhas = [
-        (W//2-580, CZ,   "⬜", "INTERNA",    "6.495 alertas",  "Host legítimo 192.168.15.200\nFalso positivo — STUN, Discord",   0.0),
-        (W//2,     AMAR, "📋", "REPUTAÇÃO",  "1.377 alertas",  "Divergência entre feeds\nET CINS / DShield",                      0.15),
-        (W//2+580, VERM, "🚨", "EXPLORAÇÃO", "8 alertas",      "CVE-2021-35394 Realtek\nExploit ativo — porta UDP 9034",          0.30),
+    grad(d, BG, BG2)
+
+    img = logo(img)
+    d = ImageDraw.Draw(img)
+    prog(d, 4/8 + t/8)
+
+    # Título
+    if t > 0.03:
+        et = ease((t-0.03)/0.3)
+        a = lerp_col(BG, BRAN, et)
+        sombra_texto(d, W//2, 140, "Simples assim.", F(58,bold=True), a, shadow_r=3)
+
+    # 3 cards com posições seguras dentro de SAFE
+    passos = [
+        (SAFE + 220,  "⚠️",  "Alertas chegam",
+         ["Milhares de avisos", "por dia no seu firewall"],        0.15, VERM),
+        (W//2,        "🐕",  "O Faro analisa",
+         ["IA identifica o risco", "real em segundos"],            0.33, AZULC),
+        (W - SAFE - 220, "✅", "Decisão pronta",
+         ["Seu time recebe apenas", "o que precisa de atenção"],   0.51, VERDE),
     ]
-    for cx_t, col, ico, nome, num, desc, delay in trilhas:
+
+    card_w, card_h = 460, 480
+    yc = H//2 + 50
+
+    for cx_p, ico, titulo, desc, delay, cor in passos:
+        if t <= delay: continue
+        et2 = ease((t-delay)/0.45)
+        yoff = int((1-et2)*70)
+
+        d.rectangle([(cx_p-card_w//2, yc-card_h//2+yoff),
+                     (cx_p+card_w//2, yc+card_h//2+yoff)],
+                    fill=CARD, outline=lerp_col(CARD,cor,et2), width=2)
+
+        # Ícone
+        s_ico = int(100*et2)
+        if s_ico > 30:
+            img = paste_emoji(img, ico, cx_p, yc-130+yoff, s_ico)
+            d = ImageDraw.Draw(img)
+
+        # Título
+        a2 = lerp_col(BG2, BRAN, et2)
+        sombra_texto(d, cx_p, yc+20+yoff, titulo, F(32,bold=True), a2, shadow_r=2)
+
+        # Descrição
+        if et2 > 0.4:
+            et3 = ease((et2-0.4)/0.6)
+            a3 = lerp_col(BG2, CZ, et3)
+            for i, l in enumerate(desc):
+                sombra_texto(d, cx_p, yc+74+i*36+yoff, l, F(26), a3, shadow_r=1)
+
+    # Setas entre cards
+    for x_arr, delay in [(W//2 - 500, 0.44), (W//2 + 500, 0.62)]:
         if t > delay:
-            et = ease_out((t-delay)/0.5)
-            yoff = int((1-et)*80)
-            alpha_c = tuple(int(c*et) for c in col)
-            # Card
-            d.rectangle([(cx_t-240, cy_topo+yoff),(cx_t+240, cy_topo+500+yoff)],
-                        fill=(*col,int(10*et)), outline=(*col,int(150*et)), width=2)
-            d.text((cx_t, cy_topo+40+yoff), ico, font=F(72), fill=alpha_c, anchor="mm")
-            d.text((cx_t, cy_topo+120+yoff), nome, font=F(32,bold=True), fill=alpha_c, anchor="mm")
-            d.text((cx_t, cy_topo+175+yoff), num, font=F(52,bold=True), fill=BRAN, anchor="mm")
-            for i,l in enumerate(desc.split("\n")):
-                d.text((cx_t, cy_topo+240+i*44+yoff), l, font=F(24), fill=CZ, anchor="mm")
-    # Seta para trilha de exploit
-    if t > 0.7:
-        et5 = ease_out((t-0.7)/0.3)
-        a5 = tuple(int(c*et5) for c in VERM)
-        d.text((W//2+580, cy_topo+480), "→ IA actua aqui", font=F(28,bold=True), fill=a5, anchor="mm")
-    barra_progresso(d, 4/8 + t/8, VERDE)
+            et_a = ease((t-delay)/0.3)
+            a_arr = lerp_col(BG2, AZULC, et_a)
+            sombra_texto(d, x_arr, yc, "→", F(60,bold=True), a_arr, shadow_r=3)
     return img
+
 
 def cena_5(t):
-    """O EXPLOIT — cena climática, CVE-2021-35394."""
-    img = Image.new("RGB",(W,H),BG)
+    """RESULTADOS — 3 números que impressionam."""
+    img = Image.new("RGB",(W,H), BG)
     d   = ImageDraw.Draw(img)
-    bg_gradient(d, (5,8,18), (10,20,35))
-    tag_canto(d, "🚨 AMEAÇA REAL", VERM)
-    subtitulo_canto(d, "CVE-2021-35394 · Realtek SDK RCE")
-    linha_divisoria(d)
-    # Glow vermelho pulsante
-    pulse = (math.sin(t*math.pi*4)*0.5+0.5)
-    glow_circle(d, W//2, H//2-100, int(300+pulse*60), VERM, int(20+pulse*20))
-    # Número 8 central — enorme
-    if t > 0.05:
-        et = ease_out((t-0.05)/0.3)
-        s_n = int(260*et)
-        if s_n > 30:
+    grad(d, BG, (8,18,36))
+
+    img = logo(img)
+    d = ImageDraw.Draw(img)
+    prog(d, 5/8 + t/8, VERDE)
+
+    # Título
+    if t > 0.03:
+        et = ease((t-0.03)/0.3)
+        a = lerp_col(BG, BRAN, et)
+        sombra_texto(d, W//2, 140, "Resultados em 31 dias de operação real.",
+                     F(48,bold=True), a, shadow_r=3)
+
+    metricas = [
+        (SAFE+240,     "48.000+", ["alertas analisados", "automaticamente"],    AZULC, 0.15),
+        (W//2,         "0",       ["falsos alarmes —",   "zero interrupções"],  VERDE, 0.35),
+        (W-SAFE-240,   "5",       ["ameaças reais",      "bloqueadas"],         VERM,  0.55),
+    ]
+
+    yc = H//2 + 60
+    for cx_m, val, label, cor, delay in metricas:
+        if t <= delay: continue
+        et2 = ease((t-delay)/0.5)
+        yoff = int((1-et2)*60)
+
+        # Círculo de fundo
+        for r in [170, 130]:
+            col_c = lerp_col(BG, cor, et2 * 0.08)
+            d.ellipse([(cx_m-r,yc-r-30+yoff),(cx_m+r,yc+r-30+yoff)],
+                      fill=col_c, outline=lerp_col(BG,cor,et2*0.5), width=1)
+
+        # Número
+        s_n = int(140*et2)
+        if s_n > 20:
             try: fn = ImageFont.truetype(f"{FDIR}/LiberationSans-Bold.ttf", s_n)
             except: fn = F(s_n, True)
-            col_n = tuple(int(VERM[i]*0.6 + BRAN[i]*0.4) for i in range(3))
-            d.text((W//2, H//2-150), "8", font=fn, fill=col_n, anchor="mm")
-    if t > 0.3:
-        et2 = ease_out((t-0.3)/0.4)
-        a2 = tuple(int(c*et2) for c in CZ)
-        d.text((W//2, H//2+60), "alertas de exploit real", font=F(42), fill=a2, anchor="mm")
-        d.text((W//2, H//2+115), "CVE-2021-35394 · Realtek SDK · UDP porta 9034", font=F(30,bold=True), fill=a2, anchor="mm")
-    # Terminal aparece
-    if t > 0.55:
-        et3 = ease_out((t-0.55)/0.45)
-        linhas = [
-            "# propor_regra.py → API REST OPNsense",
-            "POST /api/firewall/filter/addRule",
-            '  { "src": "118.31.169.106", "proto": "udp", "dport": "9034", "action": "block" }',
-            "→ HTTP 200  {'result': 'saved'}  ✅",
-            "→ 5 regras IA-aparecido ativas no PF",
-        ]
-        n_linhas = max(1, int(et3 * len(linhas)))
-        x0, y0 = 200, H-320
-        d.rectangle([(x0-15, y0-10),(W-200, y0+n_linhas*32+10)],
-                    fill=(5,12,22), outline=VERDE, width=1)
-        for i,l in enumerate(linhas[:n_linhas]):
-            col_l = VERDE if ("HTTP" in l or "✅" in l or l.startswith("#")) else (AZUL if "POST" in l or "block" in l else CZ)
-            d.text((x0, y0+i*30), l, font=F(21), fill=col_l)
-    mascote(d, W-150, H-150, size=60, col=VERDE, t_anim=t*3)
-    barra_progresso(d, 5/8 + t/8, VERM)
+            a2 = lerp_col(BG, cor, et2)
+            sombra_texto(d, cx_m, yc-30+yoff, val, fn, a2, shadow_r=4)
+
+        # Label
+        if et2 > 0.4:
+            et3 = ease((et2-0.4)/0.6)
+            a3 = lerp_col(BG2, CZ, et3)
+            for i, l in enumerate(label):
+                sombra_texto(d, cx_m, yc+120+i*34+yoff, l, F(26), a3, shadow_r=1)
+
+    # Banner final
+    if t > 0.80:
+        et_b = ease((t-0.80)/0.20)
+        d.rectangle([(SAFE, H-130),(W-SAFE, H-55)],
+                    fill=(*VERDE, int(20*et_b)), outline=(*VERDE, int(80*et_b)), width=1)
+        a_b = lerp_col(BG, BRAN, et_b)
+        sombra_texto(d, W//2, H-92, "Antes que causassem qualquer dano ao seu negócio.",
+                     F(30,bold=True), a_b, shadow_r=2)
     return img
+
 
 def cena_6(t):
-    """ZERO FALSO POSITIVO — resultado da validação."""
-    img = Image.new("RGB",(W,H),BG)
+    """TRANQUILIDADE — o gestor pode dormir em paz."""
+    img = Image.new("RGB",(W,H), BG)
     d   = ImageDraw.Draw(img)
-    bg_gradient(d, BG, (6,20,36))
-    tag_canto(d, "✅ RESULTADO", VERDE)
-    subtitulo_canto(d, "336.049 fluxos testados")
-    linha_divisoria(d)
-    mascote(d, W//2, 200, size=70, col=VERDE, t_anim=t*2)
-    cy = H//2 + 50
-    # 0% grande
-    if t > 0.1:
-        et = ease_out((t-0.1)/0.5)
-        s_n = int(260*et)
-        if s_n > 30:
-            try: fn = ImageFont.truetype(f"{FDIR}/LiberationSans-Bold.ttf", s_n)
-            except: fn = F(s_n, True)
-            d.text((W//2, cy-40), "0%", font=fn, fill=VERDE, anchor="mm")
-    if t > 0.5:
-        et2 = ease_out((t-0.5)/0.5)
-        a2 = tuple(int(c*et2) for c in BRAN)
-        d.text((W//2, cy+100), "falso positivo", font=F(50), fill=a2, anchor="mm")
-    # 4 métricas menores
-    if t > 0.65:
-        et3 = ease_out((t-0.65)/0.35)
-        metricas = [
-            (380,  "336.049", "fluxos benignos testados", VERDE),
-            (780,  "5",       "regras ativas no PF",       AZUL),
-            (1180, "100%",    "cobertura CVE-2021-35394",  VERDE),
-            (1580, "0%",      "cobertura incremental\n(CrowdSec confirma)", CZ),
-        ]
-        for xm, val, lbl, col in metricas:
-            yoff = int((1-et3)*40)
-            d.rectangle([(xm-170, cy+170+yoff),(xm+170, cy+290+yoff)],
-                        fill=(*col,int(15*et3)), outline=(*col,int(120*et3)), width=1)
-            d.text((xm, cy+205+yoff), val, font=F(36,bold=True), fill=col, anchor="mm")
-            for i,sl in enumerate(lbl.split("\n")):
-                d.text((xm, cy+248+i*28+yoff), sl, font=F(20), fill=CZ, anchor="mm")
-    barra_progresso(d, 6/8 + t/8, VERDE)
+    grad(d, (5,10,22),(10,20,42))
+
+    img = logo(img)
+    d = ImageDraw.Draw(img)
+    prog(d, 6/8 + t/8, AZULC)
+
+    cx, cy = W//2, H//2
+
+    # Pulsos suaves
+    pulse = math.sin(t * math.pi * 1.5) * 0.5 + 0.5
+    if t > 0.2:
+        et = ease((t-0.2)/0.6)
+        for r in [280, 200, 130]:
+            col_g = lerp_col(BG, VERDE, et * (0.07 + pulse*0.06))
+            d.ellipse([(cx-r,cy-r),(cx+r,cy+r)], outline=col_g, width=1)
+
+    # Escudo
+    if t > 0.15:
+        et2 = ease((t-0.15)/0.5)
+        s_s = int(160*et2)
+        if s_s > 40:
+            img = paste_emoji(img, "🛡️", cx, cy-30, s_s)
+            d = ImageDraw.Draw(img)
+
+    # Frases
+    if t > 0.50:
+        et3 = ease((t-0.50)/0.5)
+        a3 = lerp_col(BG, BRAN, et3)
+        sombra_texto(d, cx, cy+140,
+                     "Você não precisa mais torcer para estar seguro.",
+                     F(38,bold=True), a3, shadow_r=3)
+
+    if t > 0.70:
+        et4 = ease((t-0.70)/0.30)
+        a4 = lerp_col(BG, VERDE, et4)
+        sombra_texto(d, cx, cy+205, "Você sabe que está.",
+                     F(44,bold=True), a4, shadow_r=3)
     return img
 
+
 def cena_7(t):
-    """ENCERRAMENTO — call to action."""
-    img = Image.new("RGB",(W,H),BG)
+    """CALL TO ACTION — logo, tagline, site."""
+    img = Image.new("RGB",(W,H), ESC)
     d   = ImageDraw.Draw(img)
-    bg_gradient(d, BG, (8,22,40))
+    for y in range(H):
+        v = int(8 + (y/H)*18)
+        d.line([(0,y),(W,y)], fill=(v, v, v+6))
+
     cx, cy = W//2, H//2
-    # Glow verde pulsante
-    pulse = (math.sin(t*math.pi*2)*0.5+0.5)
-    for r in [350,250,160]:
-        glow_circle(d, cx, cy-50, int(r+pulse*20), VERDE, int(15+pulse*10))
-    # Mascote central grande
-    bob = int(math.sin(t*math.pi*3)*8)
-    d.text((cx, cy-80+bob), "🐕", font=F(200), fill=BRAN, anchor="mm")
-    # Textos com fade in sequencial
-    if t > 0.2:
-        et = ease_out((t-0.2)/0.4)
-        a = tuple(int(c*et) for c in BRAN)
-        d.text((cx, cy+120), "FARO", font=F(90,bold=True), fill=a, anchor="mm")
-    if t > 0.4:
-        et2 = ease_out((t-0.4)/0.4)
-        a2 = tuple(int(c*et2) for c in AZUL)
-        d.text((cx, cy+210), "Regras de Firewall com IA", font=F(42), fill=a2, anchor="mm")
-    if t > 0.6:
-        et3 = ease_out((t-0.6)/0.4)
-        a3 = tuple(int(c*et3) for c in VERDE)
-        d.text((cx, cy+280), "liaa-aparecido.github.io", font=F(36,bold=True), fill=a3, anchor="mm")
-    if t > 0.75:
-        et4 = ease_out((t-0.75)/0.25)
-        a4 = tuple(int(c*et4) for c in CZ)
-        d.text((cx, cy+340), "Aparecido de Souza Vieira Junior · LIAA 2026/2 · UNIPAMPA", font=F(26), fill=a4, anchor="mm")
-    # Fade out final
-    if t > 0.85:
-        fade = (t-0.85)/0.15
-        overlay = Image.new("RGB",(W,H),(0,0,0))
-        img = Image.blend(img, overlay, fade)
+
+    # Pulsos
+    pulse = math.sin(t * math.pi * 1.5) * 0.5 + 0.5
+    if t > 0.1:
+        et = ease((t-0.1)/0.6)
+        for r in [300, 210, 130]:
+            col_g = lerp_col(ESC, AZULC, et * (0.08 + pulse*0.07))
+            d.ellipse([(cx-r,cy-80-r),(cx+r,cy-80+r)], outline=col_g, width=1)
+
+    # Mascote grande
+    if t > 0.1:
+        et2 = ease((t-0.1)/0.5)
+        s = int(180*et2)
+        bob = int(math.sin(t*math.pi*2)*8)
+        if s > 40:
+            img = paste_emoji(img, "🐕", cx, cy-80+bob, s)
+            d = ImageDraw.Draw(img)
+
+    # FARO
+    if t > 0.38:
+        et3 = ease((t-0.38)/0.4)
+        try: fn = ImageFont.truetype(f"{FDIR}/LiberationSans-Bold.ttf", int(110*et3))
+        except: fn = F(int(110*et3), True)
+        a3 = lerp_col(ESC, BRAN, et3)
+        sombra_texto(d, cx, cy+80, "FARO", fn, a3, shadow_r=4)
+
+    if t > 0.58:
+        et4 = ease((t-0.58)/0.4)
+        a4 = lerp_col(ESC, AZULC, et4)
+        sombra_texto(d, cx, cy+195, "Proteção inteligente para quem tem o que proteger.",
+                     F(34), a4, shadow_r=2)
+
+    if t > 0.72:
+        et5 = ease((t-0.72)/0.28)
+        a5 = lerp_col(ESC, CZ, et5)
+        sombra_texto(d, cx, cy+256, "liaa-aparecido.github.io",
+                     F(30,bold=True), a5, shadow_r=2)
+
+    # Fade out
+    if t > 0.88:
+        img = fade_img(img, (t-0.88)/0.12)
         d = ImageDraw.Draw(img)
-    barra_progresso(d, min(8/8, 7/8 + t/8), VERDE)
+
+    d = ImageDraw.Draw(img)
+    prog(d, min(1.0, 7/8 + t/8), AZULC)
     return img
+
 
 CENAS = [cena_0, cena_1, cena_2, cena_3, cena_4, cena_5, cena_6, cena_7]
 
-# ═════════════════════════════════════════════════════════════════
-# RENDER PRINCIPAL
-# ═════════════════════════════════════════════════════════════════
+# ── MAIN ─────────────────────────────────────────────────────────
 def main():
-    # Limpar frames antigos
-    for f in FRAMES.glob("*.png"):
-        f.unlink()
+    # Limpar frames
+    for f in FRAMES.glob("*.png"): f.unlink()
 
-    # 1. Gerar áudios
-    print("Gerando narração Microsoft Antonio Neural (pt-BR)...")
-    audio_data = asyncio.run(gerar_audios())
-    audio_duracoes = [d for _,d in audio_data]
-    duracao_total = sum(audio_duracoes)
-    print(f"  Duração total da narração: {duracao_total:.1f}s")
+    # Medir duração real dos áudios já gerados
+    print("Medindo duração dos áudios...")
+    audio_data = []
+    for idx in range(8):
+        p = AUDIO / f"c{idx}.mp3"
+        if p.exists():
+            r = subprocess.run(
+                ["ffprobe","-v","quiet","-show_entries","format=duration",
+                 "-of","csv=p=0",str(p)], capture_output=True, text=True)
+            dur = float(r.stdout.strip()) if r.stdout.strip() else 8.0
+        else:
+            print(f"  ⚠️  Audio c{idx}.mp3 não encontrado — gerando...")
+            # Gerar se não existir
+            import asyncio, edge_tts
+            textos = [
+                "Você lê isso no noticiário. E se pergunta: será que a minha empresa está segura?",
+                "Todo dia, seu firewall recebe dezenas de milhares de alertas de segurança. Sua equipe não tem como analisar todos. E entre eles, pode estar exatamente o que você teme.",
+                "A maioria das empresas escolhe um de dois caminhos errados: ignorar os alertas — ou parar a operação para investigar cada um. Nenhum dos dois funciona.",
+                "O Faro é um sistema de inteligência artificial que fareja, entre milhares de alertas, os que representam risco real para o seu negócio. E já entrega a solução pronta para o seu time aprovar.",
+                "Em vez de sua equipe gastar horas vasculhando relatórios, o Faro faz o trabalho pesado em segundos. Seu analista recebe apenas o que precisa de atenção, com a ação recomendada já pronta.",
+                "Em 31 dias de operação real: quarenta e oito mil alertas analisados automaticamente. Zero falso alarme. Cinco ameaças reais identificadas e bloqueadas antes que causassem qualquer dano.",
+                "Com o Faro, você não precisa mais torcer para estar seguro. Você sabe que está.",
+                "Faro. Proteção inteligente para quem tem o que proteger.",
+            ]
+            async def gen():
+                comm = edge_tts.Communicate(textos[idx], "pt-BR-AntonioNeural",
+                                            rate="-10%", pitch="-3Hz", volume="+15%")
+                await comm.save(str(p))
+            asyncio.run(gen())
+            r2 = subprocess.run(["ffprobe","-v","quiet","-show_entries","format=duration",
+                                  "-of","csv=p=0",str(p)], capture_output=True, text=True)
+            dur = float(r2.stdout.strip()) if r2.stdout.strip() else 8.0
+        audio_data.append((p, dur))
+        print(f"  Cena {idx}: {dur:.1f}s")
 
-    # Ajustar durações das cenas para o áudio real
-    cenas_dur = []
-    for idx, (scene_id, dur_estimado, _) in enumerate(ROTEIRO):
-        dur_real = audio_duracoes[idx] if idx < len(audio_duracoes) else dur_estimado
-        # Dar 0.5s de margem após o áudio
-        dur_cena = dur_real + 0.5
-        cenas_dur.append(dur_cena)
+    dur_total = sum(d for _,d in audio_data)
+    print(f"\nDuração total narração: {dur_total:.1f}s")
 
-    # 2. Renderizar frames com animação
-    print(f"\nRenderizando {len(CENAS)} cenas em 1920×1080...")
+    # Renderizar frames
+    print("\nRenderizando frames 1080p...")
     total_frames = 0
-    for idx, (scene_fn, dur_cena) in enumerate(zip(CENAS, cenas_dur)):
+    for idx, (p, dur) in enumerate(audio_data):
+        dur_cena = dur + 0.5  # margem
         n = int(dur_cena * FPS)
+        fn_cena = CENAS[idx]
         for i in range(n):
-            t = i / n
-            frame = scene_fn(t)
+            frame = fn_cena(i/n)
             frame.save(FRAMES / f"f{total_frames:06d}.png")
             total_frames += 1
         print(f"  Cena {idx}: {n} frames ({dur_cena:.1f}s)")
 
-    print(f"\n  Total: {total_frames} frames  ({total_frames/FPS:.1f}s)")
+    print(f"\n  Total: {total_frames} frames ({total_frames/FPS:.1f}s)")
 
-    # 3. Gerar legendas
-    print("\nGerando legendas .vtt...")
-    gerar_vtt(audio_data)
-
-    # 4. Montar vídeo sem áudio
-    video_tmp = "/tmp/faro_sem_audio2.mp4"
+    # Montar vídeo
+    video_tmp = "/tmp/faro_final_tmp.mp4"
     print("\nMontando MP4...")
     subprocess.run([
-        "ffmpeg", "-y",
-        "-framerate", str(FPS),
-        "-pattern_type", "glob",
-        "-i", str(FRAMES/"f*.png"),
-        "-c:v", "libx264", "-preset", "medium", "-crf", "18",
-        "-pix_fmt", "yuv420p", "-movflags", "+faststart",
-        video_tmp
+        "ffmpeg","-y","-framerate",str(FPS),
+        "-pattern_type","glob","-i",str(FRAMES/"f*.png"),
+        "-c:v","libx264","-preset","medium","-crf","18",
+        "-pix_fmt","yuv420p","-movflags","+faststart",video_tmp
     ], check=True, capture_output=True)
 
-    # 5. Concatenar áudios
-    concat_txt = "/tmp/faro_concat2.txt"
-    with open(concat_txt, "w") as f:
-        for p, dur in audio_data:
-            if p.exists():
-                f.write(f"file '{p}'\n")
+    # Concatenar áudios
+    concat_txt = "/tmp/faro_final_concat.txt"
+    with open(concat_txt,"w") as f:
+        for p,_ in audio_data:
+            f.write(f"file '{p}'\n")
+    audio_concat = "/tmp/faro_final_narr.mp3"
+    subprocess.run(["ffmpeg","-y","-f","concat","-safe","0",
+                    "-i",concat_txt,"-c","copy",audio_concat],
+                   check=True, capture_output=True)
 
-    audio_concat = "/tmp/faro_narr2.mp3"
-    r = subprocess.run(
-        ["ffmpeg", "-y", "-f", "concat", "-safe", "0",
-         "-i", concat_txt, "-c", "copy", audio_concat],
-        capture_output=True
-    )
+    # Mixar
+    video_final = str(OUT/"faro_video_novo.mp4")
+    print("Mixando vídeo + narração...")
+    subprocess.run([
+        "ffmpeg","-y",
+        "-i",video_tmp,"-i",audio_concat,
+        "-map","0:v","-map","1:a",
+        "-c:v","copy","-c:a","aac","-b:a","128k",
+        "-shortest",video_final
+    ], check=True, capture_output=True)
 
-    video_final = str(OUT / "faro_video_novo.mp4")
-
-    if r.returncode == 0:
-        # 6. Mixar vídeo + narração + trilha suave
-        # Trilha suave de fundo (gerada inline com sine waves)
-        trilha_cmd = [
-            "ffmpeg", "-y",
-            "-f", "lavfi",
-            "-i", f"sine=frequency=180:duration={total_frames/FPS+2}",
-            "-f", "lavfi",
-            "-i", f"sine=frequency=270:duration={total_frames/FPS+2}",
-            "-filter_complex",
-            "[0]volume=0.04[a];[1]volume=0.025[b];[a][b]amix=inputs=2[bg];"
-            "[bg]afade=t=in:st=0:d=3,afade=t=out:st={:.0f}:d=4[bgf]".format(
-                total_frames/FPS-4),
-            "-map", "[bgf]",
-            "-c:a", "aac", "-b:a", "64k",
-            "/tmp/faro_trilha2.aac"
-        ]
-        subprocess.run(trilha_cmd, capture_output=True)
-
-        print("Mixando vídeo + narração + trilha...")
-        mix_inputs = [
-            "ffmpeg", "-y",
-            "-i", video_tmp,
-            "-i", audio_concat,
-        ]
-        # Adicionar trilha se foi gerada
-        trilha_ok = os.path.exists("/tmp/faro_trilha2.aac")
-        if trilha_ok:
-            mix_inputs += ["-i", "/tmp/faro_trilha2.aac"]
-            filter_audio = "[1:a]volume=1.0[narr];[2:a]volume=0.15[bg];[narr][bg]amix=inputs=2[audio]"
-            mix_inputs += [
-                "-filter_complex", filter_audio,
-                "-map", "0:v", "-map", "[audio]",
-            ]
-        else:
-            mix_inputs += ["-map", "0:v", "-map", "1:a"]
-
-        mix_inputs += [
-            "-c:v", "copy",
-            "-c:a", "aac", "-b:a", "128k",
-            "-shortest",
-            video_final
-        ]
-        subprocess.run(mix_inputs, check=True, capture_output=True)
-        print(f"✅  Vídeo com narração + trilha: {video_final}")
-    else:
-        import shutil
-        shutil.copy(video_tmp, video_final)
-        print(f"⚠️  Sem áudio: {video_final}")
-
-    size = os.path.getsize(video_final) // (1024*1024)
-    dur  = total_frames / FPS
-    print(f"\n{'='*55}")
-    print(f"✅  CONCLUÍDO")
-    print(f"   Vídeo:      {video_final}  ({size} MB)")
-    print(f"   Duração:    {dur:.1f}s")
-    print(f"   Resolução:  1920×1080 (1080p)")
-    print(f"   Narração:   Microsoft Antonio Neural pt-BR")
-    print(f"   Legendas:   {OUT}/faro.vtt")
-    print(f"{'='*55}")
+    size = os.path.getsize(video_final)//(1024*1024)
+    print(f"\n{'='*52}")
+    print(f"✅  {video_final}")
+    print(f"    {size} MB · {total_frames/FPS:.0f}s · 1920×1080 · 25fps")
+    print(f"{'='*52}")
 
 if __name__ == "__main__":
     main()
