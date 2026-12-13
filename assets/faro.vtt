@@ -1,58 +1,64 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:02.500
-Faro: regras de firewall geradas com inteligência artificial. Uma história de 48.915
+00:00:00.000 --> 00:00:04.728
+Quarenta e oito mil, novecentos e quinze alertas. Numa única semana. Qual
 
-00:00:02.500 --> 00:00:05.000
-alertas.
+00:00:04.728 --> 00:00:09.456
+deles é o risco real?
 
-00:00:05.000 --> 00:00:09.500
-OPNsense: Sou o OPNsense, versão 26 ponto 7. Protejo esta rede com política blacklist mais default
+00:00:09.456 --> 00:00:12.952
+Eu sou o Faro. O cão de guarda do seu firewall. Meu
 
-00:00:09.500 --> 00:00:14.000
-OPNsense: deny. O Suricata monitora tudo na interface WAN antes de eu decidir o que bloquear.
+00:00:12.952 --> 00:00:16.448
+trabalho é farejar o que realmente importa — e deixar o resto
 
-00:00:14.000 --> 00:00:18.500
-Suricata: Sou o Suricata 8 ponto 0. Em 7 dias, registrei 48.915 alertas no eve ponto json. Mas
+00:00:16.448 --> 00:00:19.944
+de lado.
 
-00:00:18.500 --> 00:00:23.000
-Suricata: atenção: alertas não são ameaças. A maioria descreve tráfego que o firewall já tratou.
+00:00:19.944 --> 00:00:26.664
+O Suricata late pra tudo que passa. Mas oitenta e sete por
 
-00:00:23.000 --> 00:00:26.000
-Faro: Eu sou o Faro. Uno os dois sistemas pelo Community ID, uma chave que identifica o
+00:00:26.664 --> 00:00:33.384
+cento desses alertas? O firewall já tratou. São barulho. Não são ameaça.
 
-00:00:26.000 --> 00:00:29.000
-Faro: mesmo fluxo nos dois logs. Resultado: 87 porcento dos alertas descrevem tráfego já
+00:00:33.384 --> 00:00:37.344
+O meu segredo é o Community ID. Uma chave que une o
 
-00:00:29.000 --> 00:00:32.000
-Faro: bloqueado pelo PF.
+00:00:37.344 --> 00:00:41.304
+alerta do Suricata com o log do firewall. Sei exatamente o que
 
-00:00:32.000 --> 00:00:35.000
-Faro: O que sobra passa por três trilhas. Trilha interna: 6.495 alertas de um host legítimo,
+00:00:41.304 --> 00:00:45.264
+passou e o que foi bloqueado.
 
-00:00:35.000 --> 00:00:38.000
-Faro: falsos positivos. Trilha reputação: 1.377 alertas de divergência entre listas. Trilha
+00:00:45.264 --> 00:00:50.944
+O que sobra, eu separo em três trilhas. A interna: falso positivo,
 
-00:00:38.000 --> 00:00:41.000
-Faro: comportamento: 20 alertas, desses 8 são exploit real.
+00:00:50.944 --> 00:00:56.624
+o host da própria rede. A de reputação: divergência entre listas. E
 
-00:00:41.000 --> 00:00:44.333
-Faro: Os 8 alertas são do CVE-2021-35394, um exploit do Realtek SDK via UDP porta 9034.
+00:00:56.624 --> 00:01:02.304
+a que importa: comportamento real de exploit.
 
-00:00:44.333 --> 00:00:47.667
-Faro: O Faro analisa o comportamento, confirma o padrão e chama a API REST do OPNsense.
+00:01:02.304 --> 00:01:09.792
+Oito alertas. CVE-2021-35394. Realtek SDK. Um exploit ativo tentando entrar pela porta
 
-00:00:47.667 --> 00:00:51.000
-Faro: 5 IPs bloqueados. Zero falso positivo em 336 mil fluxos benignos testados.
+00:01:09.792 --> 00:01:17.280
+UDP nove mil e trinta e quatro. Eu identifiquei. Chamei a API
 
-00:00:51.000 --> 00:00:55.000
-Analista: Sou o analista. Antes levava 30 minutos vasculhando arquivos. Com o Faro, recebo a
+00:01:17.280 --> 00:01:24.768
+do OPNsense. Cinco IPs bloqueados.
 
-00:00:55.000 --> 00:00:59.000
-Analista: regra pronta para aprovar em segundos. Eu decido. O Faro cuida do trabalho mecânico.
+00:01:24.768 --> 00:01:30.972
+Trezentos e trinta e seis mil fluxos benignos testados. Zero falso positivo.
 
-00:00:59.000 --> 00:01:02.500
-Faro: regras de firewall com IA. liaa traço aparecido ponto github ponto io. Aparecido
+00:01:30.972 --> 00:01:37.176
+Zero. O CrowdSec confirmou de forma independente.
 
-00:01:02.500 --> 00:01:06.000
-de Souza Vieira Junior, LIAA 2026, UNIPAMPA.
+00:01:37.176 --> 00:01:42.016
+O Faro não substitui o analista. Ele elimina o trabalho mecânico. Para
+
+00:01:42.016 --> 00:01:46.856
+que você possa fazer o que só você consegue: decidir. liaa traço
+
+00:01:46.856 --> 00:01:51.696
+aparecido ponto github ponto io.
