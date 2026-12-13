@@ -1,64 +1,67 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:04.728
-Quarenta e oito mil, novecentos e quinze alertas. Numa única semana. Qual
+00:00:00.000 --> 00:00:03.552
+Você lê isso no noticiário. E se pergunta: será que
 
-00:00:04.728 --> 00:00:09.456
-deles é o risco real?
+00:00:03.552 --> 00:00:07.104
+a minha empresa está segura?
 
-00:00:09.456 --> 00:00:12.952
-Eu sou o Faro. O cão de guarda do seu firewall. Meu
+00:00:07.104 --> 00:00:11.712
+Todo dia, seu firewall recebe dezenas de milhares de alertas
 
-00:00:12.952 --> 00:00:16.448
-trabalho é farejar o que realmente importa — e deixar o resto
+00:00:11.712 --> 00:00:16.320
+de segurança. Sua equipe não tem como analisar todos. E
 
-00:00:16.448 --> 00:00:19.944
-de lado.
+00:00:16.320 --> 00:00:20.928
+entre eles, pode estar exatamente o que você teme.
 
-00:00:19.944 --> 00:00:26.664
-O Suricata late pra tudo que passa. Mas oitenta e sete por
+00:00:20.928 --> 00:00:24.824
+A maioria das empresas escolhe um de dois caminhos errados:
 
-00:00:26.664 --> 00:00:33.384
-cento desses alertas? O firewall já tratou. São barulho. Não são ameaça.
+00:00:24.824 --> 00:00:28.720
+ignorar os alertas — ou parar a operação para investigar
 
-00:00:33.384 --> 00:00:37.344
-O meu segredo é o Community ID. Uma chave que une o
+00:00:28.720 --> 00:00:32.616
+cada um. Nenhum dos dois funciona.
 
-00:00:37.344 --> 00:00:41.304
-alerta do Suricata com o log do firewall. Sei exatamente o que
+00:00:32.616 --> 00:00:35.970
+O Faro é um sistema de inteligência artificial que fareja,
 
-00:00:41.304 --> 00:00:45.264
-passou e o que foi bloqueado.
+00:00:35.970 --> 00:00:39.324
+entre milhares de alertas, os que representam risco real para
 
-00:00:45.264 --> 00:00:50.944
-O que sobra, eu separo em três trilhas. A interna: falso positivo,
+00:00:39.324 --> 00:00:42.678
+o seu negócio. E já entrega a solução pronta para
 
-00:00:50.944 --> 00:00:56.624
-o host da própria rede. A de reputação: divergência entre listas. E
+00:00:42.678 --> 00:00:46.032
+o seu time aprovar.
 
-00:00:56.624 --> 00:01:02.304
-a que importa: comportamento real de exploit.
+00:00:46.032 --> 00:00:49.530
+Em vez de sua equipe gastar horas vasculhando relatórios, o
 
-00:01:02.304 --> 00:01:09.792
-Oito alertas. CVE-2021-35394. Realtek SDK. Um exploit ativo tentando entrar pela porta
+00:00:49.530 --> 00:00:53.028
+Faro faz o trabalho pesado em segundos. Seu analista recebe
 
-00:01:09.792 --> 00:01:17.280
-UDP nove mil e trinta e quatro. Eu identifiquei. Chamei a API
+00:00:53.028 --> 00:00:56.526
+apenas o que precisa de atenção, com a ação recomendada
 
-00:01:17.280 --> 00:01:24.768
-do OPNsense. Cinco IPs bloqueados.
+00:00:56.526 --> 00:01:00.024
+já pronta.
 
-00:01:24.768 --> 00:01:30.972
-Trezentos e trinta e seis mil fluxos benignos testados. Zero falso positivo.
+00:01:00.024 --> 00:01:05.176
+Em 31 dias de operação real: quarenta e oito mil
 
-00:01:30.972 --> 00:01:37.176
-Zero. O CrowdSec confirmou de forma independente.
+00:01:05.176 --> 00:01:10.328
+alertas analisados automaticamente. Zero falso alarme. Cinco ameaças reais identificadas
 
-00:01:37.176 --> 00:01:42.016
-O Faro não substitui o analista. Ele elimina o trabalho mecânico. Para
+00:01:10.328 --> 00:01:15.480
+e bloqueadas antes que causassem qualquer dano.
 
-00:01:42.016 --> 00:01:46.856
-que você possa fazer o que só você consegue: decidir. liaa traço
+00:01:15.480 --> 00:01:19.020
+Com o Faro, você não precisa mais torcer para estar
 
-00:01:46.856 --> 00:01:51.696
-aparecido ponto github ponto io.
+00:01:19.020 --> 00:01:22.560
+seguro. Você sabe que está.
+
+00:01:22.560 --> 00:01:28.104
+Faro. Proteção inteligente para quem tem o que proteger.
