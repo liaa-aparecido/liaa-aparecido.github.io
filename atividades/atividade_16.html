@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atividade 16 — Faro · LIAA 2026/2</title><style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#07101c;--card:#111f33;--line:#1e3050;--azul:#4f91ff;--verde:#22d67a;--amar:#f5c518;--verm:#f04d4d;--cz:#8ba3c0;--bran:#e8f0fe}
+body{background:var(--bg);color:var(--cz);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.6}
+/* Slides */
+.slide{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:4rem 3rem;position:relative;border-bottom:2px solid var(--line);text-align:center}
+.slide:nth-child(odd){background:var(--bg)}
+.slide:nth-child(even){background:#0a1624}
+/* Capa */
+.capa{background:linear-gradient(135deg,#07101c,#0d1f38)!important}
+.capa-num{font-size:.85rem;letter-spacing:.2em;color:var(--azul);text-transform:uppercase;margin-bottom:1rem}
+.capa h1{font-size:clamp(2rem,5vw,3.5rem);font-weight:900;color:var(--bran);margin-bottom:.8rem;line-height:1.1}
+.capa h1 span{background:linear-gradient(135deg,var(--azul),#e879f9);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.capa .sub{font-size:1.1rem;color:var(--cz);max-width:600px;margin:.5rem auto 2rem}
+.meta{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center}
+.meta-tag{background:rgba(79,145,255,.12);border:1px solid rgba(79,145,255,.3);color:var(--azul);padding:.35rem 1rem;border-radius:20px;font-size:.82rem;font-weight:600}
+/* Seção */
+.sec-label{font-size:.75rem;letter-spacing:.15em;color:var(--azul);text-transform:uppercase;margin-bottom:.8rem;font-weight:700}
+h2{font-size:clamp(1.6rem,4vw,2.6rem);font-weight:800;color:var(--bran);margin-bottom:.6rem}
+.desc{font-size:1rem;max-width:700px;color:var(--cz);margin-bottom:2rem}
+/* Cards grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.2rem;width:100%;max-width:1100px;margin-top:1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.5rem;text-align:left;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px}
+.card.azul::before{background:linear-gradient(90deg,var(--azul),#2563eb)}
+.card.verde::before{background:linear-gradient(90deg,var(--verde),#16a34a)}
+.card.amar::before{background:linear-gradient(90deg,var(--amar),#d97706)}
+.card.verm::before{background:linear-gradient(90deg,var(--verm),#991b1b)}
+.card-icon{font-size:2rem;margin-bottom:.8rem}
+.card h3{color:var(--bran);font-size:1.05rem;font-weight:700;margin-bottom:.5rem}
+.card p,.card li{font-size:.92rem;line-height:1.75}
+.card ul{padding-left:1.1rem}
+/* Número grande */
+.bignum{font-size:clamp(4rem,10vw,8rem);font-weight:900;line-height:1;margin-bottom:.3rem}
+.bignum.azul{color:var(--azul)}
+.bignum.verde{color:var(--verde)}
+.bignum.amar{color:var(--amar)}
+/* Timeline */
+.tl{display:flex;flex-direction:column;gap:0;max-width:800px;width:100%;margin-top:1rem}
+.tl-item{display:flex;gap:1.5rem;align-items:flex-start;padding:1.2rem 0;border-bottom:1px solid var(--line)}
+.tl-item:last-child{border:none}
+.tl-dot{width:14px;height:14px;border-radius:50%;flex-shrink:0;margin-top:.35rem}
+.tl-info{flex:1;text-align:left}
+.tl-data{font-size:.75rem;font-weight:700;color:var(--azul);letter-spacing:.08em;text-transform:uppercase}
+.tl-info h4{color:var(--bran);font-weight:700;margin:.2rem 0 .2rem}
+.tl-info p{font-size:.88rem}
+/* Status pill */
+.pill{display:inline-flex;align-items:center;gap:.35rem;padding:.3rem .9rem;border-radius:20px;font-size:.78rem;font-weight:700;margin-top:.4rem}
+.pill.ok{background:rgba(34,214,122,.15);color:var(--verde)}
+.pill.pend{background:rgba(245,197,24,.12);color:var(--amar)}
+.pill.fut{background:rgba(79,145,255,.12);color:var(--azul)}
+/* Código */
+.code-block{background:#050e1a;border:1px solid var(--line);border-radius:10px;padding:1.2rem 1.5rem;font-family:monospace;font-size:.9rem;text-align:left;max-width:860px;width:100%;color:var(--cz);line-height:1.8}
+.code-block .kw{color:var(--azul)} .code-block .str{color:var(--verde)} .code-block .cm{color:#4a5a6e}
+/* Footer slide */
+.footer-slide{position:absolute;bottom:1.5rem;left:0;right:0;text-align:center;font-size:.75rem;color:var(--line)}
+</style></head><body>
+<div class="slide capa">
+  <div class="capa-num">Atividade 16 · Nona Entrega · LIAA 2026/2</div>
+  <h1>31 dias de coleta real<br><span>Site publicado</span></h1>
+  <p class="sub">0% falso positivo confirmado. Pipeline reproduzível. 5 hipóteses testadas com dados reais.</p>
+  <div class="meta">
+    <span class="meta-tag">📅 17 nov 2026</span>
+    <span class="meta-tag">👤 Aparecido de Souza Vieira Junior</span>
+    <span class="meta-tag">🌐 liaa-aparecido.github.io</span>
+  </div>
+</div>
+
+<div class="slide">
+  <div class="sec-label">O split temporal</div>
+  <h2>Treino A × Teste B</h2>
+  <div class="grid">
+    <div class="card azul"><div class="card-icon">📅</div><h3>Período A — Treino</h3><p>09/10 → 25/10 · 509 IPs únicos · 5,8M fluxos PF</p></div>
+    <div class="card verde"><div class="card-icon">🧪</div><h3>Período B — Teste</h3><p>26/10 → 08/11 · 416 IPs únicos · 4,8M fluxos PF</p></div>
+    <div class="card amar"><div class="card-icon">⚖️</div><h3>Sem vazamento</h3><p>Treino e teste separados temporalmente. 195 IPs no resíduo A→B.</p></div>
+  </div>
+</div>
+
+<div class="slide">
+  <div class="sec-label">As 5 hipóteses</div>
+  <h2>Resultados</h2>
+  <div class="tl">
+    <div class="tl-item"><div class="tl-dot" style="background:var(--verde)"></div><div class="tl-info"><div class="tl-data">H1</div><h4>Maioria já é bloqueada pelo PF</h4><p>42.804 fluxos (87,3%) em SEM REGISTRO ou bloqueio explícito.</p><span class="pill ok">✅ Confirmada</span></div></div>
+    <div class="tl-item"><div class="tl-dot" style="background:var(--amar)"></div><div class="tl-info"><div class="tl-data">H2</div><h4>Divergência entre feeds explica os que passam</h4><p>Os 18 externos são STUN e Jabber (legítimos), não divergência.</p><span class="pill pend">⚠️ Parcial</span></div></div>
+    <div class="tl-item"><div class="tl-dot" style="background:var(--cz)"></div><div class="tl-info"><div class="tl-data">H3</div><h4>Comportamento generaliza melhor que IP individual</h4><p>IP individual (4.945 regras) = 0% cobertura. Comportamento = 0% também. Os IPs que passam são legítimos.</p><span class="pill fut">❌ Inconclusivo</span></div></div>
+    <div class="tl-item"><div class="tl-dot" style="background:var(--verde)"></div><div class="tl-info"><div class="tl-data">H4</div><h4>Pipeline vs. CrowdSec</h4><p>CrowdSec (8.328 IPs) concorda: 0% incremental. Confirmação independente.</p><span class="pill ok">✅ Respondida</span></div></div>
+    <div class="tl-item"><div class="tl-dot" style="background:var(--azul)"></div><div class="tl-info"><div class="tl-data">H5</div><h4>LLM propõe regras comparáveis às heurísticas</h4><p>Sem resíduo perigoso para propor. Toda proposta passa pelo simulador.</p><span class="pill fut">⏳ Sem resíduo</span></div></div>
+  </div>
+</div>
+
+<div class="slide">
+  <div class="sec-label">Resposta à pergunta de pesquisa</div>
+  <h2>De 48.915 alertas...</h2>
+  <div class="bignum azul" style="margin-top:1rem">8</div>
+  <p style="font-size:1.3rem;color:var(--bran);font-weight:700;margin:.5rem 0">eram risco real que ainda não tinha sido bloqueado</p>
+  <p style="max-width:680px;color:var(--cz)">Os demais eram: 87,3% já tratados pelo PF, 12,4% de host interno legítimo e 0,04% de tráfego externo legítimo (STUN e Jabber). O firewall já funcionava corretamente. O Suricata superestimava o risco em 87%.</p>
+  <div class="footer-slide">Atividade 16 · Faro: Regras de Firewall com IA · liaa-aparecido.github.io</div>
+</div>
+
+<script>
+(function(){
+  var slides = Array.from(document.querySelectorAll('.slide'));
+  var cur = 0;
+  var total = slides.length;
+
+  // Modo apresentação: um slide por vez
+  document.body.style.overflow = 'hidden';
+  slides.forEach(function(s,i){
+    s.style.position = 'fixed';
+    s.style.top = '0'; s.style.left = '0';
+    s.style.width = '100vw'; s.style.height = '100vh';
+    s.style.minHeight = '100vh';
+    s.style.overflow = 'auto';
+    s.style.transition = 'opacity .4s, transform .4s';
+    s.style.opacity = i===0?'1':'0';
+    s.style.transform = i===0?'translateY(0)':'translateY(60px)';
+    s.style.pointerEvents = i===0?'all':'none';
+    s.style.zIndex = i===0?'10':'1';
+    s.style.borderBottom = 'none';
+  });
+
+  // Contador
+  var counter = document.createElement('div');
+  counter.id = 'slide-counter';
+  counter.style.cssText = 'position:fixed;bottom:20px;right:28px;z-index:999;'
+    +'font-size:.82rem;font-weight:700;color:#4f91ff;letter-spacing:.08em;'
+    +'background:rgba(7,16,28,.85);padding:.35rem .9rem;border-radius:20px;'
+    +'border:1px solid #1e3050;pointer-events:none';
+  counter.textContent = '1 / ' + total;
+  document.body.appendChild(counter);
+
+  // Botões prev/next
+  function btnStyle(right){
+    return 'position:fixed;bottom:20px;'+(right?'right:110px':'left:28px')
+      +';z-index:999;background:rgba(79,145,255,.15);border:1px solid #4f91ff;'
+      +'color:#4f91ff;padding:.4rem 1rem;border-radius:8px;font-size:.82rem;'
+      +'font-weight:700;cursor:pointer;transition:background .2s';
+  }
+  var btnP = document.createElement('button');
+  btnP.textContent = '← Anterior'; btnP.style.cssText = btnStyle(false);
+  btnP.onmouseover = function(){this.style.background='rgba(79,145,255,.35)'};
+  btnP.onmouseout  = function(){this.style.background='rgba(79,145,255,.15)'};
+  document.body.appendChild(btnP);
+
+  var btnN = document.createElement('button');
+  btnN.textContent = 'Próximo →'; btnN.style.cssText = btnStyle(true);
+  btnN.onmouseover = function(){this.style.background='rgba(79,145,255,.35)'};
+  btnN.onmouseout  = function(){this.style.background='rgba(79,145,255,.15)'};
+  document.body.appendChild(btnN);
+
+  function go(n){
+    var prev = cur;
+    cur = Math.max(0, Math.min(total-1, n));
+    if(cur === prev) return;
+    slides[prev].style.opacity = '0';
+    slides[prev].style.transform = cur>prev?'translateY(-40px)':'translateY(40px)';
+    slides[prev].style.pointerEvents = 'none';
+    slides[prev].style.zIndex = '1';
+    setTimeout(function(){
+      slides[cur].style.opacity = '1';
+      slides[cur].style.transform = 'translateY(0)';
+      slides[cur].style.pointerEvents = 'all';
+      slides[cur].style.zIndex = '10';
+    }, 80);
+    counter.textContent = (cur+1) + ' / ' + total;
+    btnP.style.opacity = cur===0?'0.3':'1';
+    btnN.style.opacity = cur===total-1?'0.3':'1';
+  }
+
+  btnP.onclick = function(){ go(cur-1); };
+  btnN.onclick = function(){ go(cur+1); };
+
+  document.addEventListener('keydown', function(e){
+    if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key===' ') go(cur+1);
+    if(e.key==='ArrowLeft'||e.key==='ArrowUp') go(cur-1);
+    if(e.key==='Home') go(0);
+    if(e.key==='End') go(total-1);
+  });
+
+  // Touch swipe
+  var tx=0;
+  document.addEventListener('touchstart',function(e){tx=e.touches[0].clientX;});
+  document.addEventListener('touchend',function(e){
+    var dx=tx-e.changedTouches[0].clientX;
+    if(Math.abs(dx)>50){dx>0?go(cur+1):go(cur-1);}
+  });
+
+  go(0);
+})();
+</script>
+</body></html>
