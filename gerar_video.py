@@ -43,16 +43,14 @@ def E(char, size):
     return canvas
 
 def paste_emoji(img, char, cx, cy, size):
-    """Cola emoji centralizado em cx,cy."""
+    """Cola emoji centralizado em cx,cy. Coordenadas clampadas para nunca sair da tela."""
     e = E(char, size)
-    x = cx - size//2
-    y = cy - size//2
-    if img.mode != "RGBA":
-        tmp = img.convert("RGBA")
-        tmp.paste(e, (x, y), e)
-        return tmp.convert("RGB")
-    img.paste(e, (x, y), e)
-    return img
+    # Clamp: garantir que fica dentro da imagem
+    x = max(0, min(img.width  - size, cx - size//2))
+    y = max(0, min(img.height - size, cy - size//2))
+    rgba = img.convert("RGBA")
+    rgba.paste(e, (x, y), e)
+    return rgba.convert("RGB")
 
 # ── Paleta ───────────────────────────────────────────────────────
 BG    = (8,   14,  26)
@@ -435,41 +433,51 @@ def cena_5(t):
         (W-SAFE-240,   "5",       ["ameaças reais",      "bloqueadas"],         VERM,  0.55),
     ]
 
-    yc = H//2 + 60
+    # yc centralizado verticalmente com espaço para labels embaixo
+    yc = H//2 - 20
     for cx_m, val, label, cor, delay in metricas:
         if t <= delay: continue
         et2 = ease((t-delay)/0.5)
-        yoff = int((1-et2)*60)
+        yoff = int((1-et2)*50)
 
-        # Círculo de fundo
-        for r in [170, 130]:
-            col_c = lerp_col(BG, cor, et2 * 0.08)
-            d.ellipse([(cx_m-r,yc-r-30+yoff),(cx_m+r,yc+r-30+yoff)],
-                      fill=col_c, outline=lerp_col(BG,cor,et2*0.5), width=1)
+        # Círculo de fundo — raio menor para não cobrir labels
+        r_max = 120
+        for r in [r_max, r_max-40]:
+            col_c = lerp_col(BG, cor, et2 * 0.10)
+            d.ellipse([(cx_m-r, yc-r+yoff),(cx_m+r, yc+r+yoff)],
+                      fill=col_c, outline=lerp_col(BG, cor, et2*0.6), width=2)
 
-        # Número
-        s_n = int(140*et2)
+        # Número — fundo escuro atrás para garantir contraste
+        s_n = int(120*et2)
         if s_n > 20:
             try: fn = ImageFont.truetype(f"{FDIR}/LiberationSans-Bold.ttf", s_n)
             except: fn = F(s_n, True)
+            # Fundo semitransparente atrás do número
+            bbox_h = s_n + 20
+            d.rectangle([(cx_m-180, yc-bbox_h//2+yoff),(cx_m+180, yc+bbox_h//2+yoff)],
+                        fill=lerp_col(BG, (0,0,0), 0.8))
             a2 = lerp_col(BG, cor, et2)
-            sombra_texto(d, cx_m, yc-30+yoff, val, fn, a2, shadow_r=4)
+            sombra_texto(d, cx_m, yc+yoff, val, fn, a2, shadow_r=5)
 
-        # Label
+        # Labels ABAIXO da bola — fora do círculo
+        label_y_start = yc + r_max + 25
         if et2 > 0.4:
             et3 = ease((et2-0.4)/0.6)
-            a3 = lerp_col(BG2, CZ, et3)
+            a3 = lerp_col(BG2, BRAN, et3)
             for i, l in enumerate(label):
-                sombra_texto(d, cx_m, yc+120+i*34+yoff, l, F(26), a3, shadow_r=1)
+                sombra_texto(d, cx_m, label_y_start+i*36+yoff, l, F(26,bold=True), a3, shadow_r=2)
 
     # Banner final
     if t > 0.80:
         et_b = ease((t-0.80)/0.20)
-        d.rectangle([(SAFE, H-130),(W-SAFE, H-55)],
-                    fill=(*VERDE, int(20*et_b)), outline=(*VERDE, int(80*et_b)), width=1)
+        # Banner no fundo com fundo sólido para garantir legibilidade
+        d.rectangle([(0, H-100),(W, H-10)],
+                    fill=(5, 12, 22))
+        d.rectangle([(0, H-100),(W, H-96)],
+                    fill=lerp_col((5,12,22), VERDE, et_b))
         a_b = lerp_col(BG, BRAN, et_b)
-        sombra_texto(d, W//2, H-92, "Antes que causassem qualquer dano ao seu negócio.",
-                     F(30,bold=True), a_b, shadow_r=2)
+        sombra_texto(d, W//2, H-55, "Antes que causassem qualquer dano ao seu negócio.",
+                     F(28,bold=True), a_b, shadow_r=2)
     return img
 
 
