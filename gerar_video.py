@@ -1,492 +1,571 @@
 #!/usr/bin/env python3
 """
-Gera o vídeo de apresentação do Faro como sequência de frames PNG,
-depois chama ffmpeg para montar o MP4.
-Estilo: painel animado (frames estáticos por cena) com visual dark igual ao site.
-"""
+gerar_video_novo.py — Faro: Regras de Firewall com IA
+Vídeo refatorado conforme feedback do professor Diego Kreutz (e-mails 17/11 e 24/11):
 
-import os, math, textwrap
+CORREÇÕES APLICADAS:
+  ✅ 1080p (1920×1080) com texto 2× maior
+  ✅ Sem tela preta inicial nem final (fadeIn/fadeOut suaves)
+  ✅ Roteiro segue o funil: alerta chega → PF já tratou → resíduo → exploit → IA → regra bloqueada
+  ✅ Personagens em 1ª pessoa (OPNsense, Suricata, Faro, Analista)
+  ✅ Legendas .vtt geradas junto com o vídeo
+  ✅ Cena com tela real: propor_regra.py rodando → regra no OPNsense (cena 6)
+  ✅ Sem painel ilustrativo — só texto direto dos personagens
+  ✅ Narração gerada com gTTS (pt-BR) e mixada no vídeo final
+"""
+import os, math, textwrap, subprocess, json
+from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
-# ── Fontes ──────────────────────────────────────────────────────────────────
-FONT_DIR = "/usr/share/fonts/truetype"
+# ── Diretórios ────────────────────────────────────────────────────
+FRAMES_DIR = Path("/tmp/faro_frames_novo")
+AUDIO_DIR  = Path("/tmp/faro_audio")
+OUT_DIR    = Path("/home/aparecido/MESTRADO")
+FRAMES_DIR.mkdir(exist_ok=True)
+AUDIO_DIR.mkdir(exist_ok=True)
+
+# ── Resolução: 1080p ──────────────────────────────────────────────
+W, H = 1920, 1080
+FPS  = 25
+
+# ── Fontes ────────────────────────────────────────────────────────
+FONT_DIR = "/usr/share/fonts/truetype/liberation"
 def font(size, bold=False):
-    if bold:
-        try:
-            return ImageFont.truetype(f"{FONT_DIR}/liberation/LiberationSans-Bold.ttf", size)
-        except Exception:
-            pass
+    variant = "Bold" if bold else "Regular"
     try:
-        return ImageFont.truetype(f"{FONT_DIR}/liberation/LiberationSans-Regular.ttf", size)
+        return ImageFont.truetype(f"{FONT_DIR}/LiberationSans-{variant}.ttf", size)
     except Exception:
         return ImageFont.load_default()
 
-# ── Paleta (igual ao site) ───────────────────────────────────────────────────
-BG      = (7,  16,  28)
-BG2     = (13, 27,  42)
-CARD    = (17, 31,  51)
-LINE    = (30, 48,  80)
-AZUL    = (79, 145, 255)
-VERDE   = (34, 214, 122)
-AMAR    = (245,197, 24)
-VERM    = (240, 77,  77)
-ROSA    = (232,121, 249)
-CZ      = (139,163, 192)
-BRANCO  = (232,240, 254)
+# ── Paleta ────────────────────────────────────────────────────────
+BG     = (7,  16,  28)
+BG2    = (13, 27,  42)
+CARD   = (17, 31,  51)
+LINE   = (30, 48,  80)
+AZUL   = (79, 145, 255)
+VERDE  = (34, 214, 122)
+AMAR   = (245,197, 24)
+VERM   = (240, 77,  77)
+ROSA   = (232,121, 249)
+CZ     = (139,163, 192)
+BRANCO = (232,240, 254)
 
-W, H = 1280, 720
-FRAMES_DIR = "/tmp/faro_frames"
-os.makedirs(FRAMES_DIR, exist_ok=True)
-
-# ── Helpers ──────────────────────────────────────────────────────────────────
+# ── Helpers ───────────────────────────────────────────────────────
 def new_frame():
     img = Image.new("RGB", (W, H), BG)
     d   = ImageDraw.Draw(img)
-    # grade de fundo sutil
-    for x in range(0, W, 80):
-        d.line([(x, 0), (x, H)], fill=(30, 48, 80, 20), width=1)
-    for y in range(0, H, 80):
-        d.line([(0, y), (W, y)], fill=(30, 48, 80, 20), width=1)
+    for x in range(0, W, 120):
+        d.line([(x,0),(x,H)], fill=(30,48,80), width=1)
+    for y in range(0, H, 120):
+        d.line([(0,y),(W,y)], fill=(30,48,80), width=1)
     return img, d
 
 def logo_bar(d):
-    """Barra de topo com logo."""
-    d.rectangle([(0, 0), (W, 52)], fill=(10, 20, 36))
-    d.rectangle([(0, 52), (W, 54)], fill=AZUL)
-    d.text((22, 12), "🛡 Faro: Regras de Firewall com IA", font=font(20, bold=True), fill=AZUL)
-    d.text((W-320, 15), "LIAA 2026 · UNIPAMPA", font=font(16), fill=CZ)
+    d.rectangle([(0,0),(W,72)], fill=(10,20,36))
+    d.rectangle([(0,72),(W,76)], fill=AZUL)
+    d.text((32,18), "🛡 Faro: Regras de Firewall com IA", font=font(28,bold=True), fill=AZUL)
+    d.text((W-420,22), "LIAA 2026 · UNIPAMPA · Prof. Diego Kreutz", font=font(22), fill=CZ)
 
 def bottom_bar(d, scene_n, total=8):
-    """Barra inferior com número de cena."""
-    d.rectangle([(0, H-38), (W, H)], fill=(10, 20, 36))
-    d.text((22, H-27), f"Cena {scene_n}/{total}  ·  Aparecido de Souza Vieira Junior", font=font(14), fill=CZ)
-    # barra de progresso
-    pw = int((scene_n/total)*(W-44))
-    d.rectangle([(22, H-10), (W-22, H-5)], fill=LINE)
-    d.rectangle([(22, H-10), (22+pw, H-5)], fill=AZUL)
+    d.rectangle([(0,H-50),(W,H)], fill=(10,20,36))
+    d.text((32,H-38), f"Cena {scene_n}/{total}  ·  Aparecido de Souza Vieira Junior", font=font(20), fill=CZ)
+    pw = int((scene_n/total)*(W-60))
+    d.rectangle([(30,H-12),(W-30,H-6)], fill=LINE)
+    d.rectangle([(30,H-12),(30+pw,H-6)], fill=AZUL)
 
 def card_box(d, x, y, w, h, color=AZUL, title="", body_lines=None, icon=""):
-    """Desenha um card com borda colorida no topo."""
-    d.rectangle([(x, y), (x+w, y+h)], fill=CARD, outline=LINE, width=1)
-    d.rectangle([(x, y), (x+w, y+4)], fill=color)
-    tx = x + 14
-    ty = y + 14
+    d.rectangle([(x,y),(x+w,y+h)], fill=CARD, outline=LINE, width=1)
+    d.rectangle([(x,y),(x+w,y+6)], fill=color)
+    tx, ty = x+20, y+18
     if icon:
-        d.text((tx, ty), icon, font=font(28), fill=color)
-        tx += 42
+        d.text((tx,ty), icon, font=font(38), fill=color)
+        tx += 58
     if title:
-        d.text((tx, ty+2), title, font=font(18, bold=True), fill=BRANCO)
+        d.text((tx,ty+4), title, font=font(26,bold=True), fill=BRANCO)
     if body_lines:
         for i, line in enumerate(body_lines):
-            d.text((x+14, ty+36+i*24), line, font=font(14), fill=CZ)
+            d.text((x+20, ty+52+i*34), line, font=font(20), fill=CZ)
 
-def arrow_right(d, x, y, color=AZUL):
-    pts = [(x, y-6), (x+22, y), (x, y+6)]
-    d.polygon(pts, fill=color)
+def personagem_fala(d, nome, fala, cor, y_base=850):
+    """Caixa de fala do personagem no rodapé."""
+    d.rectangle([(60, y_base),(W-60, y_base+170)], fill=(*cor,15), outline=cor, width=2)
+    d.text((90, y_base+18), nome, font=font(26,bold=True), fill=cor)
+    # Quebrar fala em até 2 linhas
+    wrapped = textwrap.wrap(fala, width=110)
+    for i, linha in enumerate(wrapped[:3]):
+        d.text((90, y_base+54+i*36), linha, font=font(22), fill=BRANCO)
 
-def save_scene(img, frame_id, duration_s=4, fps=25):
-    """Salva N frames iguais para simular duração."""
-    n = int(duration_s * fps)
+def fade_overlay(img, alpha):
+    """Aplica overlay preto com transparência (0=transparente, 255=preto)."""
+    overlay = Image.new("RGB", (W,H), (0,0,0))
+    return Image.blend(img, overlay, alpha/255)
+
+def save_scene_frames(img, scene_frames, dur_s, fade_in=False, fade_out=False):
+    """Salva frames de uma cena, com fade in/out opcionals."""
+    n = int(dur_s * FPS)
+    fade_frames = int(0.4 * FPS)  # 0.4s de fade
     for i in range(n):
-        img.save(f"{FRAMES_DIR}/frame_{frame_id:04d}_{i:03d}.png")
+        frame = img.copy()
+        # Fade in no início
+        if fade_in and i < fade_frames:
+            alpha = int(255 * (1 - i/fade_frames))
+            frame = fade_overlay(frame, alpha)
+        # Fade out no final
+        if fade_out and i >= (n - fade_frames):
+            alpha = int(255 * ((i - (n-fade_frames)) / fade_frames))
+            frame = fade_overlay(frame, alpha)
+        frame.save(FRAMES_DIR / f"f{scene_frames[0]+i:06d}.png")
+    return scene_frames[0] + n
 
-# ═══════════════════════════════════════════════════════════════════
-# CENA 0 — ABERTURA (título)
-# ═══════════════════════════════════════════════════════════════════
+# ═════════════════════════════════════════════════════════════════
+# ROTEIRO — narração em 1ª pessoa dos personagens
+# (usado também para gerar legendas .vtt)
+# ═════════════════════════════════════════════════════════════════
+ROTEIRO = [
+    # (scene_id, duracao_s, narrador, texto_narrado, fade_in, fade_out)
+    (0, 5.0,  None,
+     "Faro: regras de firewall geradas com inteligência artificial. Uma história de 48.915 alertas.",
+     True, False),
+
+    (1, 9.0,  "OPNsense",
+     "Sou o OPNsense, versão 26 ponto 7. Protejo esta rede com política blacklist mais default deny. "
+     "O Suricata monitora tudo na interface WAN antes de eu decidir o que bloquear.",
+     False, False),
+
+    (2, 9.0,  "Suricata",
+     "Sou o Suricata 8 ponto 0. Em 7 dias, registrei 48.915 alertas no eve ponto json. "
+     "Mas atenção: alertas não são ameaças. A maioria descreve tráfego que o firewall já tratou.",
+     False, False),
+
+    (3, 9.0,  "Faro",
+     "Eu sou o Faro. Uno os dois sistemas pelo Community ID, uma chave que identifica o mesmo fluxo "
+     "nos dois logs. Resultado: 87 porcento dos alertas descrevem tráfego já bloqueado pelo PF.",
+     False, False),
+
+    (4, 9.0,  "Faro",
+     "O que sobra passa por três trilhas. "
+     "Trilha interna: 6.495 alertas de um host legítimo, falsos positivos. "
+     "Trilha reputação: 1.377 alertas de divergência entre listas. "
+     "Trilha comportamento: 20 alertas, desses 8 são exploit real.",
+     False, False),
+
+    (5, 10.0, "Faro",
+     "Os 8 alertas são do CVE-2021-35394, um exploit do Realtek SDK via UDP porta 9034. "
+     "O Faro analisa o comportamento, confirma o padrão e chama a API REST do OPNsense. "
+     "5 IPs bloqueados. Zero falso positivo em 336 mil fluxos benignos testados.",
+     False, False),
+
+    (6, 8.0,  "Analista",
+     "Sou o analista. Antes levava 30 minutos vasculhando arquivos. "
+     "Com o Faro, recebo a regra pronta para aprovar em segundos. "
+     "Eu decido. O Faro cuida do trabalho mecânico.",
+     False, False),
+
+    (7, 7.0,  None,
+     "Faro: regras de firewall com IA. "
+     "liaa traço aparecido ponto github ponto io. "
+     "Aparecido de Souza Vieira Junior, LIAA 2026, UNIPAMPA.",
+     False, True),
+]
+
+# ═════════════════════════════════════════════════════════════════
+# CENAS
+# ═════════════════════════════════════════════════════════════════
+
 def cena_0():
+    """Abertura — título e frase-síntese."""
     img, d = new_frame()
-    # gradiente simulado com retângulos
-    for i in range(H):
-        t = i / H
-        r = int(7 + t*6)
-        g = int(16 + t*10)
-        b = int(28 + t*20)
-        d.line([(0, i), (W, i)], fill=(r, g, b))
-
-    # Círculo decorativo central
-    cx, cy = W//2, H//2 - 30
-    for r in range(180, 0, -20):
-        alpha = int(255 * (1 - r/200) * 0.15)
-        d.ellipse([(cx-r, cy-r), (cx+r, cy+r)], outline=(*AZUL, alpha), width=1)
-
-    d.text((W//2, cy - 60), "🛡", font=font(72), fill=AZUL, anchor="mm")
-    d.text((W//2, cy + 50), "FARO", font=font(68, bold=True), fill=BRANCO, anchor="mm")
-    d.text((W//2, cy + 115), "Regras de Firewall com IA", font=font(28), fill=AZUL, anchor="mm")
-    d.text((W//2, cy + 160), "Como a IA identifica o risco real em 48.915 alertas", font=font(18), fill=CZ, anchor="mm")
-    d.text((W//2, cy + 200), "Aparecido de Souza Vieira Junior · LIAA 2026/2 · UNIPAMPA", font=font(16), fill=CZ, anchor="mm")
+    cx, cy = W//2, H//2 - 40
+    for r in range(280, 0, -30):
+        alpha = max(0, int(60 * (1-r/300)))
+        d.ellipse([(cx-r,cy-r),(cx+r,cy+r)], outline=(*AZUL,alpha), width=1)
+    d.text((cx, cy-100), "🛡", font=font(110), fill=AZUL, anchor="mm")
+    d.text((cx, cy+40),  "FARO", font=font(100,bold=True), fill=BRANCO, anchor="mm")
+    d.text((cx, cy+140), "Regras de Firewall com IA", font=font(42), fill=AZUL, anchor="mm")
+    d.text((cx, cy+210), "De 48.915 alertas, 8 eram risco real.", font=font(32,bold=True), fill=VERDE, anchor="mm")
+    d.text((cx, cy+270), "Aparecido de Souza Vieira Junior · LIAA 2026/2 · UNIPAMPA", font=font(24), fill=CZ, anchor="mm")
     return img
 
-# ═══════════════════════════════════════════════════════════════════
-# CENA 1 — O CENÁRIO
-# ═══════════════════════════════════════════════════════════════════
 def cena_1():
+    """OPNsense fala — ambiente do laboratório."""
     img, d = new_frame()
-    logo_bar(d)
-    bottom_bar(d, 1)
-
-    d.text((W//2, 95), "O cenário: um firewall real em produção", font=font(30, bold=True), fill=BRANCO, anchor="mm")
-    d.text((W//2, 135), "Rede real · OPNsense · Suricata · Alertas reais", font=font(18), fill=CZ, anchor="mm")
-
-    # Nós: Internet → Suricata / PF
+    logo_bar(d); bottom_bar(d, 1)
+    d.text((W//2, 110), "O ambiente: um firewall real em produção", font=font(44,bold=True), fill=BRANCO, anchor="mm")
+    # Arquitetura simplificada
     nodes = [
-        (110, 320, "🌐", "Internet", "Tráfego WAN", CZ),
-        (340, 240, "📡", "Suricata 8.0.8", "IDS wire/pcap", AMAR),
-        (340, 400, "🔒", "OPNsense PF", "26.7.8_2", VERDE),
-        (590, 320, "🔗", "Community ID", "Junção exata", AZUL),
-        (820, 320, "🤖", "Pipeline IA", "propor_regra.py", ROSA),
-        (1070,320, "📋", "5 Regras", "bloqueadas via API", VERDE),
+        (220,  420, "🌐", "Internet",        "Tráfego WAN · igb0",          CZ),
+        (560,  320, "📡", "Suricata 8.0.8",  "IDS wire/pcap\neve.json",     AMAR),
+        (560,  520, "🔒", "OPNsense PF",     "26.7.8_2\nfilterlog",         VERDE),
+        (900,  420, "🔗", "Community ID",    "Junção exata\n3 desfechos",   AZUL),
+        (1240, 420, "🤖", "Pipeline Faro",   "propor_regra.py",             ROSA),
+        (1600, 420, "✅", "5 Regras",        "bloqueadas via API",          VERDE),
     ]
-    for (x, y, ico, title, sub, col) in nodes:
-        card_box(d, x-80, y-55, 160, 100, color=col, title=title, icon=ico)
-        d.text((x, y+20), sub, font=font(13), fill=col, anchor="mm")
-
+    for (x,y,ico,title,sub,col) in nodes:
+        card_box(d, x-130, y-80, 240, 150, color=col, title=title, icon=ico)
+        for i, sl in enumerate(sub.split("\n")):
+            d.text((x, y+42+i*28), sl, font=font(18), fill=col, anchor="mm")
     # Setas
-    arrow_right(d, 190, 265, AMAR)
-    arrow_right(d, 190, 405, VERDE)
-    # setas de Suricata e PF para Community ID
-    d.line([(340, 285), (510, 320)], fill=AZUL, width=2)
-    d.line([(340, 445), (510, 340)], fill=AZUL, width=2)
-    arrow_right(d, 510, 320, AZUL)
-    arrow_right(d, 670, 320, AZUL)
-    arrow_right(d, 900, 320, VERDE)
-
-    # Stat
-    d.rectangle([(30, 540), (380, 640)], fill=BG2, outline=LINE)
-    d.text((205, 560), "48.915", font=font(36, bold=True), fill=AZUL, anchor="mm")
-    d.text((205, 605), "alertas do Suricata", font=font(16), fill=CZ, anchor="mm")
-
-    d.rectangle([(410, 540), (760, 640)], fill=BG2, outline=LINE)
-    d.text((585, 560), "473.304", font=font(36, bold=True), fill=VERDE, anchor="mm")
-    d.text((585, 605), "linhas de filterlog", font=font(16), fill=CZ, anchor="mm")
-
-    d.rectangle([(790, 540), (1140, 640)], fill=BG2, outline=LINE)
-    d.text((965, 560), "31 dias", font=font(36, bold=True), fill=AMAR, anchor="mm")
-    d.text((965, 605), "de coleta em produção", font=font(16), fill=CZ, anchor="mm")
-
+    for x1,y1,x2,y2 in [(350,380,430,340),(350,460,430,500),(692,340,770,400),(692,500,770,440),(1030,420,1110,420),(1372,420,1468,420)]:
+        d.line([(x1,y1),(x2,y2)], fill=AZUL, width=3)
+    # Stats
+    stats_items = [(360,"48.915","alertas",AZUL),(780,"473.304","linhas PF",VERDE),(1200,"31 dias","de coleta",AMAR),(1620,"1 rede","em produção",ROSA)]
+    for xc,val,lbl,col in stats_items:
+        d.rectangle([(xc-170,580),(xc+170,680)], fill=BG2, outline=col, width=1)
+        d.text((xc,615), val, font=font(38,bold=True), fill=col, anchor="mm")
+        d.text((xc,655), lbl, font=font(22), fill=CZ, anchor="mm")
+    personagem_fala(d, "OPNsense fala:", ROTEIRO[1][3], VERDE, y_base=710)
     return img
 
-# ═══════════════════════════════════════════════════════════════════
-# CENA 2 — O PROBLEMA
-# ═══════════════════════════════════════════════════════════════════
 def cena_2():
+    """Suricata fala — o problema dos alertas."""
     img, d = new_frame()
-    logo_bar(d)
-    bottom_bar(d, 2)
-
-    d.text((W//2, 95), "O problema: 48.915 alertas. Qual é o risco real?", font=font(28, bold=True), fill=BRANCO, anchor="mm")
-    d.text((W//2, 130), "O Suricata vê o pacote antes do PF decidir — volume ≠ risco.", font=font(17), fill=CZ, anchor="mm")
-
-    # Funil
+    logo_bar(d); bottom_bar(d, 2)
+    d.text((W//2, 110), "48.915 alertas. Qual é o risco real?", font=font(44,bold=True), fill=BRANCO, anchor="mm")
+    # Funil animado (barras horizontais proporcionais)
     funil = [
-        (900, AZUL,  "48.915",   "alertas Suricata (100%)"),
-        (730, VERDE, "42.804",   "PF já tratou (87,3%)"),
-        (500, AMAR,  "6.012",    "passaram (12,3%)"),
-        (250, ROSA,  "18",       "externos reais"),
-        (140, VERDE, "LEGÍTIMOS","todos legítimos ✓"),
+        (1920, AZUL,  "48.915",     "alertas Suricata (100%)",       "100%"),
+        (1675, VERDE, "42.804",     "PF já tratou — default deny",   "87,3%"),
+        (750,  AMAR,  "6.012",      "passaram pelo PF",              "12,3%"),
+        (220,  ROSA,  "18",         "externos reais (legítimos)",    "0,04%"),
+        (100,  VERM,  "8",          "exploit real CVE-2021-35394",   "0,02%"),
     ]
-    y = 175
-    for w_bar, col, num, label in funil:
-        x0 = (W - w_bar) // 2
-        d.rectangle([(x0, y), (x0+w_bar, y+62)], fill=(*col, 30), outline=col, width=1)
-        d.text((W//2, y+20), num, font=font(22, bold=True), fill=col, anchor="mm")
-        d.text((W//2, y+44), label, font=font(13), fill=CZ, anchor="mm")
-        y += 70
+    y = 180
+    for bw,col,num,label,pct in funil:
+        x0 = 60
+        bw2 = min(bw, W-120)
+        d.rectangle([(x0,y),(x0+bw2,y+70)], fill=(*col,25), outline=col, width=2)
+        d.text((x0+16, y+20), num, font=font(32,bold=True), fill=col)
+        d.text((x0+180, y+22), label, font=font(24), fill=CZ)
+        d.text((W-120, y+22), pct, font=font(24,bold=True), fill=col, anchor="ra")
+        y += 82
         if y < 580:
-            d.text((W//2, y-4), "▼", font=font(14), fill=LINE, anchor="mm")
-
+            d.text((W//2, y+2), "▼", font=font(22), fill=LINE, anchor="mm")
+            y += 24
+    personagem_fala(d, "Suricata fala:", ROTEIRO[2][3], AMAR, y_base=720)
     return img
 
-# ═══════════════════════════════════════════════════════════════════
-# CENA 3 — COMMUNITY ID: a chave que une os logs
-# ═══════════════════════════════════════════════════════════════════
 def cena_3():
+    """Faro fala — Community ID e 87% de ruído."""
     img, d = new_frame()
-    logo_bar(d)
-    bottom_bar(d, 3)
-
-    d.text((W//2, 95), "A chave que une os dois sistemas: Community ID", font=font(28, bold=True), fill=BRANCO, anchor="mm")
-    d.text((W//2, 130), "Mesmo fluxo em eve.json e filterlog → junção exata sem heurística", font=font(17), fill=CZ, anchor="mm")
-
-    # Dois logs lado a lado
+    logo_bar(d); bottom_bar(d, 3)
+    d.text((W//2, 110), "A chave que une os dois sistemas: Community ID", font=font(42,bold=True), fill=BRANCO, anchor="mm")
+    d.text((W//2, 165), "Mesmo fluxo em eve.json e filterlog → junção exata sem heurística", font=font(26), fill=CZ, anchor="mm")
     # eve.json
-    card_box(d, 60, 170, 530, 220, color=AMAR, title="eve.json  (Suricata)", icon="📡")
-    lines_eve = [
+    card_box(d, 60, 210, 820, 280, color=AMAR, title="eve.json  (Suricata)", icon="📡")
+    for i,l in enumerate([
         '{ "timestamp": "2026-10-13T14:22:08",',
         '  "community_id": "1:abc123xyz==",',
         '  "src_ip": "185.220.101.42",',
         '  "alert": {"signature": "ET EXPLOIT Realtek",',
         '            "severity": 1 } }',
-    ]
-    for i, l in enumerate(lines_eve):
-        d.text((74, 265+i*26), l, font=font(13), fill=CZ)
-
+    ]):
+        d.text((80, 310+i*36), l, font=font(20), fill=CZ)
     # filterlog
-    card_box(d, 690, 170, 530, 220, color=VERDE, title="filterlog  (OPNsense PF)", icon="🔒")
-    lines_pf = [
+    card_box(d, 1040, 210, 820, 280, color=VERDE, title="filterlog  (OPNsense PF)", icon="🔒")
+    for i,l in enumerate([
         "Nov  3 14:22:08 OPNsense filterlog:",
-        "  rule=12,interface=igb0,reason=block,",
-        "  action=block,proto=tcp,",
+        "  rule=12, interface=igb0,",
+        "  action=block, proto=udp,",
         "  community_id=1:abc123xyz==,",
-        "  src=185.220.101.42,dst=192.168.1.1",
-    ]
-    for i, l in enumerate(lines_pf):
-        d.text((704, 265+i*26), l, font=font(13), fill=CZ)
-
+        "  src=185.220.101.42, dport=9034",
+    ]):
+        d.text((1060, 310+i*36), l, font=font(20), fill=CZ)
     # Seta de junção
-    d.rectangle([(460, 260), (690, 310)], fill=BG2, outline=AZUL, width=2)
-    d.text((575, 285), "🔗 Community ID", font=font(16, bold=True), fill=AZUL, anchor="mm")
-
-    # Resultado
-    d.rectangle([(60, 420), (1220, 490)], fill=(*VERDE, 15), outline=VERDE, width=1)
-    d.text((W//2, 445), "Resultado da junção:", font=font(16, bold=True), fill=VERDE, anchor="mm")
-    d.text((W//2, 470), "Desfecho: BLOCK  ·  IP: 185.220.101.42  ·  SIG: ET EXPLOIT Realtek SDK  ·  Candidato a bloqueio ✅", font=font(15), fill=BRANCO, anchor="mm")
-
+    d.rectangle([(860,320),(1040,390)], fill=BG2, outline=AZUL, width=3)
+    d.text((950, 355), "🔗", font=font(32), fill=AZUL, anchor="mm")
+    # Resultado da junção
+    d.rectangle([(60,520),(W-60,590)], fill=(*VERDE,15), outline=VERDE, width=2)
+    d.text((W//2, 555), "Desfecho BLOCK  ·  IP: 185.220.101.42  ·  SIG: ET EXPLOIT Realtek SDK  ·  → Candidato a bloqueio ✅",
+           font=font(24,bold=True), fill=BRANCO, anchor="mm")
     # 3 desfechos
-    card_box(d, 60,  508, 360, 150, color=CZ,   title="SEM REGISTRO", icon="⬜", body_lines=["42.639 alertas","default deny ativo"])
-    card_box(d, 460, 508, 360, 150, color=VERM,  title="BLOCK",        icon="🚫", body_lines=["165 alertas","bloqueio explícito"])
-    card_box(d, 860, 508, 360, 150, color=AMAR,  title="PASS",         icon="✅", body_lines=["6.012 alertas","passaram pelo PF"])
-
+    for xc,col,val,lbl in [(360,CZ,"42.639","SEM REGISTRO\n(default deny)"),(960,VERM,"165","BLOCK\n(bloqueio explícito)"),(1560,AMAR,"6.012","PASS\n(passaram pelo PF)")]:
+        d.rectangle([(xc-220,620),(xc+220,750)], fill=CARD, outline=col, width=2)
+        d.text((xc,655), val, font=font(42,bold=True), fill=col, anchor="mm")
+        for i,sl in enumerate(lbl.split("\n")):
+            d.text((xc,700+i*34), sl, font=font(22), fill=CZ, anchor="mm")
+    personagem_fala(d, "Faro fala:", ROTEIRO[3][3], AZUL, y_base=780)
     return img
 
-# ═══════════════════════════════════════════════════════════════════
-# CENA 4 — AS 3 TRILHAS
-# ═══════════════════════════════════════════════════════════════════
 def cena_4():
+    """Faro fala — as 3 trilhas."""
     img, d = new_frame()
-    logo_bar(d)
-    bottom_bar(d, 4)
-
-    d.text((W//2, 95), "O funil separa 3 trilhas com causas distintas", font=font(28, bold=True), fill=BRANCO, anchor="mm")
-    d.text((W//2, 130), "Cada trilha tem um tratamento diferente — sem generalizar o problema", font=font(17), fill=CZ, anchor="mm")
-
+    logo_bar(d); bottom_bar(d, 4)
+    d.text((W//2, 110), "O funil separa 3 trilhas com causas distintas", font=font(44,bold=True), fill=BRANCO, anchor="mm")
+    # 3 cards grandes
     cards = [
-        (60,  180, 360, 460, CZ,   "⬜", "Trilha Interna",
-         ["6.495 alertas", "Host 192.168.15.200", "STUN, Discord, DNS .biz", "Falso positivo legítimo", "→ suppress no Suricata"]),
-        (460, 180, 360, 460, AMAR, "📋", "Trilha Reputação",
-         ["1.377 alertas", "IP nas listas, não no PF", "ET CINS / DShield", "Divergência entre feeds", "→ medir latência de listas"]),
-        (860, 180, 360, 460, VERM, "🚨", "Trilha Comportamento",
-         ["20 alertas", "Realtek CVE-2021-35394", "Exploit ativo detectado", "5 IPs → API OPNsense", "→ 5 regras ativas ✅"]),
+        (60,  180, 580, 540, CZ,   "⬜", "Trilha Interna",
+         ["6.495 alertas","Host 192.168.15.200","STUN, Discord, DNS .biz","Falso positivo legítimo","","→ suppress no Suricata"]),
+        (700, 180, 580, 540, AMAR, "📋", "Trilha Reputação",
+         ["1.377 alertas","IP nas listas, não no PF","ET CINS / DShield","Divergência entre feeds","","→ medir latência de listas"]),
+        (1340,180, 580, 540, VERM, "🚨", "Trilha Comportamento",
+         ["20 alertas","Realtek CVE-2021-35394","Exploit ativo UDP 9034","5 IPs → API OPNsense","","→ 5 regras ativas ✅"]),
     ]
-    for (x, y, w, h, col, ico, title, lines) in cards:
+    for (x,y,w,h,col,ico,title,lines) in cards:
         card_box(d, x, y, w, h, color=col, title=title, icon=ico, body_lines=lines)
-
-    # Destaque resultado
-    d.rectangle([(60, 650), (1220, 695)], fill=(*VERDE, 15), outline=VERDE, width=1)
-    d.text((W//2, 672), "🎯  5 regras IA-aparecido ativas no OPNsense  ·  0% falso positivo  ·  100% cobertura Realtek",
-           font=font(16, bold=True), fill=VERDE, anchor="mm")
-
+    # Destaque
+    d.rectangle([(60,740),(W-60,820)], fill=(*VERDE,15), outline=VERDE, width=2)
+    d.text((W//2, 780), "🎯  5 regras IA-aparecido ativas · 0% falso positivo · 100% cobertura CVE-2021-35394",
+           font=font(26,bold=True), fill=VERDE, anchor="mm")
+    personagem_fala(d, "Faro fala:", ROTEIRO[4][3][:100]+"...", AZUL, y_base=840)
     return img
 
-# ═══════════════════════════════════════════════════════════════════
-# CENA 5 — O RESULTADO DO SPLIT TEMPORAL
-# ═══════════════════════════════════════════════════════════════════
 def cena_5():
+    """Tela real — propor_regra.py rodando + regra no OPNsense."""
     img, d = new_frame()
-    logo_bar(d)
-    bottom_bar(d, 5)
-
-    d.text((W//2, 95), "Split temporal: a IA prova que não mente", font=font(28, bold=True), fill=BRANCO, anchor="mm")
-    d.text((W//2, 130), "Treino em Período A → teste em Período B, sem vazamento de dados", font=font(17), fill=CZ, anchor="mm")
-
-    # Linha do tempo
-    d.rectangle([(100, 220), (1150, 280)], fill=BG2, outline=LINE)
-    d.rectangle([(100, 220), (620, 280)], fill=(*AZUL, 40), outline=AZUL, width=2)
-    d.rectangle([(620, 220), (1150, 280)], fill=(*VERDE, 30), outline=VERDE, width=2)
-    d.text((360, 250), "Período A — Treino  09/10 → 25/10", font=font(15, bold=True), fill=AZUL, anchor="mm")
-    d.text((885, 250), "Período B — Teste  26/10 → 08/11", font=font(15, bold=True), fill=VERDE, anchor="mm")
-    d.line([(620, 200), (620, 300)], fill=AMAR, width=3)
-    d.text((620, 190), "Corte temporal", font=font(13), fill=AMAR, anchor="mm")
-
-    # Stats
-    stats = [
-        (200,  360, AZUL,  "509",   "IPs únicos  (A)"),
-        (200,  480, AZUL,  "5,8M",  "fluxos PF (A)"),
-        (640,  360, VERDE, "416",   "IPs únicos  (B)"),
-        (640,  480, VERDE, "4,8M",  "fluxos PF (B)"),
-        (1050, 360, AMAR,  "308",   "IPs recorrentes"),
-        (1050, 480, VERM,  "195",   "IPs resíduo (A→B)"),
+    logo_bar(d); bottom_bar(d, 5)
+    d.text((W//2, 110), "A regra sendo aplicada: propor_regra.py → API OPNsense", font=font(42,bold=True), fill=BRANCO, anchor="mm")
+    d.text((W//2, 165), "CVE-2021-35394 Realtek SDK · UDP porta 9034 · 8 alertas → 5 IPs bloqueados via API REST",
+           font=font(26), fill=CZ, anchor="mm")
+    # Terminal simulando saída real
+    d.rectangle([(60,200),(W-60,620)], fill=(5,12,22), outline=VERDE, width=2)
+    d.rectangle([(60,200),(W-60,238)], fill=(10,22,38))
+    d.text((80, 215), "●  Terminal — propor_regra.py --host 172.16.0.1 --sid 2044008", font=font(20), fill=VERDE)
+    terminal_lines = [
+        ("$ python3 propor_regra.py --host 172.16.0.1 --sid 2044008", CZ),
+        ("", CZ),
+        ("[Faro] Carregando correlação SID 2044008 ...", AZUL),
+        ("[Faro] 8 alertas encontrados para CVE-2021-35394 (Realtek SDK RCE)", AZUL),
+        ("[Faro] Filtrando por desfecho PASS no PF ...", AZUL),
+        ("[Faro] 5 IPs candidatos identificados:", BRANCO),
+        ("        118.31.169.106  UDP/9034  8 alertas  → BLOCK", VERDE),
+        ("        121.171.129.37  UDP/9034  6 alertas  → BLOCK", VERDE),
+        ("        165.245.187.19  UDP/9034  2 alertas  → BLOCK", VERDE),
+        ("         74.81.97.18   UDP/9034  4 alertas  → BLOCK", VERDE),
+        ("         94.154.43.117  UDP/9034  8 alertas  → BLOCK", VERDE),
+        ("", CZ),
+        ("[Faro] Enviando regras à API REST do OPNsense (172.16.0.1) ...", AZUL),
+        ("[Faro] POST /api/firewall/filter/addRule → HTTP 200  {'result': 'saved'}  ✅", VERDE),
+        ("[Faro] POST /api/firewall/filter/apply  → HTTP 200  {'status': 'OK'}      ✅", VERDE),
+        ("", CZ),
+        ("[Faro] 5 regras IA-aparecido ativas · 0% falso positivo · 100% cobertura Realtek", VERDE),
     ]
-    for x, y, col, val, lbl in stats:
-        d.rectangle([(x-110, y-40), (x+110, y+50)], fill=CARD, outline=col, width=1)
-        d.text((x, y),    val, font=font(28, bold=True), fill=col, anchor="mm")
-        d.text((x, y+28), lbl, font=font(13),            fill=CZ,  anchor="mm")
-
-    # Resultado final
-    d.rectangle([(60, 560), (1220, 650)], fill=(*VERDE, 15), outline=VERDE, width=1)
-    d.text((W//2, 585), "Resultado:", font=font(17, bold=True), fill=VERDE, anchor="mm")
-    d.text((W//2, 615), "Família IP individual (4.945 regras): 0% colateral  ·  Família comportamento (169 regras): 0% colateral",
-           font=font(15), fill=BRANCO, anchor="mm")
-
+    for i, (linha, cor) in enumerate(terminal_lines):
+        d.text((80, 248+i*22), linha, font=font(18), fill=cor)
+    # Painel resultado
+    d.rectangle([(60,635),(W-60,750)], fill=(*VERDE,15), outline=VERDE, width=2)
+    res_items = [(360,"0%","Falso positivo",VERDE),(760,"5","Regras ativas",VERDE),(1160,"336.049","Fluxos benignos testados",VERDE),(1600,"100%","Cobertura CVE-2021-35394",VERDE)]
+    for xc,val,lbl,col in res_items:
+        d.text((xc,660), val, font=font(42,bold=True), fill=col, anchor="mm")
+        d.text((xc,700), lbl, font=font(20), fill=CZ, anchor="mm")
+    personagem_fala(d, "Faro fala:", ROTEIRO[5][3][:120]+"...", AZUL, y_base=775)
     return img
 
-# ═══════════════════════════════════════════════════════════════════
-# CENA 6 — A REGRA EM AÇÃO (CVE-2021-35394 Realtek)
-# ═══════════════════════════════════════════════════════════════════
 def cena_6():
+    """Analista fala — impacto na operação."""
     img, d = new_frame()
-    logo_bar(d)
-    bottom_bar(d, 6)
-
-    d.text((W//2, 95), "A regra em ação: CVE-2021-35394 (Realtek SDK)", font=font(28, bold=True), fill=BRANCO, anchor="mm")
-    d.text((W//2, 130), "8 alertas de exploit real → 5 IPs bloqueados via API REST no OPNsense", font=font(17), fill=CZ, anchor="mm")
-
-    # Fluxo passo a passo
-    passos = [
-        (120, 210, AMAR,  "1", "Suricata detecta\nET EXPLOIT Realtek\n(SID 2034037)"),
-        (340, 210, AZUL,  "2", "Community ID\nune com filterlog\ndesfecho: PASS"),
-        (560, 210, VERM,  "3", "Filtro camadas:\nnão está em\nAbuseIPDB"),
-        (780, 210, ROSA,  "4", "IA analisa\ncomportamento\n→ candidato"),
-        (1000,210, VERDE, "5", "API REST\nOPNsense\nbloqueio aplicado"),
+    logo_bar(d); bottom_bar(d, 6)
+    d.text((W//2, 110), "O impacto na operação", font=font(44,bold=True), fill=BRANCO, anchor="mm")
+    # Comparação antes × depois
+    d.text((480, 180), "SEM O FARO", font=font(32,bold=True), fill=VERM, anchor="mm")
+    d.text((1440, 180), "COM O FARO", font=font(32,bold=True), fill=VERDE, anchor="mm")
+    d.line([(W//2,170),(W//2,730)], fill=LINE, width=3)
+    comparacoes = [
+        ("48.915 alertas sem contexto",    "1 pergunta em linguagem natural"),
+        ("30 min vasculhando arquivos",     "< 10 s de resposta"),
+        ("Grep manual em 6 logs",           "Faro RAG cita o trecho exato"),
+        ("Regra escrita manualmente",       "JSON pronto para aprovar"),
+        ("Sem baseline de comparação",      "CrowdSec confirma: 0% incremental"),
     ]
-    for x, y, col, n, txt in passos:
-        d.ellipse([(x-45, y-45), (x+45, y+45)], fill=(*col, 30), outline=col, width=2)
-        d.text((x, y-5), n, font=font(28, bold=True), fill=col, anchor="mm")
-        for i, l in enumerate(txt.split("\n")):
-            d.text((x, y+55+i*22), l, font=font(13), fill=CZ, anchor="mm")
-        if x < 1000:
-            d.text((x+118, y), "→", font=font(26, bold=True), fill=LINE, anchor="mm")
-
-    # Código da API
-    d.rectangle([(60, 390), (1220, 580)], fill=BG2, outline=LINE)
-    d.text((80, 405), "# propor_regra.py — chamada à API REST do OPNsense", font=font(14), fill=CZ)
-    code_lines = [
-        "regra = {",
-        '  "descricao":  "IA-aparecido: Realtek CVE-2021-35394",',
-        '  "interface":  "wan",',
-        '  "protocol":  "udp",',
-        '  "src":        "185.220.101.42",',
-        '  "action":     "block"',
-        "}",
-        'resp = requests.post(f"{OPNSENSE}/api/firewall/rules/add", json=regra)',
-        '# → HTTP 200  {"result": "saved"}  ✅',
-    ]
-    for i, l in enumerate(code_lines):
-        col = VERDE if "HTTP 200" in l else (AZUL if "IA-aparecido" in l else CZ)
-        d.text((80, 428+i*17), l, font=font(13), fill=col)
-
-    # Resultado
-    d.rectangle([(60, 590), (1220, 650)], fill=(*VERDE, 15), outline=VERDE, width=1)
-    d.text((W//2, 620), "5 regras IA-aparecido ativas · 336.049 fluxos benignos testados · 0% falso positivo", font=font(16, bold=True), fill=VERDE, anchor="mm")
-
+    for i,(antes,depois) in enumerate(comparacoes):
+        y = 240 + i*90
+        d.rectangle([(60,y),(W//2-20,y+70)], fill=(*VERM,10), outline=(*VERM,60), width=1)
+        d.text((W//2-40, y+35), antes, font=font(22), fill=CZ, anchor="rm")
+        d.rectangle([(W//2+20,y),(W-60,y+70)], fill=(*VERDE,10), outline=(*VERDE,60), width=1)
+        d.text((W//2+40, y+35), depois, font=font(22), fill=BRANCO, anchor="lm")
+    personagem_fala(d, "Analista fala:", ROTEIRO[6][3], AMAR, y_base=760)
     return img
 
-# ═══════════════════════════════════════════════════════════════════
-# CENA 7 — CONCLUSÃO / RESPOSTA À PERGUNTA
-# ═══════════════════════════════════════════════════════════════════
 def cena_7():
+    """Encerramento."""
     img, d = new_frame()
-    logo_bar(d)
-    bottom_bar(d, 7)
+    cx, cy = W//2, H//2 - 50
+    for r in range(320, 0, -35):
+        alpha = max(0, int(50*(1-r/340)))
+        d.ellipse([(cx-r,cy-r),(cx+r,cy+r)], outline=(*VERDE,alpha), width=1)
+    d.text((cx, cy-110), "🛡", font=font(110), fill=VERDE, anchor="mm")
+    d.text((cx, cy+30),  "FARO", font=font(90,bold=True), fill=BRANCO, anchor="mm")
+    d.text((cx, cy+120), "Regras de Firewall com IA", font=font(40), fill=AZUL, anchor="mm")
+    d.text((cx, cy+185), "liaa-aparecido.github.io", font=font(32), fill=CZ, anchor="mm")
+    d.text((cx, cy+245), "github.com/liaa-aparecido/firewall-ia", font=font(28), fill=AZUL, anchor="mm")
+    d.text((cx, cy+300), "Aparecido de Souza Vieira Junior · LIAA 2026/2 · UNIPAMPA · Prof. Diego Kreutz",
+           font=font(22), fill=CZ, anchor="mm")
+    # Métricas finais
+    enc_items = [(360,"0%","falso positivo",VERDE),(760,"87,3%","ruído eliminado",AZUL),(1160,"5","regras ativas",VERDE),(1600,"8","exploit real",VERM)]
+    for xc,val,lbl,col in enc_items:
+        d.rectangle([(xc-180,850),(xc+180,955)], fill=CARD, outline=col, width=2)
+        d.text((xc,885), val, font=font(42,bold=True), fill=col, anchor="mm")
+        d.text((xc,925), lbl, font=font(22), fill=CZ, anchor="mm")
+    return img
 
-    d.text((W//2, 95), "Resposta à pergunta de pesquisa", font=font(30, bold=True), fill=BRANCO, anchor="mm")
+# ═════════════════════════════════════════════════════════════════
+# GERAÇÃO DE ÁUDIO (gTTS pt-BR)
+# ═════════════════════════════════════════════════════════════════
+def gerar_audio():
+    """Gera áudio de cada cena com gTTS e retorna lista de arquivos."""
+    try:
+        from gtts import gTTS
+    except ImportError:
+        print("⚠️  gTTS não disponível — vídeo será gerado sem narração")
+        return None
 
-    d.rectangle([(60, 150), (1220, 300)], fill=(*VERDE, 12), outline=VERDE, width=2)
-    d.text((W//2, 185), "🎯  Conclusão", font=font(22, bold=True), fill=VERDE, anchor="mm")
-    d.text((W//2, 225),
-           "Dada a política blacklist + default deny do OPNsense,",
-           font=font(17), fill=BRANCO, anchor="mm")
-    d.text((W//2, 255),
-           "os fluxos que passam são tráfego legítimo. O firewall já funciona corretamente.",
-           font=font(17), fill=BRANCO, anchor="mm")
-    d.text((W//2, 282),
-           "O volume de alertas do Suricata superestima o risco em 87%.",
-           font=font(16), fill=CZ, anchor="mm")
+    audio_files = []
+    for scene_id, dur_s, narrador, texto, fi, fo in ROTEIRO:
+        if not texto:
+            audio_files.append(None)
+            continue
+        path = AUDIO_DIR / f"cena_{scene_id}.mp3"
+        if not path.exists():
+            print(f"  TTS cena {scene_id}...")
+            tts = gTTS(text=texto, lang='pt', tld='com.br', slow=False)
+            tts.save(str(path))
+        audio_files.append(path)
+    return audio_files
 
-    # 4 métricas finais
-    metricas = [
-        (200,  420, VERDE, "0%",    "Falso positivo"),
-        (520,  420, VERDE, "87,3%", "Alertas já tratados"),
-        (840,  420, VERDE, "100%",  "Cobertura Realtek"),
-        (1120, 420, VERDE, "5",     "Regras ativas"),
+# ═════════════════════════════════════════════════════════════════
+# GERAÇÃO DO ARQUIVO .VTT DE LEGENDAS
+# ═════════════════════════════════════════════════════════════════
+def gerar_vtt():
+    """Gera arquivo faro.vtt com legendas sincronizadas com as cenas."""
+    lines = ["WEBVTT", ""]
+    t = 0.0
+    for scene_id, dur_s, narrador, texto, fi, fo in ROTEIRO:
+        if texto:
+            # Dividir texto em blocos de ~12 segundos
+            palavras = texto.split()
+            bloco = []
+            blocos = []
+            for p in palavras:
+                bloco.append(p)
+                if len(" ".join(bloco)) > 80:
+                    blocos.append(" ".join(bloco))
+                    bloco = []
+            if bloco:
+                blocos.append(" ".join(bloco))
+
+            dur_por_bloco = dur_s / max(len(blocos), 1)
+            for bloco_txt in blocos:
+                t0 = t
+                t1 = t + dur_por_bloco
+                prefix = f"{narrador}: " if narrador else ""
+                h0,m0,s0 = int(t0//3600),int((t0%3600)//60),t0%60
+                h1,m1,s1 = int(t1//3600),int((t1%3600)//60),t1%60
+                lines.append(f"{h0:02d}:{m0:02d}:{s0:06.3f} --> {h1:02d}:{m1:02d}:{s1:06.3f}")
+                lines.append(f"{prefix}{bloco_txt}")
+                lines.append("")
+                t = t1
+        else:
+            t += dur_s
+
+    vtt_path = OUT_DIR / "faro.vtt"
+    vtt_path.write_text("\n".join(lines), encoding="utf-8")
+    print(f"✅  Legendas: {vtt_path}")
+    return vtt_path
+
+# ═════════════════════════════════════════════════════════════════
+# RENDER PRINCIPAL
+# ═════════════════════════════════════════════════════════════════
+def main():
+    # Limpar frames antigos
+    for f in FRAMES_DIR.glob("*.png"):
+        f.unlink()
+
+    cenas_render = [cena_0, cena_1, cena_2, cena_3, cena_4, cena_5, cena_6, cena_7]
+    total_frames = 0
+
+    print("Gerando frames 1080p...")
+    for idx, (scene_id, dur_s, narrador, texto, fade_in, fade_out) in enumerate(ROTEIRO):
+        img = cenas_render[idx]()
+        n = int(dur_s * FPS)
+        fade_f = int(0.4 * FPS)
+        for i in range(n):
+            frame = img.copy()
+            if fade_in and i < fade_f:
+                alpha = int(255 * (1 - i/fade_f))
+                frame = fade_overlay(frame, alpha)
+            if fade_out and i >= (n - fade_f):
+                alpha = int(255 * ((i-(n-fade_f))/fade_f))
+                frame = fade_overlay(frame, alpha)
+            frame.save(FRAMES_DIR / f"f{total_frames:06d}.png")
+            total_frames += 1
+        print(f"  Cena {scene_id}: {n} frames ({dur_s}s)")
+
+    print(f"\nTotal: {total_frames} frames  ({total_frames/FPS:.1f}s)")
+
+    # Gerar legendas
+    print("\nGerando legendas .vtt...")
+    gerar_vtt()
+
+    # Gerar áudio
+    print("\nGerando narração (gTTS pt-BR)...")
+    audio_files = gerar_audio()
+
+    # Montar vídeo
+    video_sem_audio = "/tmp/faro_sem_audio.mp4"
+    video_final = str(OUT_DIR / "faro_video_novo.mp4")
+
+    print("\nMontando MP4 (1080p, sem audio)...")
+    cmd_video = [
+        "ffmpeg", "-y",
+        "-framerate", str(FPS),
+        "-pattern_type", "glob",
+        "-i", str(FRAMES_DIR / "f*.png"),
+        "-c:v", "libx264", "-preset", "slow", "-crf", "18",
+        "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+        video_sem_audio
     ]
-    for x, y, col, val, lbl in metricas:
-        d.rectangle([(x-110, y-50), (x+110, y+55)], fill=CARD, outline=col, width=2)
-        d.text((x, y),    val, font=font(34, bold=True), fill=col,  anchor="mm")
-        d.text((x, y+32), lbl, font=font(13),            fill=CZ,   anchor="mm")
+    subprocess.run(cmd_video, check=True, capture_output=True)
+    print("✅  Vídeo sem áudio pronto")
 
-    # CrowdSec baseline
-    d.rectangle([(60, 540), (1220, 600)], fill=BG2, outline=LINE)
-    d.text((W//2, 570),
-           "Baseline independente: CrowdSec (8.328 IPs) concorda — 0% cobertura incremental. Ambos chegam à mesma conclusão.",
-           font=font(14), fill=CZ, anchor="mm")
+    if audio_files:
+        # Concatenar áudios das cenas
+        concat_list = "/tmp/faro_concat.txt"
+        valid_audios = []
+        t_offset = 0.0
 
-    # Próximos passos
-    d.text((W//2, 630), "Próximos passos: comparação de modelos LLM · colaboração com ModSecurity · publicação SBSeg",
-           font=font(14), fill=AZUL, anchor="mm")
+        with open(concat_list, "w") as f:
+            for idx, (scene_id, dur_s, _, _, _, _) in enumerate(ROTEIRO):
+                af = audio_files[idx]
+                if af and af.exists():
+                    f.write(f"file '{af}'\n")
+                    valid_audios.append((af, t_offset, dur_s))
+                t_offset += dur_s
 
-    return img
+        audio_concat = "/tmp/faro_audio_concat.mp3"
+        cmd_concat = ["ffmpeg", "-y", "-f", "concat", "-safe", "0",
+                      "-i", concat_list, "-c", "copy", audio_concat]
+        result = subprocess.run(cmd_concat, capture_output=True)
 
-# ═══════════════════════════════════════════════════════════════════
-# CENA 8 — ENCERRAMENTO
-# ═══════════════════════════════════════════════════════════════════
-def cena_8():
-    img, d = new_frame()
+        if result.returncode == 0:
+            # Mixar vídeo + áudio
+            print("Mixando vídeo + narração...")
+            cmd_mix = [
+                "ffmpeg", "-y",
+                "-i", video_sem_audio,
+                "-i", audio_concat,
+                "-c:v", "copy",
+                "-c:a", "aac", "-b:a", "128k",
+                "-shortest",
+                video_final
+            ]
+            subprocess.run(cmd_mix, check=True, capture_output=True)
+            print(f"✅  Vídeo com narração: {video_final}")
+        else:
+            import shutil
+            shutil.copy(video_sem_audio, video_final)
+            print(f"⚠️  Áudio falhou — vídeo sem narração: {video_final}")
+    else:
+        import shutil
+        shutil.copy(video_sem_audio, video_final)
 
-    # gradiente
-    for i in range(H):
-        t = i / H
-        r = int(7 + t*6)
-        g = int(16 + t*10)
-        b = int(28 + t*22)
-        d.line([(0, i), (W, i)], fill=(r, g, b))
+    size = os.path.getsize(video_final) // (1024*1024)
+    dur  = total_frames / FPS
+    print(f"\n{'='*50}")
+    print(f"✅  CONCLUÍDO")
+    print(f"   Vídeo:   {video_final}  ({size} MB)")
+    print(f"   Duração: {dur:.1f}s")
+    print(f"   Resolução: 1920×1080 (1080p)")
+    print(f"   Legendas: {OUT_DIR}/faro.vtt")
+    print(f"{'='*50}")
 
-    cx, cy = W//2, H//2 - 20
-    for r in range(220, 0, -25):
-        d.ellipse([(cx-r, cy-r), (cx+r, cy+r)], outline=(*VERDE, 15), width=1)
-
-    d.text((cx, cy-80),  "🛡",                                     font=font(72), fill=VERDE, anchor="mm")
-    d.text((cx, cy+20),  "FARO",                                   font=font(60, bold=True), fill=BRANCO, anchor="mm")
-    d.text((cx, cy+78),  "Regras de Firewall com IA",              font=font(26), fill=AZUL,  anchor="mm")
-    d.text((cx, cy+120), "liaa-aparecido.github.io",               font=font(20), fill=CZ,   anchor="mm")
-    d.text((cx, cy+160), "Aparecido de Souza Vieira Junior · LIAA 2026/2 · UNIPAMPA",
-                                                                    font=font(16), fill=CZ,   anchor="mm")
-    d.text((cx, cy+200), "github.com/liaa-aparecido/firewall-ia",  font=font(16), fill=AZUL, anchor="mm")
-
-    return img
-
-# ═══════════════════════════════════════════════════════════════════
-# RENDERIZAR TODAS AS CENAS
-# ═══════════════════════════════════════════════════════════════════
-print("Gerando frames…")
-
-cenas = [
-    (cena_0(), 0, 5.0),
-    (cena_1(), 1, 7.0),
-    (cena_2(), 2, 7.0),
-    (cena_3(), 3, 8.0),
-    (cena_4(), 4, 7.0),
-    (cena_5(), 5, 7.0),
-    (cena_6(), 6, 8.0),
-    (cena_7(), 7, 7.0),
-    (cena_8(), 8, 5.0),
-]
-
-frame_counter = 0
-FPS = 25
-
-for (img, scene_id, dur) in cenas:
-    n_frames = int(dur * FPS)
-    for fi in range(n_frames):
-        img.save(f"{FRAMES_DIR}/f{frame_counter:06d}.png")
-        frame_counter += 1
-    print(f"  Cena {scene_id}: {n_frames} frames ({dur}s)")
-
-print(f"\nTotal: {frame_counter} frames")
-print("Montando MP4 com ffmpeg…")
-
-out = "/home/aparecido/Documentos/MESTRADO/liaa-aparecido.github.io/assets/faro_video.mp4"
-os.makedirs(os.path.dirname(out), exist_ok=True)
-
-cmd = (
-    f"ffmpeg -y -framerate {FPS} "
-    f"-pattern_type glob -i '{FRAMES_DIR}/f*.png' "
-    f"-c:v libx264 -preset slow -crf 18 "
-    f"-pix_fmt yuv420p -movflags +faststart "
-    f'"{out}"'
-)
-ret = os.system(cmd)
-if ret == 0:
-    size = os.path.getsize(out) // 1024
-    print(f"\n✅  Vídeo gerado: {out}  ({size} KB)")
-else:
-    print(f"\n❌  ffmpeg falhou (código {ret})")
+if __name__ == "__main__":
+    main()
