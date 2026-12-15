@@ -344,22 +344,53 @@ footer a{color:var(--azul);text-decoration:none}
 <section id="arquitetura" class="fade-in">
   <div class="sec-tag">03 · Arquitetura C4</div>
   <h2>Desenho arquitetural</h2>
-  <p class="sec-desc">Dois níveis C4 — contexto abstrato e sistema + operação. Proposto na avaliação pública de 20/10/2026.</p>
-  <div class="grid-2">
-    <div class="card">
-      <div class="card-accent" style="background:linear-gradient(90deg,var(--azul),var(--azul2))"></div>
-      <h3>Nível 1 — Contexto</h3>
-      <p>Vista abstrata: o Faro como caixa única, o Analista de TI e os sistemas externos — OPNsense, fontes de reputação, modelo de IA e CrowdSec.</p>
+  <p class="sec-desc">Dois níveis C4 — proposto pelo prof. Diego Kreutz na avaliação pública de 20/10/2026. Clique para ampliar.</p>
+
+  <!-- C4 Nível 1 -->
+  <div style="margin-bottom:2rem">
+    <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.8rem">
+      <span style="background:rgba(79,145,255,.15);border:1px solid rgba(79,145,255,.4);color:var(--azul);padding:.25rem .8rem;border-radius:20px;font-size:.78rem;font-weight:700">Nível 1 · Contexto</span>
+      <span style="font-size:.88rem;color:var(--cz)">Vista abstrata — o Faro como caixa única, o Analista de TI e os sistemas externos</span>
     </div>
-    <div class="card">
-      <div class="card-accent" style="background:linear-gradient(90deg,var(--verde),#16a34a)"></div>
-      <h3>Nível 2 — Contêineres</h3>
-      <p>Vista de sistema: abre o OPNsense e o Faro mostrando os processos, arquivos e scripts por onde o dado passa — do pacote na igb0 até a regra via API REST.</p>
-      <details>
-        <summary>Componentes caixas tracejadas</summary>
-        <div class="details-body">"Filtro em camadas" e "Seletor de candidatos IA" — especificação completa em <code>docs/especificacao_ia.md</code> no repositório.</div>
-      </details>
+    <a href="assets/c4_nivel1.svg" target="_blank" title="Clique para abrir em tamanho completo"
+       style="display:block;border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:border-color .25s"
+       onmouseover="this.style.borderColor='var(--azul)'"
+       onmouseout="this.style.borderColor='var(--line)'">
+      <img src="assets/c4_nivel1.svg"
+           alt="C4 Nível 1 — Contexto do Faro"
+           style="width:100%;display:block;border-radius:13px;background:#07101c">
+    </a>
+    <p style="font-size:.78rem;color:var(--cz);margin-top:.5rem;text-align:right">
+      ↗ clique para ampliar · <a href="assets/c4_nivel1.svg" target="_blank" style="color:var(--azul);text-decoration:none">abrir SVG</a>
+    </p>
+  </div>
+
+  <!-- C4 Nível 2 -->
+  <div>
+    <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.8rem">
+      <span style="background:rgba(34,214,122,.12);border:1px solid rgba(34,214,122,.4);color:var(--verde);padding:.25rem .8rem;border-radius:20px;font-size:.78rem;font-weight:700">Nível 2 · Contêineres</span>
+      <span style="font-size:.88rem;color:var(--cz)">Vista de sistema — do pacote na igb0 até a regra aplicada via API REST</span>
     </div>
+    <a href="assets/c4_nivel2.svg" target="_blank" title="Clique para abrir em tamanho completo"
+       style="display:block;border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:border-color .25s"
+       onmouseover="this.style.borderColor='var(--verde)'"
+       onmouseout="this.style.borderColor='var(--line)'">
+      <img src="assets/c4_nivel2.svg"
+           alt="C4 Nível 2 — Contêineres do Faro"
+           style="width:100%;display:block;border-radius:13px;background:#07101c">
+    </a>
+    <p style="font-size:.78rem;color:var(--cz);margin-top:.5rem;text-align:right">
+      ↗ clique para ampliar · <a href="assets/c4_nivel2.svg" target="_blank" style="color:var(--verde);text-decoration:none">abrir SVG</a>
+    </p>
+    <details style="margin-top:.8rem">
+      <summary style="font-size:.85rem;color:var(--azul);cursor:pointer;list-style:none;display:flex;align-items:center;gap:.4rem">
+        ▶ Caixas tracejadas (amarelas)
+      </summary>
+      <div style="margin-top:.6rem;font-size:.88rem;line-height:1.75;color:var(--cz)">
+        "Filtro em camadas" e "Seletor de candidatos IA" — componentes que o professor pediu especificar.
+        Especificação completa em <code>docs/especificacao_ia.md</code> no repositório.
+      </div>
+    </details>
   </div>
 </section>
 
