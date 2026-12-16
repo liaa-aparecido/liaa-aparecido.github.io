@@ -230,9 +230,9 @@ footer a{color:var(--azul);text-decoration:none}
     <div class="funil-svg-row">
       <div class="funil-bar-label">Passaram</div>
       <div class="funil-bar-track">
-        <div class="funil-bar-fill" style="background:linear-gradient(90deg,var(--amar),#d97706);width:0" data-w="13">6.111 fluxos</div>
+        <div class="funil-bar-fill" style="background:linear-gradient(90deg,var(--amar),#d97706);width:0" data-w="13">6.012 PASSOU + 99 AMBOS = 6.111 fluxos</div>
       </div>
-      <div class="funil-bar-pct" style="color:var(--amar)">12,7%</div>
+      <div class="funil-bar-pct" style="color:var(--amar)">12,5%</div>
     </div>
     <div class="funil-arrow">↓</div>
     <div class="funil-svg-row">
@@ -274,7 +274,7 @@ footer a{color:var(--azul);text-decoration:none}
     <div class="card">
       <div class="card-accent" style="background:linear-gradient(90deg,var(--cz),#334155)"></div>
       <h3>82% vem de um host legítimo</h3>
-      <p>6.095 alertas do host 192.168.15.200 — STUN, Discord e DNS. Falsos positivos, não ataques.</p>
+      <p>6.495 alertas do host 192.168.15.200 (trilha interna) — STUN, Discord e DNS. Falsos positivos, não ataques.</p>
     </div>
   </div>
 </section>
@@ -323,7 +323,7 @@ footer a{color:var(--azul);text-decoration:none}
     <div class="card">
       <div class="card-accent" style="background:linear-gradient(90deg,var(--cz),#334155)"></div>
       <h3>Trilha interna</h3>
-      <p><strong style="color:var(--branco)">6.495 alertas</strong> — host legítimo 192.168.15.200. STUN (3.664), DNS .biz (1.009), Discord (647).<br><em style="font-size:.82rem">→ suppress/threshold no Suricata</em></p>
+      <p><strong style="color:var(--branco)">6.495 alertas</strong> — host legítimo 192.168.15.200 (rede interna 192.168.15.0/24). Desses, 5.994 tiveram desfecho PASSOU e 501 SEM_REGISTRO. Assinaturas: STUN (3.664), DNS .biz (1.009), Discord (647).<br><em style="font-size:.82rem">→ suppress/threshold no Suricata</em></p>
     </div>
     <div class="card">
       <div class="card-accent" style="background:linear-gradient(90deg,var(--amar),#92400e)"></div>
@@ -463,8 +463,8 @@ footer a{color:var(--azul);text-decoration:none}
           <td class="td-warn">Elimina falsos alarmes do IDS</td>
         </tr>
         <tr>
-          <td style="color:var(--rosa);font-weight:700">IA — Faro <span style="font-size:.74rem;font-weight:400;color:var(--cz)">(Claude 3.5 Sonnet · API Anthropic)</span></td>
-          <td>CVE-2021-35394 Realtek · UDP 9034 · padrão de taxa</td>
+          <td style="color:var(--rosa);font-weight:700">propor_regra.py <span style="font-size:.74rem;font-weight:400;color:var(--cz)">(heurística determinística)</span></td>
+          <td>CVE-2021-35394 Realtek · UDP 9034 · 5 candidatos com desfecho BLOQUEADO no correlacionador</td>
           <td>8 alertas → 5 regras</td>
           <td class="td-ok">0% FP · 100% cobertura Realtek</td>
         </tr>
@@ -480,7 +480,7 @@ footer a{color:var(--azul);text-decoration:none}
 
   <div style="background:linear-gradient(135deg,rgba(34,214,122,.1),rgba(79,145,255,.08));border:1px solid rgba(34,214,122,.35);border-radius:14px;padding:1.5rem;margin-top:1.5rem">
     <strong style="color:var(--verde);font-size:.95rem">Conclusão:</strong>
-    <p style="margin-top:.4rem;font-size:.93rem">O PF (87,3%) e o CrowdSec cobrem automaticamente a maior parte. O Suricata dá visibilidade. A IA (<strong style="color:var(--branco)">Claude 3.5 Sonnet via API Anthropic</strong>) acrescenta a camada comportamental que identificou o único exploit real do período sem gerar falso positivo.</p>
+    <p style="margin-top:.4rem;font-size:.93rem">O PF (87,3%) e o CrowdSec cobrem automaticamente a maior parte. O Suricata dá visibilidade. O <strong style="color:var(--branco)">propor_regra.py</strong> (script determinístico) identificou os 5 candidatos com desfecho BLOQUEADO no correlacionador e aplicou as regras via API REST. O LLM (Claude 3.5 Sonnet) está na arquitetura como seletor de candidatos — nesta rodada não havia resíduo novo para propor (H5 ⏳).</p>
   </div>
 </section>
 
@@ -503,9 +503,18 @@ footer a{color:var(--azul);text-decoration:none}
       <span class="bc-num" style="color:var(--verde)">5</span>
       <div style="font-size:.85rem;font-weight:700;color:var(--branco)">Com o Faro</div>
       <div class="bc-label">Regras comportamentais (porta + taxa)</div>
-      <div class="bc-desc">100% de cobertura do CVE-2021-35394 · 0% falso positivo · 336.049 fluxos benignos testados</div>
+      <div class="bc-desc">100% de cobertura dos 5 IPs do CVE-2021-35394 no período de coleta · 0% falso positivo em 336.049 fluxos benignos rotulados</div>
     </div>
   </div>
+
+  <!-- Documentação da validação benigna -->
+  <details style="margin-top:1.2rem">
+    <summary style="cursor:pointer;font-size:.9rem;font-weight:700;color:var(--azul)">Como os 336.049 fluxos foram rotulados como benignos</summary>
+    <div style="margin-top:.8rem;font-size:.88rem;line-height:1.8;color:var(--cz)">
+      <p><strong style="color:var(--branco)">Critério de rótulo:</strong> fluxos com desfecho <code>pass</code> no filterlog do PF (7 dias, 473.304 linhas) cuja origem é interna — <code>src_ip</code> em 192.168.0.0/16, 172.16.0.0/12 ou 10.0.0.0/8 (336.005 fluxos), tráfego de saída da LAN (37) ou destino em porta de serviço conhecida 80/443/53/22 (7). Falso positivo = fluxo benigno que seria bloqueado pelas 5 regras IA. Como as regras bloqueiam inbound WAN dos 5 IPs de ataque, nenhum fluxo rotulado como benigno as atinge: <strong style="color:var(--verde)">0 de 336.049</strong>.</p>
+      <p style="margin-top:.5rem;font-size:.82rem">Fonte completa por critério: <a href="https://github.com/liaa-aparecido/firewall-ia/blob/main/exports/validacao_trafego_benigno.json" target="_blank" style="color:var(--azul)">exports/validacao_trafego_benigno.json</a> · script: <code>validar_trafego_benigno.py</code> · roda sobre os mesmos filterlogs da correlação v2.</p>
+    </div>
+  </details>
 
   <!-- Hipóteses visuais -->
   <h3 style="color:var(--branco);font-size:1.1rem;margin:2rem 0 1rem">5 hipóteses testadas</h3>
@@ -529,10 +538,10 @@ footer a{color:var(--azul);text-decoration:none}
     <div class="hip">
       <div class="hip-id" style="background:rgba(240,77,77,.12);color:var(--verm)">H3</div>
       <div class="hip-text">
-        <h3>Comportamento generaliza melhor que IP individual</h3>
-        <p>IP individual (4.945 regras) = 0% cobertura. Comportamento (169 regras) = 0% cobertura. Os IPs que passam são legítimos — sem resíduo para diferenciar famílias.</p>
+        <h3>Comportamento generaliza melhor que IP individual no período de teste</h3>
+        <p>No período de teste (B, 26/10–08/11): IP individual (4.945 regras) = 0% cobertura; comportamento (169 regras) = 0% cobertura. Os IPs do período B não repetiram os do período A — sem resíduo para diferenciar famílias. <strong style="color:var(--amar)">Nota: o 100% de cobertura reportado no quadro abaixo refere-se exclusivamente aos 5 IPs do CVE-2021-35394 no mesmo período de coleta, não ao período de teste B.</strong></p>
       </div>
-      <div class="status" style="background:rgba(240,77,77,.12);color:var(--verm)">❌ Inconclusivo</div>
+      <div class="status" style="background:rgba(240,77,77,.12);color:var(--verm)">❌ Inconclusivo (período B)</div>
     </div>
     <div class="hip">
       <div class="hip-id" style="background:rgba(34,214,122,.15);color:var(--verde)">H4</div>
@@ -546,7 +555,7 @@ footer a{color:var(--azul);text-decoration:none}
       <div class="hip-id" style="background:rgba(79,145,255,.12);color:var(--azul)">H5</div>
       <div class="hip-text">
         <h3>LLM propõe regras comparáveis às heurísticas</h3>
-        <p>Sem resíduo perigoso, o LLM não tem o que propor. Quando entrar, toda proposta passa pelo simulador antes do firewall. Proteção contra injeção indireta (OWASP LLM01).</p>
+        <p>Não testada nesta rodada: sem resíduo perigoso após o funil, não havia candidato novo para o LLM propor. As 5 regras aplicadas vieram do <strong style="color:var(--branco)">propor_regra.py</strong> (heurística determinística sobre os candidatos do correlacionador), não do LLM. Quando houver resíduo, toda proposta LLM passa pelo simulador antes do firewall (OWASP LLM01).</p>
       </div>
       <div class="status" style="background:rgba(79,145,255,.12);color:var(--azul)">⏳ Sem resíduo</div>
     </div>
@@ -595,7 +604,7 @@ footer a{color:var(--azul);text-decoration:none}
 <section id="video" class="fade-in">
   <div class="sec-tag">07 · Vídeo do projeto</div>
   <h2>O Faro em 2 minutos</h2>
-  <p class="sec-desc">Pipeline correlacionando 48.915 alertas, identificando o risco real e propondo regras no OPNsense via API.</p>
+  <p class="sec-desc">Narração com os resultados em números: 48.915 alertas analisados · 87,3% já tratados pelo PF · 8 alertas de exploit real (CVE-2021-35394) · 5 IPs bloqueados via API REST · 0% falso positivo em 336.049 fluxos benignos rotulados.</p>
   <div class="video-wrap">
     <video controls preload="metadata" poster="">
       <source src="assets/faro_video.mp4" type="video/mp4">
@@ -680,14 +689,14 @@ footer a{color:var(--azul);text-decoration:none}
       <div class="tl-data">10/11 · Pres. 9</div>
       <h4>31 dias de coleta — site publicado — 0% falso positivo</h4>
       <div class="tl-combined">Combinado: arquitetura C4 nas duas vistas e detalhamento técnico por componente.</div>
-      <div class="tl-status">✅ Site ao ar em liaa-aparecido.github.io</div>
+      <div class="tl-status">✅ Site ao ar — C4 publicado · detalhamento técnico publicado</div>
     </div>
     <div class="tl-item">
       <div class="tl-dot" style="background:var(--azul);border-color:var(--azul);box-shadow:0 0 8px var(--azul)"></div>
       <div class="tl-data">24/11 · Pres. 10 · atual</div>
-      <h4>Revisão final — modelo nomeado, baseline, números revisados</h4>
-      <div class="tl-combined">Combinado: nomear o modelo de IA (Claude 3.5 Sonnet), descrever a validação, incluir baseline.</div>
-      <div class="tl-status">✅ Este site — entrega final até 17/12</div>
+      <h4>Revisão final — origem das regras declarada, validação documentada, números conciliados</h4>
+      <div class="tl-combined">Combinado (16/12): conciliar os números do funil/trilhas/hipóteses, declarar que as 5 regras vêm do propor_regra.py, descrever a rotulagem dos 336.049 fluxos benignos e marcar como parcial o que ficou parcial.</div>
+      <div class="tl-status">✅ Conciliação aplicada neste site · ⚠️ Parcial: comparação entre modelos LLM (H5 sem resíduo) · ⏳ Em aberto: colaboração com projeto ModSecurity</div>
     </div>
   </div>
 </section>
