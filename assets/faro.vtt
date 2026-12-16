@@ -1,67 +1,100 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:03.552
-Você lê isso no noticiário. E se pergunta: será que
+00:00:00.000 --> 00:00:04.072
+Você lê isso no noticiário e se pergunta: será que
 
-00:00:03.552 --> 00:00:07.104
-a minha empresa está segura?
+00:00:04.072 --> 00:00:08.144
+a minha empresa está segura? O Faro responde a isso
 
-00:00:07.104 --> 00:00:11.712
-Todo dia, seu firewall recebe dezenas de milhares de alertas
+00:00:08.144 --> 00:00:12.216
+com números, não com achismo. Escuta só.
 
-00:00:11.712 --> 00:00:16.320
-de segurança. Sua equipe não tem como analisar todos. E
+00:00:12.216 --> 00:00:16.104
+Em uma semana de operação real, o firewall recebeu quarenta
 
-00:00:16.320 --> 00:00:20.928
-entre eles, pode estar exatamente o que você teme.
+00:00:16.104 --> 00:00:19.992
+e oito mil novecentos e quinze alertas de segurança. Desses,
 
-00:00:20.928 --> 00:00:24.824
-A maioria das empresas escolhe um de dois caminhos errados:
+00:00:19.992 --> 00:00:23.880
+oitenta e sete vírgula três por cento — quarenta e
 
-00:00:24.824 --> 00:00:28.720
-ignorar os alertas — ou parar a operação para investigar
+00:00:23.880 --> 00:00:27.768
+dois mil seiscentos e trinta e nove — o firewall
 
-00:00:28.720 --> 00:00:32.616
-cada um. Nenhum dos dois funciona.
+00:00:27.768 --> 00:00:31.656
+já tinha tratado sozinho. Barulho, não ameaça.
 
-00:00:32.616 --> 00:00:35.970
-O Faro é um sistema de inteligência artificial que fareja,
+00:00:31.656 --> 00:00:35.362
+O Faro correlaciona o sistema de detecção com o firewall
 
-00:00:35.970 --> 00:00:39.324
-entre milhares de alertas, os que representam risco real para
+00:00:35.362 --> 00:00:39.067
+usando uma chave exata, o Community ID. Do que passou
 
-00:00:39.324 --> 00:00:42.678
-o seu negócio. E já entrega a solução pronta para
+00:00:39.067 --> 00:00:42.773
+— seis mil e doze fluxos — quase tudo era
 
-00:00:42.678 --> 00:00:46.032
-o seu time aprovar.
+00:00:42.773 --> 00:00:46.478
+tráfego legítimo de um host interno: seis mil quatrocentos e
 
-00:00:46.032 --> 00:00:49.530
-Em vez de sua equipe gastar horas vasculhando relatórios, o
+00:00:46.478 --> 00:00:50.184
+noventa e cinco alertas de falsos positivos.
 
-00:00:49.530 --> 00:00:53.028
-Faro faz o trabalho pesado em segundos. Seu analista recebe
+00:00:50.184 --> 00:00:53.466
+Sobrou o que importava: oito alertas de exploit real. CVE
 
-00:00:53.028 --> 00:00:56.526
-apenas o que precisa de atenção, com a ação recomendada
+00:00:53.466 --> 00:00:56.748
+vinte mil e vinte e um, três cinco três nove
 
-00:00:56.526 --> 00:01:00.024
-já pronta.
+00:00:56.748 --> 00:01:00.030
+quatro — o Realtek SDK, atacando pela porta UDP nove
 
-00:01:00.024 --> 00:01:05.176
-Em 31 dias de operação real: quarenta e oito mil
+00:01:00.030 --> 00:01:03.312
+mil e trinta e quatro.
 
-00:01:05.176 --> 00:01:10.328
-alertas analisados automaticamente. Zero falso alarme. Cinco ameaças reais identificadas
+00:01:03.312 --> 00:01:07.445
+O Faro identificou os cinco IPs de ataque, gerou as
 
-00:01:10.328 --> 00:01:15.480
-e bloqueadas antes que causassem qualquer dano.
+00:01:07.445 --> 00:01:11.578
+regras de bloqueio e aplicou direto no OPNsense pela API
 
-00:01:15.480 --> 00:01:19.020
-Com o Faro, você não precisa mais torcer para estar
+00:01:11.578 --> 00:01:15.710
+REST. A origem das regras é um script determinístico —
 
-00:01:19.020 --> 00:01:22.560
-seguro. Você sabe que está.
+00:01:15.710 --> 00:01:19.843
+o propor regra ponto p i — que age sobre
 
-00:01:22.560 --> 00:01:28.104
-Faro. Proteção inteligente para quem tem o que proteger.
+00:01:19.843 --> 00:01:23.976
+os candidatos do correlacionador, sem LLM escrevendo no firewall.
+
+00:01:23.976 --> 00:01:28.810
+Validação: trezentos e trinta e seis mil e quarenta e
+
+00:01:28.810 --> 00:01:33.643
+nove fluxos benignos rotulados — tráfego de saída da rede
+
+00:01:33.643 --> 00:01:38.477
+interna no firewall. Quantos foram bloqueados indevidamente? Zero. Zero por
+
+00:01:38.477 --> 00:01:43.310
+cento de falso positivo. E os cinco IPs do Realtek?
+
+00:01:43.310 --> 00:01:48.144
+Todos cobertos: cem por cento.
+
+00:01:48.144 --> 00:01:52.098
+Com o Faro, você não precisa torcer para estar seguro.
+
+00:01:52.098 --> 00:01:56.052
+Você tem os números: quarenta e oito mil novecentos e
+
+00:01:56.052 --> 00:02:00.006
+quinze analisados, oitenta e sete por cento de ruído eliminado,
+
+00:02:00.006 --> 00:02:03.960
+cinco ameaças bloqueadas, zero falso alarme.
+
+00:02:03.960 --> 00:02:08.676
+Faro. Proteção inteligente para quem tem o que proteger. liaa
+
+00:02:08.676 --> 00:02:13.392
+traço aparecido ponto github ponto io.
